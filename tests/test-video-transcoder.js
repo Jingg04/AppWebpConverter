@@ -451,6 +451,25 @@ async function runTests() {
     const standaloneCatCount = await page.locator("#hbPresetCategories .hb-cat-pill").count();
     assert(standaloneCatCount === 5, `Standalone page rendered ${standaloneCatCount} category tabs`);
 
+    // Verify mobile viewport shows fixed Start CTA once a video is loaded
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.click("#hbBtnLoadSample");
+    await page.waitForFunction(() => {
+      const btn = document.getElementById("hbBtnStartTranscode");
+      return btn && !btn.disabled;
+    }, { timeout: 15000 });
+    await page.waitForTimeout(200);
+    const mobileStartState = await page.evaluate(() => {
+      const row = document.querySelector(".hb-actions-row");
+      const btn = document.getElementById("hbBtnStartTranscode");
+      const rect = btn ? btn.getBoundingClientRect() : null;
+      return {
+        rowVisible: row ? getComputedStyle(row).display !== "none" : false,
+        btnInViewport: !!rect && rect.width > 120 && rect.height >= 44 && rect.top >= 0 && rect.bottom <= 844
+      };
+    });
+    assert(mobileStartState.rowVisible && mobileStartState.btnInViewport, "Mobile 390x844 pins Start Transcode CTA inside viewport after video load");
+
     // Test /mp4-compressor/ entry
     await page.goto(`http://localhost:${PORT}/mp4-compressor/`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(500);
