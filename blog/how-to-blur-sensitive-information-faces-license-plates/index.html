@@ -2,6 +2,7 @@
 <html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title id="metaTitle">Blur Sensitive Information, Faces &amp; License Plates | FluxWebP Pro</title>
     <meta id="metaDesc" name="description" content="Learn how to safely redact sensitive data, blur faces, and obscure license plates in photos and screenshots. Understand irreversible redaction vs weak blurs." />
@@ -142,11 +143,11 @@
       .global-header {
         position: sticky;
         top: 0;
-        z-index: 100;
-        background: rgba(255, 255, 255, 0.92);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border-light, #E2E8F0);
+        z-index: 500;
+        background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border-bottom: 1px solid var(--border);
       }
       .header-container {
         max-width: 1280px;
@@ -1070,5 +1071,6 @@
         }
       })();
     </script>
+    <script src="/shell.js" defer></script>
   </body>
 </html>

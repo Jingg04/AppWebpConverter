@@ -47,6 +47,7 @@
   </head>
   <body>
     <div class="editor-shell" id="editorShell">
+      <h1 class="visually-hidden">FluxWebP Pro Online Image Editor</h1>
       <!-- Global Top Bar -->
       <header class="editor-header" role="banner">
         <div class="editor-header-left">
@@ -106,9 +107,9 @@
             <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Export</span>
           </button>
-          <button class="icon-btn theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Toggle theme">
-            <svg viewBox="0 0 24 24" class="theme-icon-light"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line></svg>
-            <svg viewBox="0 0 24 24" class="theme-icon-dark"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <button class="icon-btn theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Toggle theme" title="Toggle Light / Dark mode">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon-light"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="theme-icon-dark"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
         </div>
       </header>
@@ -885,7 +886,7 @@
               </svg>
             </span>
           </div>
-          <h1 class="text-xl font-bold mb-1">Universal In-Browser Image Editor</h1>
+          <h2 class="text-xl font-bold mb-1">Universal In-Browser Image Editor</h2>
           <p class="text-secondary text-sm">Professional non-destructive editing, layers, filters, and optimization. 100% private on-device execution.</p>
 
           <div class="editor-drop-zone" id="editorDropZone">
@@ -910,24 +911,24 @@
 
       <!-- Mobile Bottom Navigation Bar (<= 768px) -->
       <nav class="editor-mobile-nav" aria-label="Mobile Navigation">
-        <button class="mobile-nav-btn active" data-mobile-tab="tools" id="mNavTools">
-          <svg viewBox="0 0 24 24" width="18" height="18"><polygon points="3 3 10.07 19.97 12.58 12.58 19.97 10.07 3 3"></polygon></svg>
+        <button class="mobile-nav-btn active" data-mobile-tab="tools" id="mNavTools" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><polygon points="3 3 10.07 19.97 12.58 12.58 19.97 10.07 3 3"></polygon></svg>
           <span>Tools</span>
         </button>
-        <button class="mobile-nav-btn" data-mobile-tab="adjust" id="mNavAdjust">
-          <svg viewBox="0 0 24 24" width="18" height="18"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="12" y1="21" x2="12" y2="12"></line></svg>
+        <button class="mobile-nav-btn" data-mobile-tab="adjust" id="mNavAdjust" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
           <span>Adjust</span>
         </button>
-        <button class="mobile-nav-btn" data-mobile-tab="text" id="mNavText">
-          <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="4 7 4 4 20 4 20 7"></polyline></svg>
+        <button class="mobile-nav-btn" data-mobile-tab="text" id="mNavText" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
           <span>Text</span>
         </button>
-        <button class="mobile-nav-btn" data-mobile-tab="layers" id="mNavLayers">
-          <svg viewBox="0 0 24 24" width="18" height="18"><rect x="9" y="9" width="13" height="13" rx="2"></rect></svg>
+        <button class="mobile-nav-btn" data-mobile-tab="layers" id="mNavLayers" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
           <span>Layers</span>
         </button>
-        <button class="mobile-nav-btn" data-mobile-tab="export" id="mNavExport">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline></svg>
+        <button class="mobile-nav-btn" data-mobile-tab="export" id="mNavExport" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
           <span>Export</span>
         </button>
       </nav>

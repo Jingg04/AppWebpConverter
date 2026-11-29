@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
     <title id="metaTitle">Technical Guide | FluxWebP Pro Knowledge Center</title>
     <meta id="metaDesc" name="description" content="In-depth technical image processing and web performance guide from FluxWebP Pro." />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -72,11 +73,11 @@
       .global-header {
         position: sticky;
         top: 0;
-        z-index: 100;
-        background: rgba(255, 255, 255, 0.92);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border-light, #E2E8F0);
+        z-index: 500;
+        background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border-bottom: 1px solid var(--border);
       }
       .header-container {
         max-width: 1280px;
@@ -871,5 +872,6 @@
         }
       })();
     </script>
+    <script src="/shell.js" defer></script>
   </body>
 </html>

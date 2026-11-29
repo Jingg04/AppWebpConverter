@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
     <title>FluxWebP AI Poster Studio — Professional AI Poster Maker &amp; Graphic Design</title>
     <meta
       name="description"
@@ -23,9 +24,18 @@
     />
 
     <link rel="stylesheet" href="poster-studio.css" />
+    <script>
+      try {
+        const storedTheme = localStorage.getItem("fluxwebp-theme");
+        if (storedTheme === "light" || storedTheme === "dark") {
+          document.documentElement.dataset.theme = storedTheme;
+        }
+      } catch (_) {}
+    </script>
   </head>
   <body>
     <div class="studio-shell">
+      <h1 class="visually-hidden">FluxWebP AI Poster Studio</h1>
       <!-- ======================================================== -->
       <!-- STUDIO TOP HEADER                                        -->
       <!-- ======================================================== -->
@@ -68,6 +78,11 @@
           <button class="btn btn-sm btn-primary" id="btnOpenExportModal" type="button">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Export Poster</span>
+          </button>
+
+          <button class="zoom-btn studio-theme-btn" id="themeToggleBtn" type="button" aria-label="Toggle visual theme" title="Toggle Light / Dark mode">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon-light" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="theme-icon-dark" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
         </div>
       </header>

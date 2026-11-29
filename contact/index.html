@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
     <title>Contact Support &amp; Technical Feedback | FluxWebP Pro</title>
     <meta
       name="description"
@@ -44,33 +45,36 @@
           <h1 style="font-size: clamp(2rem, 3.5vw, 2.6rem); font-weight: 800; color: var(--text-main); margin-bottom: 10px;">
             Contact Support &amp; Engineering
           </h1>
-          <p style="font-size: 1.05rem; color: var(--text-secondary); line-height: 1.6;">
+          <p style="font-size: 1.05rem; color: var(--text-secondary); line-height: 1.6; max-width: 600px; margin: 0 auto;">
             Have questions about Camera RAW support, custom dimensions, or developer API integrations? Send our engineering team a message.
           </p>
         </div>
 
         <div class="card p-4" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 32px;">
+          <!-- Validation Error Banner -->
+          <div class="hidden" id="contactErrorMsg" role="alert" style="background: var(--primary-red-light); border: 1px solid var(--primary-red-border); color: var(--primary-red); padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-weight: 600; font-size: 0.92rem;"></div>
+
           <!-- Success State Banner -->
-          <div class="hidden" id="contactSuccessMsg" style="background: rgba(34, 197, 94, 0.1); border: 1px solid #22C55E; color: #16A34A; padding: 20px; border-radius: 10px; margin-bottom: 24px; text-align: center;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 6px;">Message Received!</h3>
+          <div class="hidden" id="contactSuccessMsg" role="status" style="background: var(--success-green-light); border: 1px solid var(--success-green-border); color: var(--success-green); padding: 20px; border-radius: 10px; margin-bottom: 24px; text-align: center;">
+            <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 6px;">Message Received!</h2>
             <p style="font-size: 0.95rem; margin: 0;">Thank you for contacting FluxWebP Pro. Our team typically reviews developer feedback within 24 business hours.</p>
           </div>
 
           <form id="contactForm" novalidate>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 20px;">
               <div>
                 <label for="contactName" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;">Your Name *</label>
-                <input type="text" id="contactName" required placeholder="Alex Mercer" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 0.95rem;" />
+                <input type="text" id="contactName" name="name" autocomplete="name" enterkeyhint="next" required placeholder="Alex Mercer" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: max(1rem, 1em);" />
               </div>
               <div>
                 <label for="contactEmail" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;">Email Address *</label>
-                <input type="email" id="contactEmail" required placeholder="alex@example.com" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 0.95rem;" />
+                <input type="email" id="contactEmail" name="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required placeholder="alex@example.com" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: max(1rem, 1em);" />
               </div>
             </div>
 
             <div style="margin-bottom: 20px;">
               <label for="contactTopic" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;">Inquiry Topic *</label>
-              <select id="contactTopic" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: var(--bg-card); color: var(--text-main);">
+              <select id="contactTopic" name="topic" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: max(1rem, 1em); background: var(--bg-card); color: var(--text-main);">
                 <option value="technical">Technical Support / Bug Report</option>
                 <option value="format">New Image Format Request</option>
                 <option value="api">Developer API / SDK Feedback</option>
@@ -82,7 +86,7 @@
 
             <div style="margin-bottom: 24px;">
               <label for="contactMessage" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;">Message *</label>
-              <textarea id="contactMessage" required rows="5" placeholder="Please describe your question or issue in detail..." style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 0.95rem; resize: vertical;"></textarea>
+              <textarea id="contactMessage" name="message" enterkeyhint="send" required rows="5" placeholder="Please describe your question or issue in detail..." style="width: 100%; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: max(1rem, 1em); resize: vertical;"></textarea>
             </div>
 
             <div style="display: flex; justify-content: flex-end;">
@@ -124,28 +128,44 @@
       (function() {
         const form = document.getElementById('contactForm');
         const success = document.getElementById('contactSuccessMsg');
+        const errorBox = document.getElementById('contactErrorMsg');
+
+        function showError(msgText, focusEl) {
+          errorBox.textContent = msgText;
+          errorBox.classList.remove('hidden');
+          focusEl?.setAttribute('aria-invalid', 'true');
+          focusEl?.focus();
+        }
+
+        ['contactName', 'contactEmail', 'contactMessage'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', (e) => {
+            e.target.removeAttribute('aria-invalid');
+            errorBox.classList.add('hidden');
+          });
+        });
 
         form.addEventListener('submit', (e) => {
           e.preventDefault();
-          const name = document.getElementById('contactName').value.trim();
-          const email = document.getElementById('contactEmail').value.trim();
-          const msg = document.getElementById('contactMessage').value.trim();
+          const nameEl = document.getElementById('contactName');
+          const emailEl = document.getElementById('contactEmail');
+          const msgEl = document.getElementById('contactMessage');
+          const name = nameEl.value.trim();
+          const email = emailEl.value.trim();
+          const msg = msgEl.value.trim();
 
-          if (!name || !email || !msg) {
-            alert('Please fill in all required fields.');
-            return;
+          if (!name) return showError('Please enter your name.', nameEl);
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return showError('Please enter a valid email address.', emailEl);
           }
+          if (!msg) return showError('Please describe your question or inquiry.', msgEl);
 
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            alert('Please enter a valid email address.');
-            return;
-          }
-
+          errorBox.classList.add('hidden');
           form.classList.add('hidden');
           success.classList.remove('hidden');
         });
       })();
     </script>
+    <script src="/shell.js" defer></script>
   </body>
 </html>
 

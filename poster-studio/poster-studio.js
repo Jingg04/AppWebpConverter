@@ -341,12 +341,41 @@
   }
 
   // -------------------------------------------------------------
-  // Navigation Rail Switching
+  // Navigation Rail Switching & Theme Toggle
   // -------------------------------------------------------------
   function bindNavRail() {
+    const drawer = document.getElementById('studioDrawer');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+      themeToggleBtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        themeToggleBtn.setAttribute('aria-pressed', String(next === 'dark'));
+        try {
+          localStorage.setItem('fluxwebp-theme', next);
+        } catch (_) {}
+      });
+    }
+
+    if (drawer && window.innerWidth <= 768) {
+      drawer.classList.add('collapsed');
+    }
+
     dom.railBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const tabKey = btn.dataset.tab;
+        const wasActive = btn.classList.contains('active');
+
+        if (drawer) {
+          if (window.innerWidth <= 768 && wasActive && !drawer.classList.contains('collapsed')) {
+            drawer.classList.add('collapsed');
+            return;
+          }
+          drawer.classList.remove('collapsed');
+        }
+
         dom.railBtns.forEach((b) => b.classList.toggle('active', b === btn));
 
         Object.keys(dom.panels).forEach((k) => {

@@ -713,19 +713,37 @@ function switchTab(tabName) {
   dom.mobileMenuToggle?.setAttribute("aria-expanded", "false");
   closeMobileStudioSheet();
 
-  // Switch View Containers
+  // Switch View Containers & manage inert/accessibility state
   Object.keys(dom.views).forEach((key) => {
     const view = dom.views[key];
     if (view) {
       if (key === tabName) {
         view.classList.remove("hidden");
+        view.inert = false;
+        view.removeAttribute("aria-hidden");
         requestAnimationFrame(() => view.classList.add("active"));
       } else {
         view.classList.remove("active");
         view.classList.add("hidden");
+        view.inert = true;
+        view.setAttribute("aria-hidden", "true");
       }
     }
   });
+
+  // Update SPA document title on view switch
+  const tabPageTitles = {
+    converter: "FluxWebP Pro — Universal Image Conversion & Optimization Platform",
+    video: "HandBrake Web Video Transcoder & MP4/WebM Compressor | FluxWebP Pro",
+    formats: "Supported Image Formats (32+ Codecs & RAW) | FluxWebP Pro",
+    history: "Conversion History | FluxWebP Pro",
+    api: "Developer JavaScript API | FluxWebP Pro",
+    growth: "SEO & Organic Growth Intelligence | FluxWebP Pro",
+    trust: "Trust, Privacy & Architecture Center | FluxWebP Pro"
+  };
+  if (tabPageTitles[tabName]) {
+    document.title = tabPageTitles[tabName];
+  }
 
   // Close mobile navigation drawer if open
   dom.mainNav?.classList.remove("nav-open");
@@ -821,6 +839,7 @@ function toggleTheme() {
   dom.root.dataset.theme = next;
   localStorage.setItem(THEME_KEY, next);
   if (dom.themeSelect) dom.themeSelect.value = next;
+  if (dom.themeToggle) dom.themeToggle.setAttribute("aria-pressed", String(next === "dark"));
   showToast(`Switched to ${next} theme.`);
 }
 
@@ -1199,13 +1218,21 @@ function openMobileStudioSheet() {
   const sheet = document.getElementById("mobileStudioSheet");
   const backdrop = document.getElementById("mobileSheetBackdrop");
   const trigger = document.getElementById("mobileToolsTrigger");
+  const appShell = document.querySelector(".app-shell");
+  const bottomNav = document.getElementById("mobileBottomNav");
   if (sheet && backdrop) {
+    sheet.inert = false;
     sheet.classList.add("open");
     backdrop.classList.add("show");
     trigger?.setAttribute("aria-expanded", "true");
     sheet.setAttribute("aria-hidden", "false");
     backdrop.setAttribute("aria-hidden", "false");
+    if (appShell) appShell.inert = true;
+    if (bottomNav) bottomNav.inert = true;
     document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      document.getElementById("closeMobileSheetBtn")?.focus({ preventScroll: true });
+    });
   }
 }
 
@@ -1213,13 +1240,20 @@ function closeMobileStudioSheet() {
   const sheet = document.getElementById("mobileStudioSheet");
   const backdrop = document.getElementById("mobileSheetBackdrop");
   const trigger = document.getElementById("mobileToolsTrigger");
+  const appShell = document.querySelector(".app-shell");
+  const bottomNav = document.getElementById("mobileBottomNav");
   if (sheet && backdrop) {
+    const hadFocus = sheet.contains(document.activeElement);
     sheet.classList.remove("open");
     backdrop.classList.remove("show");
     trigger?.setAttribute("aria-expanded", "false");
     sheet.setAttribute("aria-hidden", "true");
+    sheet.inert = true;
     backdrop.setAttribute("aria-hidden", "true");
+    if (appShell) appShell.inert = false;
+    if (bottomNav) bottomNav.inert = false;
     document.body.style.overflow = "";
+    if (hadFocus) trigger?.focus({ preventScroll: true });
   }
 }
 

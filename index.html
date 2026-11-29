@@ -220,16 +220,16 @@
           <div class="video-promo-banner">
             <div class="video-promo-content">
               <span class="video-promo-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
               </span>
               <div class="video-promo-text">
                 <div class="video-promo-title-row">
-                  <strong class="video-promo-title">HandBrake Video Engine &amp; 1–2GB MP4 Compressor</strong>
+                  <strong class="video-promo-title">HandBrake Video Engine &amp; MP4 Compressor</strong>
                   <span class="badge badge-orange">Under 100MB</span>
                   <span class="badge badge-blue">WebM VP9 / MP4</span>
                 </div>
                 <div class="video-promo-desc">
-                  Compress 1GB–2GB+ large videos down to under 100MB with zero visual loss, convert video to WebM, and use authentic HandBrake core presets. 100% private in-browser.
+                  Shrink 1GB–2GB+ videos under 100MB locally using authentic HandBrake presets with zero server uploads.
                 </div>
               </div>
             </div>
@@ -951,7 +951,7 @@
           <div class="view-header">
             <div class="view-header-content">
               <div class="title-with-pill">
-                <h1 class="view-title">Supported Image Formats</h1>
+                <h2 class="view-title">Supported Image Formats</h2>
                 <span class="badge badge-purple">32 Formats Cataloged</span>
               </div>
               <p class="view-description">
@@ -989,7 +989,7 @@
           <div class="view-header">
             <div class="view-header-content">
               <div class="title-with-pill">
-                <h1 class="view-title">Conversion History</h1>
+                <h2 class="view-title">Conversion History</h2>
                 <span class="badge badge-purple">Local Session Log</span>
               </div>
               <p class="view-description">
@@ -1066,7 +1066,7 @@
           <div class="view-header">
             <div class="view-header-content">
               <div class="title-with-pill">
-                <h1 class="view-title">Developer JavaScript API</h1>
+                <h2 class="view-title">Developer JavaScript API</h2>
                 <span class="badge badge-blue">Client SDK</span>
               </div>
               <p class="view-description">
@@ -1147,10 +1147,10 @@ console.log(result);
                   <table class="api-table">
                     <thead>
                       <tr>
-                        <th>Option</th>
-                        <th>Type</th>
-                        <th>Default</th>
-                        <th>Description</th>
+                        <th scope="col">Option</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Default</th>
+                        <th scope="col">Description</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1194,6 +1194,31 @@ console.log(result);
                   </table>
                 </div>
               </section>
+
+              <section id="api-methods" class="api-doc-section">
+                <h3>Conversion Methods</h3>
+                <p>Call <code>window.FluxWebP.convertFile(file, options)</code> for single files or run parallel queues with standard <code>Promise.allSettled</code> batching directly inside the browser sandbox.</p>
+              </section>
+
+              <section id="api-return" class="api-doc-section">
+                <h3>Return Values</h3>
+                <p>Each resolved conversion yields <code>{ blob, width, height, originalSize, outputSize, savedBytes, savedPercent, format }</code> so apps can render instant byte-savings telemetry without allocating temporary server storage.</p>
+              </section>
+
+              <section id="api-raw" class="api-doc-section">
+                <h3>Camera RAW ISP Engine</h3>
+                <p>Sony ARW, Canon CR2/CR3, Nikon NEF, and Adobe DNG inputs automatically extract embedded full-resolution camera ISP previews via IFD structure parsing before canvas re-encoding.</p>
+              </section>
+
+              <section id="api-errors" class="api-doc-section">
+                <h3>Error Handling</h3>
+                <p>Unsupported codecs or corrupted headers reject with a descriptive <code>Error</code> instance while isolating individual queue failures so remaining files complete cleanly.</p>
+              </section>
+
+              <section id="api-compat" class="api-doc-section">
+                <h3>Browser Support</h3>
+                <p>Runs in Chrome, Edge, Safari, and Firefox using Canvas 2D, Web Workers, and <code>OffscreenCanvas</code> with zero server uploads.</p>
+              </section>
             </div>
           </div>
         </div>
@@ -1205,7 +1230,7 @@ console.log(result);
           <div class="view-header">
             <div class="view-header-content">
               <div class="title-with-pill">
-                <h1 class="view-title">SEO &amp; Organic Growth Intelligence</h1>
+                <h2 class="view-title">SEO &amp; Organic Growth Intelligence</h2>
                 <span class="badge badge-green">Search Engine Optimized</span>
               </div>
               <p class="view-description">
@@ -1384,7 +1409,7 @@ console.log(result);
           <div class="view-header">
             <div class="view-header-content">
               <div class="title-with-pill">
-                <h1 class="view-title">Trust, Privacy &amp; Architecture Transparency Center</h1>
+                <h2 class="view-title">Trust, Privacy &amp; Architecture Transparency Center</h2>
                 <span class="status-indicator-pill"><span class="pulse-dot"></span>Zero Cloud Uploads</span>
               </div>
               <p class="view-description">
@@ -1407,8 +1432,8 @@ console.log(result);
           <div class="card mb-4">
             <div class="card-header">
               <div class="flex-align-center gap-2">
-                <svg viewBox="0 0 24 24" class="text-green w-5 h-5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-                <h2 class="card-title">Network Isolation Audit (Live Verification)</h2>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green w-5 h-5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                <h3 class="card-title">Network Isolation Audit (Live Verification)</h3>
               </div>
               <span class="badge badge-green" id="trustNetBadge">0 Bytes Uploaded</span>
             </div>
@@ -1448,8 +1473,8 @@ console.log(result);
           <div class="card mb-4">
             <div class="card-header">
               <div class="flex-align-center gap-2">
-                <svg viewBox="0 0 24 24" class="text-blue w-5 h-5" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-                <h2 class="card-title">Browser Local Storage Inspector</h2>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue w-5 h-5" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                <h3 class="card-title">Browser Local Storage Inspector</h3>
               </div>
               <span class="badge badge-blue" id="trustStorageTotalBadge">0 KB Used</span>
             </div>
@@ -1461,10 +1486,10 @@ console.log(result);
                 <table class="api-table" id="trustStorageTable">
                   <thead>
                     <tr>
-                      <th>Storage Key</th>
-                      <th>Purpose &amp; Scope</th>
-                      <th>Entries</th>
-                      <th>Byte Size</th>
+                      <th scope="col">Storage Key</th>
+                      <th scope="col">Purpose &amp; Scope</th>
+                      <th scope="col">Entries</th>
+                      <th scope="col">Byte Size</th>
                     </tr>
                   </thead>
                   <tbody id="trustStorageList">
@@ -1521,7 +1546,7 @@ console.log(result);
           <div class="view-header">
             <div class="view-header-content">
               <div class="title-with-pill">
-                <h1 class="view-title">HandBrake Web — Video Transcoder &amp; WebM Encoder</h1>
+                <h2 class="view-title">HandBrake Web — Video Transcoder &amp; WebM Encoder</h2>
                 <span class="status-indicator-pill"><span class="pulse-dot"></span>Ready</span>
                 <span class="badge badge-orange">100% Private On-Device</span>
               </div>
@@ -2547,7 +2572,7 @@ console.log(result);
     <!-- NATIVE-FEEL MOBILE APP STUDIO BOTTOM SHEET -->
     <!-- ========================================== -->
     <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" aria-hidden="true"></div>
-    <aside class="mobile-bottom-sheet" id="mobileStudioSheet" role="dialog" aria-modal="true" aria-labelledby="mobileSheetTitle" aria-hidden="true">
+    <aside class="mobile-bottom-sheet" id="mobileStudioSheet" role="dialog" aria-modal="true" aria-labelledby="mobileSheetTitle" aria-hidden="true" inert>
       <div class="sheet-drag-handle-bar">
         <div class="sheet-drag-handle"></div>
       </div>
