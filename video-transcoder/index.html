@@ -210,6 +210,7 @@
                       <option value="h264">H.264 / AVC (Standard MP4 Universal Playback)</option>
                       <option value="vp8">VP8 (Broad Legacy WebM Compatibility)</option>
                       <option value="av1">AV1 (Next-Generation Ultra Compression)</option>
+                      <option value="audio-only">Audio Only (AAC / Opus Track)</option>
                     </select>
                     <span class="hb-control-hint">H.264 offers instantaneous playback across all devices; VP9 offers maximum web bandwidth savings.</span>
                   </div>
@@ -493,11 +494,11 @@
             <div class="hb-comparison-stage hidden" id="hbResultStage">
               <div class="hb-comparison-header">
                 <div>
-                  <h3 style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main);">
-                    Transcoded WebM Comparison Stage
+                  <h3 id="hbComparisonTitle" style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main);">
+                    Transcoded Video Comparison Stage
                   </h3>
-                  <span style="font-size: 0.85rem; color: var(--text-secondary);">
-                    Inspect original source video vs. optimized WebM output side-by-side with synchronized playback
+                  <span id="hbComparisonSubtitle" style="font-size: 0.85rem; color: var(--text-secondary);">
+                    Inspect original source video vs. optimized output side-by-side with synchronized playback
                   </span>
                 </div>
                 <div style="display: flex; gap: 8px;">
@@ -509,11 +510,11 @@
               <div class="hb-player-grid" id="hbComparisonWrapper">
                 <div class="hb-player-card">
                   <span class="hb-player-tag">ORIGINAL SOURCE</span>
-                  <video id="hbSourceVideoPlayer" class="hb-player-video" playsinline preload="metadata" muted></video>
+                  <video id="hbSourceVideoPlayer" class="hb-player-video" controls playsinline preload="metadata" muted></video>
                 </div>
                 <div class="hb-player-card">
-                  <span class="hb-player-tag" style="background: rgba(37,99,235,0.9);">TRANSCODED WEBM (VP9)</span>
-                  <video id="hbOutputVideoPlayer" class="hb-player-video" playsinline preload="metadata"></video>
+                  <span class="hb-player-tag" id="hbOutputPlayerTag" style="background: rgba(37,99,235,0.9);">TRANSCODED OUTPUT</span>
+                  <video id="hbOutputVideoPlayer" class="hb-player-video" controls playsinline preload="auto"></video>
                 </div>
               </div>
 
@@ -536,7 +537,7 @@
                   </div>
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-muted);"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                   <div>
-                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block;">Transcoded WebM</span>
+                    <span id="hbStatNewLabel" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block;">Transcoded Output</span>
                     <span id="hbStatNewSize" style="font-size: 1.05rem; font-weight: 800; color: var(--primary-blue);">0 MB</span>
                   </div>
                   <span class="badge badge-green" id="hbStatSavedBadge" style="font-size: 0.88rem; padding: 6px 12px;">-0% Saved</span>

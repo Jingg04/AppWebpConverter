@@ -128,6 +128,28 @@ async function runTests() {
   assert(transcoderModule.isAcceptedVideo({ name: "raw.mkv", type: "video/x-matroska" }) === true, "Accepts .mkv video");
   assert(transcoderModule.isAcceptedVideo({ name: "photo.jpg", type: "image/jpeg" }) === false, "Rejects .jpg image as video");
 
+  // Verify compression budgeting for long 1-2GB videos targeting <100MB and low target sizes
+  const plan60m = transcoderModule.calculateCompressionPlan(
+    { qualityMode: "target-size", targetSizeMB: 95, width: 1920, height: 1080, fps: 30, codec: "h264", audioCodec: "aac", audioBitrateKbps: 128, adaptiveScale: true },
+    3600
+  );
+  const est60mMB = ((plan60m.videoBitrateBps + plan60m.audioBitrateBps) * 3600) / 8 / (1024 * 1024);
+  assert(est60mMB < 100, `60-min 1080p video targeting 95MB estimates ${est60mMB.toFixed(1)} MB (< 100 MB)`);
+  assert(plan60m.width <= 960, `60-min video applies adaptive downscale (width=${plan60m.width})`);
+
+  const plan120m = transcoderModule.calculateCompressionPlan(
+    { qualityMode: "target-size", targetSizeMB: 95, width: 3840, height: 2160, fps: 60, codec: "h264", audioCodec: "aac", audioBitrateKbps: 128, adaptiveScale: true },
+    7200
+  );
+  const est120mMB = ((plan120m.videoBitrateBps + plan120m.audioBitrateBps) * 7200) / 8 / (1024 * 1024);
+  assert(est120mMB < 100, `120-min 4K60 video targeting 95MB estimates ${est120mMB.toFixed(1)} MB (< 100 MB)`);
+
+  const planPortrait = transcoderModule.calculateCompressionPlan(
+    { qualityMode: "target-size", targetSizeMB: 10, width: 1080, height: 1920, fps: 30, codec: "h264", audioCodec: "aac", audioBitrateKbps: 128, adaptiveScale: true },
+    300
+  );
+  assert(planPortrait.height < 1920, `Portrait 1080x1920 low-size target scales height down (${planPortrait.width}x${planPortrait.height})`);
+
   // 2. Playwright Browser Tests
   console.log("\n--- Phase 2: In-Browser Navigation & Transcoder UI Tests ---");
   const server = await startServer();
@@ -161,7 +183,7 @@ async function runTests() {
 
     // Click "HandBrake Video" nav item
     await page.click("nav a[data-tab='video']");
-    await page.waitForTimeout(300);
+    await page.waitForSelector("#view-video.app-view.active", { timeout: 5000 });
 
     // Verify view-video becomes active
     const isVideoViewActive = await page.locator("#view-video.app-view.active").count();
@@ -303,15 +325,55 @@ async function runTests() {
     await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 35000 });
     console.log("  [INFO] Transcoding completed and Result Stage appeared!");
 
-    const resultData = await page.evaluate(() => {
+    const resultData = await page.evaluate(async () => {
       const codecBadge = document.getElementById("hbStatCodecBadge");
       const dlBtn = document.getElementById("hbBtnDownloadWebm");
       const outputVideo = document.getElementById("hbOutputVideoPlayer");
       const statSaved = document.getElementById("hbStatSavedBadge");
+
+      await new Promise((res) => {
+        if (outputVideo.readyState >= 2 || outputVideo.error) return res();
+        setTimeout(res, 4000);
+        outputVideo.addEventListener("loadeddata", res, { once: true });
+        outputVideo.addEventListener("error", res, { once: true });
+      });
+
+      const resp = await fetch(outputVideo.src);
+      const buf = await resp.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      const dv = new DataView(buf);
+      const atoms = [];
+      let mvhdDur = 0;
+      let off = 0;
+      while (off + 8 <= buf.byteLength && atoms.length < 20) {
+        const size = dv.getUint32(off);
+        const type = String.fromCharCode(u8[off + 4], u8[off + 5], u8[off + 6], u8[off + 7]);
+        atoms.push(type);
+        if (type === "moov") {
+          const str = new TextDecoder("latin1").decode(u8.subarray(off, Math.min(buf.byteLength, off + size)));
+          const mvhdIdx = str.indexOf("mvhd");
+          if (mvhdIdx !== -1) {
+            mvhdDur = dv.getUint32(off + mvhdIdx + 20);
+          }
+        }
+        if (size < 8) break;
+        off += size;
+      }
+      const asciiHead = new TextDecoder("latin1").decode(u8.subarray(0, Math.min(4096, u8.length)));
+
       return {
         codecBadgeText: codecBadge ? codecBadge.textContent : "",
         dlBtnText: dlBtn ? dlBtn.textContent : "",
         hasSrc: outputVideo ? !!outputVideo.src : false,
+        hasControls: outputVideo ? outputVideo.controls : false,
+        readyState: outputVideo ? outputVideo.readyState : 0,
+        duration: outputVideo ? outputVideo.duration : 0,
+        error: outputVideo?.error ? outputVideo.error.message : null,
+        bytes: buf.byteLength,
+        atoms,
+        mvhdDur,
+        hasAvc1: asciiHead.includes("avc1"),
+        hasMp4a: asciiHead.includes("mp4a"),
         savedText: statSaved ? statSaved.textContent : ""
       };
     });
@@ -319,6 +381,63 @@ async function runTests() {
     assert(resultData.codecBadgeText.includes("H264") && resultData.codecBadgeText.includes("AAC"), `Codec badge shows H264 / AAC (got: ${resultData.codecBadgeText})`);
     assert(resultData.dlBtnText.includes("Download Optimized MP4"), `Download button reflects MP4 format (got: ${resultData.dlBtnText.trim()})`);
     assert(resultData.hasSrc === true, "Output video player is loaded with blob URL");
+    assert(resultData.hasControls === true, "Output video player exposes native controls");
+    assert(resultData.error === null && resultData.readyState >= 2 && resultData.duration > 0.5, `Output MP4 plays cleanly (dur=${resultData.duration}, ready=${resultData.readyState})`);
+    assert(resultData.bytes < 3 * 1024 * 1024, `Short clip under 100MB preset is not bloated (${Math.round(resultData.bytes / 1024)} KB)`);
+    assert(resultData.atoms[0] === "ftyp" && resultData.atoms[1] === "moov" && resultData.atoms.includes("mdat") && !resultData.atoms.includes("moof"), `FastStart MP4 layout valid (${resultData.atoms.join("->")})`);
+    assert(resultData.mvhdDur > 0 && resultData.hasAvc1 && resultData.hasMp4a, `MP4 has finite mvhd.duration (${resultData.mvhdDur}ms) + avc1 + mp4a AAC`);
+
+    // Test Play Both & Scrub Bar live playback sync
+    await page.click("#hbSyncPlayBtn");
+    await page.waitForTimeout(900);
+    const playState = await page.evaluate(() => {
+      const v2 = document.getElementById("hbOutputVideoPlayer");
+      return {
+        paused: v2.paused,
+        currentTime: v2.currentTime,
+        syncBtnText: document.getElementById("hbSyncPlayBtn")?.textContent?.trim(),
+        scrubVal: Number(document.getElementById("hbSyncScrubBar")?.value || 0),
+        timeText: document.getElementById("hbSyncTimeDisplay")?.textContent
+      };
+    });
+    assert(playState.paused === false && playState.currentTime > 0.2, `Play Both advances output video playback (t=${playState.currentTime.toFixed(2)}s)`);
+    assert(playState.scrubVal > 0, `Sync scrub bar updates during playback (${playState.scrubVal})`);
+    await page.click("#hbSyncPlayBtn"); // Pause Both
+
+    // Test 2.4b: Second consecutive transcode on same video to low target size (0.5MB) - must not hang!
+    console.log("\n--- Phase 5b: Consecutive Re-Transcode (Low Size MP4 & WebM) ---");
+    await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
+    await page.click("#hbPresetsList button[data-preset-id='mp4-25mb']");
+    await page.click("button.hb-tab-btn[data-tab='video']");
+    await page.fill("#hbTargetSizeInput", "0.5");
+    await page.click("#hbBtnStartTranscode");
+    await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 25000 });
+    const lowRes = await page.evaluate(async () => {
+      const v2 = document.getElementById("hbOutputVideoPlayer");
+      await new Promise((r) => { if (v2.readyState >= 2 || v2.error) return r(); setTimeout(r, 3000); v2.onloadeddata = r; });
+      await v2.play();
+      await new Promise((r) => setTimeout(r, 400));
+      const t = v2.currentTime;
+      v2.pause();
+      return { err: v2.error?.message || null, dur: v2.duration, w: v2.videoWidth, t };
+    });
+    assert(lowRes.err === null && lowRes.t > 0.1, `2nd consecutive low-size MP4 transcode succeeds & plays (w=${lowRes.w}, t=${lowRes.t.toFixed(2)}s)`);
+
+    // 3rd consecutive transcode on same video to WebM
+    await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
+    await page.click("#hbPresetsList button[data-preset-id='mobile-480p']");
+    await page.click("#hbBtnStartTranscode");
+    await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 25000 });
+    const webmRes = await page.evaluate(async () => {
+      const v2 = document.getElementById("hbOutputVideoPlayer");
+      await new Promise((r) => { if (v2.readyState >= 2 || v2.error) return r(); setTimeout(r, 3000); v2.onloadeddata = r; });
+      await v2.play();
+      await new Promise((r) => setTimeout(r, 400));
+      const t = v2.currentTime;
+      v2.pause();
+      return { err: v2.error?.message || null, dur: v2.duration, w: v2.videoWidth, t };
+    });
+    assert(webmRes.err === null && isFinite(webmRes.dur) && webmRes.t > 0.1, `3rd consecutive WebM transcode succeeds & plays (dur=${webmRes.dur}, t=${webmRes.t.toFixed(2)}s)`);
 
     // Test 2.5: Standalone Video Transcoder and MP4 Compressor Pages
     console.log("\n--- Phase 6: Standalone Pages & URL Redirection ---");
