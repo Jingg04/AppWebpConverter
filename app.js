@@ -1322,6 +1322,45 @@ function initMobileAppUI() {
       closeMobileStudioSheet();
     }
   });
+
+  // Mobile Guides & FAQ Accordion Toggle
+  const seoToggle = document.getElementById("seoAccordionToggle");
+  const seoBlock = document.getElementById("seoContentBlock");
+  seoToggle?.addEventListener("click", () => {
+    if (!seoBlock) return;
+    const isCollapsed = seoBlock.classList.toggle("mobile-collapsed");
+    seoToggle.setAttribute("aria-expanded", String(!isCollapsed));
+  });
+
+  // Swipe-down-to-dismiss gesture for Mobile Studio Sheet
+  const sheet = document.getElementById("mobileStudioSheet");
+  const dragSurface = sheet?.querySelector(".sheet-drag-handle-bar") || sheet?.querySelector(".sheet-header");
+  if (sheet && dragSurface) {
+    let startY = 0;
+    let deltaY = 0;
+    let tracking = false;
+    dragSurface.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, a")) return;
+      tracking = true;
+      startY = e.clientY;
+      deltaY = 0;
+      sheet.style.transition = "none";
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!tracking) return;
+      deltaY = Math.max(0, e.clientY - startY);
+      if (deltaY > 0) {
+        sheet.style.transform = window.innerWidth >= 640 ? `translate(-50%, ${deltaY}px)` : `translateY(${deltaY}px)`;
+      }
+    });
+    window.addEventListener("pointerup", () => {
+      if (!tracking) return;
+      tracking = false;
+      sheet.style.transition = "";
+      sheet.style.transform = "";
+      if (deltaY > 85) closeMobileStudioSheet();
+    });
+  }
 }
 
 function initTouchComparison() {

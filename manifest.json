@@ -1,17 +1,29 @@
 {
-  "name": "FluxWebP Pro",
+  "name": "FluxWebP Pro — Mobile Media Studio",
   "short_name": "FluxWebP",
-  "description": "Universal Image Conversion & Optimization Platform",
-  "start_url": "/",
+  "description": "Private on-device image converter, video compressor (<100MB), photo editor, AI background remover, and poster studio.",
+  "start_url": "/#/converter",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F5F7FA",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#090D16",
   "theme_color": "#2563EB",
+  "categories": ["photo", "productivity", "utilities"],
   "icons": [
     {
       "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563EB'/><path d='M8 11h9.5c3.5 0 5.5 1.8 5.5 4.5s-2 4.5-5.5 4.5H8V11zm4.5 3v3h5c1.2 0 1.8-.4 1.8-1.5s-.6-1.5-1.8-1.5h-5z' fill='%23FFFFFF'/><circle cx='23' cy='9' r='3' fill='%23F97316'/></svg>",
       "sizes": "192x192 512x512",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Image Converter", "short_name": "Convert", "url": "/#/converter" },
+    { "name": "Video Compressor", "short_name": "Video", "url": "/#/video" },
+    { "name": "Photo Editor", "short_name": "Editor", "url": "/editor/" },
+    { "name": "AI Background Remover", "short_name": "Cutout", "url": "/background-remover/" },
+    { "name": "Poster Studio", "short_name": "Poster", "url": "/poster-studio/" }
   ]
 }
 

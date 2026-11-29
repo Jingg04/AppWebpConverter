@@ -361,6 +361,17 @@
 
     if (drawer && window.innerWidth <= 768) {
       drawer.classList.add('collapsed');
+      // Add mobile close button inside every drawer panel header so canvas is 1 tap away
+      drawer.querySelectorAll('.drawer-header').forEach((hdr) => {
+        if (hdr.querySelector('.studio-drawer-close-mobile')) return;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'zoom-btn studio-drawer-close-mobile';
+        closeBtn.setAttribute('aria-label', 'Close panel');
+        closeBtn.innerHTML = '✕';
+        closeBtn.addEventListener('click', () => drawer.classList.add('collapsed'));
+        hdr.appendChild(closeBtn);
+      });
     }
 
     dom.railBtns.forEach((btn) => {

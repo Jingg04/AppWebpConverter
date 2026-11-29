@@ -2372,16 +2372,127 @@
       // Switch right panel to Export tab
       dom.panelTabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === "export"));
       Object.keys(dom.tabContents).forEach((k) => dom.tabContents[k].classList.toggle("active", k === "export"));
-      if (window.innerWidth <= 1024) dom.rightPanel.classList.add("open");
+      if (window.innerWidth <= 1024) {
+        dom.subpanel?.classList.add("collapsed");
+        dom.rightPanel.classList.add("open");
+      }
     });
     dom.downloadExportedBtn?.addEventListener("click", executeExportDownload);
     dom.openInConverterBtn?.addEventListener("click", sendToConverter);
+
+    // Mobile Bottom Navigation & Sheet Controls (<= 768px)
+    initMobileEditorNav();
 
     // Interactive Canvas Pointer Events (Select, Move, Handles, Draw)
     bindCanvasPointerEvents();
 
     // Keyboard Shortcuts
     window.addEventListener("keydown", handleKeyboardShortcuts);
+  }
+
+  function initMobileEditorNav() {
+    const mobileBtns = Array.from(document.querySelectorAll(".editor-mobile-nav .mobile-nav-btn"));
+    if (!mobileBtns.length || !dom.subpanel) return;
+
+    // Build scrollable mobile quick-tools bar at top of subpanel so every tool is reachable
+    if (!dom.subpanel.querySelector(".editor-mobile-tool-bar")) {
+      const bar = document.createElement("div");
+      bar.className = "editor-mobile-tool-bar";
+      const tools = [
+        ["select", "Select"],
+        ["crop", "Crop"],
+        ["resize", "Resize"],
+        ["transform", "Rotate"],
+        ["bg-remover", "Cutout"],
+        ["adjust", "Adjust"],
+        ["filter", "Filter"],
+        ["text", "Text"],
+        ["shapes", "Shapes"],
+        ["draw", "Draw"],
+        ["watermark", "Watermark"],
+        ["background", "Canvas"]
+      ];
+      for (const [id, label] of tools) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `editor-mobile-tool-chip${id === state.activeTool ? " active" : ""}`;
+        chip.dataset.tool = id;
+        chip.textContent = label;
+        chip.addEventListener("click", () => {
+          setActiveTool(id);
+          bar.querySelectorAll(".editor-mobile-tool-chip").forEach((c) => c.classList.toggle("active", c.dataset.tool === id));
+        });
+        bar.appendChild(chip);
+      }
+      const closeChip = document.createElement("button");
+      closeChip.type = "button";
+      closeChip.className = "editor-mobile-sheet-close";
+      closeChip.setAttribute("aria-label", "Hide tool sheet");
+      closeChip.innerHTML = "&#10005;";
+      closeChip.addEventListener("click", () => {
+        dom.subpanel.classList.add("collapsed");
+        mobileBtns.forEach((b) => b.classList.remove("active"));
+      });
+      bar.appendChild(closeChip);
+      dom.subpanel.prepend(bar);
+    }
+
+    // Add close button inside rightPanel tab bar on mobile too
+    const tabBar = dom.rightPanel?.querySelector(".panel-tab-bar");
+    if (tabBar && !tabBar.querySelector(".editor-mobile-sheet-close")) {
+      const rClose = document.createElement("button");
+      rClose.type = "button";
+      rClose.className = "editor-mobile-sheet-close hide-desktop-close";
+      rClose.setAttribute("aria-label", "Hide inspector");
+      rClose.style.margin = "auto 8px auto 4px";
+      rClose.innerHTML = "&#10005;";
+      rClose.addEventListener("click", () => {
+        dom.rightPanel.classList.remove("open");
+        mobileBtns.forEach((b) => b.classList.remove("active"));
+      });
+      tabBar.appendChild(rClose);
+    }
+
+    // Start collapsed on phone so canvas fills screen initially
+    if (window.innerWidth <= 768) {
+      dom.subpanel.classList.add("collapsed");
+      mobileBtns.forEach((b) => b.classList.remove("active"));
+    }
+
+    function openRightTab(tabName) {
+      dom.subpanel.classList.add("collapsed");
+      dom.rightPanel.classList.add("open");
+      dom.panelTabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      Object.keys(dom.tabContents).forEach((k) => dom.tabContents[k].classList.toggle("active", k === tabName));
+    }
+
+    mobileBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mobileTab;
+        const wasActive = btn.classList.contains("active");
+
+        if (wasActive && (!dom.subpanel.classList.contains("collapsed") || dom.rightPanel.classList.contains("open"))) {
+          dom.subpanel.classList.add("collapsed");
+          dom.rightPanel.classList.remove("open");
+          btn.classList.remove("active");
+          return;
+        }
+
+        mobileBtns.forEach((b) => b.classList.toggle("active", b === btn));
+
+        if (mode === "tools" || mode === "adjust" || mode === "text") {
+          dom.rightPanel.classList.remove("open");
+          dom.subpanel.classList.remove("collapsed");
+          if (mode === "adjust") setActiveTool("adjust");
+          else if (mode === "text") setActiveTool("text");
+          dom.subpanel.querySelectorAll(".editor-mobile-tool-chip").forEach((c) => c.classList.toggle("active", c.dataset.tool === state.activeTool));
+        } else if (mode === "layers") {
+          openRightTab("layers");
+        } else if (mode === "export") {
+          openRightTab("export");
+        }
+      });
+    });
   }
 
   // --- Canvas Pointer Interaction Handling ---

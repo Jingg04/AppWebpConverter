@@ -34,6 +34,19 @@
       meta.content = "light dark";
       document.head.appendChild(meta);
     }
+    const appMetas = [
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" }
+    ];
+    for (const def of appMetas) {
+      if (!document.querySelector(`meta[name="${def.name}"]`)) {
+        const m = document.createElement("meta");
+        m.name = def.name;
+        m.content = def.content;
+        document.head.appendChild(m);
+      }
+    }
   }
 
   // Apply before paint cleanly
@@ -89,11 +102,34 @@
 
   function ensureHeaderTabPill() {
     const brandGroup = document.querySelector(".header-brand-group");
-    if (!brandGroup || document.getElementById("mobileCurrentTabPill")) return;
+    if (!brandGroup) return;
 
-    const badgeText = brandGroup.querySelector(".brand-badge")?.textContent?.trim();
-    if (!badgeText || badgeText === "PRO") return;
+    const path = window.location.pathname;
+    const isSubpage = path !== "/" && path !== "/index.html";
+    if (isSubpage && !brandGroup.querySelector(".app-back-btn")) {
+      const backBtn = document.createElement("a");
+      backBtn.href = "/";
+      backBtn.className = "app-back-btn";
+      backBtn.setAttribute("aria-label", "Back");
+      backBtn.title = "Go Back";
+      backBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
+      backBtn.addEventListener("click", (e) => {
+        if (window.history.length > 1 && document.referrer && document.referrer.startsWith(window.location.origin)) {
+          e.preventDefault();
+          window.history.back();
+        }
+      });
+      brandGroup.prepend(backBtn);
+    }
   }
+
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const installBtn = document.getElementById("pwaInstallBtn");
+    if (installBtn) installBtn.hidden = false;
+  });
 
   function ensureUnifiedNavigation() {
     if (document.body.dataset.noGlobalDock === "true") return;
@@ -301,6 +337,53 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && sheet.classList.contains("open")) closeSheet();
     });
+
+    // Native touch swipe-down-to-dismiss on bottom sheet
+    const dragSurface = sheet.querySelector(".sheet-drag-handle-bar") || sheet.querySelector(".sheet-header");
+    if (dragSurface) {
+      let startY = 0;
+      let deltaY = 0;
+      let tracking = false;
+      dragSurface.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button, a")) return;
+        tracking = true;
+        startY = e.clientY;
+        deltaY = 0;
+        sheet.style.transition = "none";
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!tracking) return;
+        deltaY = Math.max(0, e.clientY - startY);
+        if (deltaY > 0) {
+          sheet.style.transform = window.innerWidth >= 640 ? `translate(-50%, ${deltaY}px)` : `translateY(${deltaY}px)`;
+        }
+      });
+      window.addEventListener("pointerup", () => {
+        if (!tracking) return;
+        tracking = false;
+        sheet.style.transition = "";
+        sheet.style.transform = "";
+        if (deltaY > 85) closeSheet();
+      });
+    }
+
+    const footer = sheet.querySelector(".sheet-footer");
+    if (footer && !document.getElementById("pwaInstallBtn")) {
+      const installBtn = document.createElement("button");
+      installBtn.type = "button";
+      installBtn.id = "pwaInstallBtn";
+      installBtn.className = "btn btn-outline btn-sm";
+      installBtn.hidden = !deferredInstallPrompt;
+      installBtn.textContent = "Install App";
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.hidden = true;
+      });
+      footer.appendChild(installBtn);
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
