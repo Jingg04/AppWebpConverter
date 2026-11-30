@@ -96,10 +96,13 @@ async function runTests() {
   assert(typeof transcoderModule.HANDBRAKE_PRESETS === "object", "HANDBRAKE_PRESETS object exists");
   assert(Array.isArray(transcoderModule.HANDBRAKE_PRESET_CATEGORIES), "HANDBRAKE_PRESET_CATEGORIES array exists");
   assert(transcoderModule.HANDBRAKE_PRESET_CATEGORIES.length === 5, `Has 5 preset categories (found ${transcoderModule.HANDBRAKE_PRESET_CATEGORIES.length})`);
-  assert(Object.keys(transcoderModule.HANDBRAKE_PRESETS).length >= 18, `Has at least 18 presets (found ${Object.keys(transcoderModule.HANDBRAKE_PRESETS).length})`);
+  assert(Object.keys(transcoderModule.HANDBRAKE_PRESETS).length === 22, `Has 22 presets including 4K presets (found ${Object.keys(transcoderModule.HANDBRAKE_PRESETS).length})`);
 
   // Verify preset keys
   const presets = transcoderModule.HANDBRAKE_PRESETS;
+  assert(presets["hb-4k-hq"] && presets["hb-4k-hq"].resolution === "4k" && presets["hb-4k-hq"].width === 3840 && presets["hb-4k-hq"].height === 2160, "hb-4k-hq preset configured for 4K MP4 (3840x2160)");
+  assert(presets["hb-4k-60fps"] && presets["hb-4k-60fps"].resolution === "4k" && presets["hb-4k-60fps"].fps === 60, "hb-4k-60fps preset configured for 4K 60fps MP4");
+  assert(presets["web-4k"] && presets["web-4k"].resolution === "4k" && presets["web-4k"].codec === "vp9" && presets["web-4k"].width === 3840, "web-4k preset configured for 4K VP9 WebM");
   assert(presets["web-1080p"] && presets["web-1080p"].codec === "vp9", "web-1080p preset configured for VP9");
   assert(presets["web-720p"] && presets["web-720p"].resolution === "720p", "web-720p preset configured for 720p");
   assert(presets["discord-25mb"] && presets["discord-25mb"].targetSizeMB === 24.0, "discord-25mb preset configured for 24MB target");
@@ -150,6 +153,22 @@ async function runTests() {
   );
   assert(planPortrait.height < 1920, `Portrait 1080x1920 low-size target scales height down (${planPortrait.width}x${planPortrait.height})`);
 
+  // Verify 4K resolution resolution helper & CRF bitrates
+  const dims4kLandscape = transcoderModule.resolveOutputDimensions({ width: 1920, height: 1080 }, { resolution: "4k" });
+  assert(dims4kLandscape.width === 3840 && dims4kLandscape.height === 2160, `4K resolves landscape 16:9 to 3840x2160 (got ${dims4kLandscape.width}x${dims4kLandscape.height})`);
+
+  const dims4kPortrait = transcoderModule.resolveOutputDimensions({ width: 1080, height: 1920 }, { resolution: "4k" });
+  assert(dims4kPortrait.width === 2160 && dims4kPortrait.height === 3840, `4K preserves portrait 9:16 orientation as 2160x3840 (got ${dims4kPortrait.width}x${dims4kPortrait.height})`);
+
+  const dims4kRotated = transcoderModule.resolveOutputDimensions({ width: 3840, height: 2160 }, { resolution: "4k", rotation: 90 });
+  assert(dims4kRotated.width === 2160 && dims4kRotated.height === 3840, `4K with 90deg rotation resolves to 2160x3840 (got ${dims4kRotated.width}x${dims4kRotated.height})`);
+
+  const plan4k30 = transcoderModule.calculateCompressionPlan({ qualityMode: "crf", crf: 20, width: 3840, height: 2160, fps: 30, codec: "h264" }, 60);
+  assert(plan4k30.videoBitrateBps >= 20000000, `4K30 CRF 20 allocates >= 20 Mbps (${Math.round(plan4k30.videoBitrateBps / 1000)} kbps)`);
+
+  const plan4k60 = transcoderModule.calculateCompressionPlan({ qualityMode: "crf", crf: 21, width: 3840, height: 2160, fps: 60, codec: "h264" }, 60);
+  assert(plan4k60.videoBitrateBps >= 28000000, `4K60 CRF 21 allocates >= 28 Mbps (${Math.round(plan4k60.videoBitrateBps / 1000)} kbps)`);
+
   // 2. Playwright Browser Tests
   console.log("\n--- Phase 2: In-Browser Navigation & Transcoder UI Tests ---");
   const server = await startServer();
@@ -195,7 +214,7 @@ async function runTests() {
 
     // Verify All Presets are rendered by default
     const presetPillCount = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(presetPillCount === 19, `HandBrake presets bar rendered all ${presetPillCount} preset pills`);
+    assert(presetPillCount === 22, `HandBrake presets bar rendered all ${presetPillCount} preset pills`);
 
     // Test Category Filtering: Click ⚡ 1–2GB Compressor
     await page.click("#hbPresetCategories button[data-category='100mb']");
@@ -207,7 +226,7 @@ async function runTests() {
     await page.click("#hbPresetCategories button[data-category='general']");
     await page.waitForTimeout(100);
     const countGeneral = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(countGeneral === 5, `General HandBrake Core category displays 5 presets (got ${countGeneral})`);
+    assert(countGeneral === 6, `General HandBrake Core category displays 6 presets (got ${countGeneral})`);
 
     // Test Category Filtering: Click Devices
     await page.click("#hbPresetCategories button[data-category='devices']");
@@ -219,7 +238,7 @@ async function runTests() {
     await page.click("#hbPresetCategories button[data-category='all']");
     await page.waitForTimeout(100);
     const countAll = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(countAll === 19, `All Presets restores full list of 19 presets (got ${countAll})`);
+    assert(countAll === 22, `All Presets restores full list of 22 presets (got ${countAll})`);
 
     // Verify Dropzone and Load Sample Video button exist
     const dropzoneExists = await page.locator("#hbDropzone").count();
@@ -439,6 +458,116 @@ async function runTests() {
     });
     assert(webmRes.err === null && isFinite(webmRes.dur) && webmRes.t > 0.1, `3rd consecutive WebM transcode succeeds & plays (dur=${webmRes.dur}, t=${webmRes.t.toFixed(2)}s)`);
 
+    // Test 2.4c: 4K UHD (3840x2160) UI Controls + End-to-End MP4 & WebM Transcodes
+    console.log("\n--- Phase 5c: 4K UHD (3840x2160) Resolution Selection & Transcoding ---");
+    await page.click("button.hb-tab-btn[data-tab='dimensions']");
+    await page.selectOption("#hbResolutionSelect", "4k");
+    await page.waitForTimeout(100);
+    const dims4kUI = await page.evaluate(() => ({
+      res: document.getElementById("hbResolutionSelect")?.value,
+      w: document.getElementById("hbWidthInput")?.value,
+      h: document.getElementById("hbHeightInput")?.value
+    }));
+    assert(dims4kUI.res === "4k" && dims4kUI.w === "3840" && dims4kUI.h === "2160", `Selecting 4k sets Width=3840 Height=2160 (got ${dims4kUI.w}x${dims4kUI.h})`);
+
+    // Typing manual width switches dropdown to custom
+    await page.fill("#hbWidthInput", "3840");
+    await page.waitForTimeout(50);
+    const customSwitchRes = await page.locator("#hbResolutionSelect").inputValue();
+    assert(customSwitchRes === "custom", `Manual width edit switches resolution preset to 'custom' (got ${customSwitchRes})`);
+
+    // 4K MP4 (H.264 / AAC) End-to-End Transcode
+    await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
+    await page.click("#hbPresetsList button[data-preset-id='hb-4k-hq']");
+    await page.evaluate(() => {
+      const trimEnd = document.getElementById("hbTrimSliderEnd");
+      if (trimEnd) {
+        trimEnd.value = "1.5";
+        trimEnd.dispatchEvent(new Event("input"));
+      }
+    });
+    await page.click("#hbBtnStartTranscode");
+    await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 45000 });
+    const res4kMp4 = await page.evaluate(async () => {
+      const v2 = document.getElementById("hbOutputVideoPlayer");
+      await new Promise((r) => { if (v2.readyState >= 2 || v2.error) return r(); setTimeout(r, 4000); v2.onloadeddata = r; });
+      await v2.play();
+      await new Promise((r) => setTimeout(r, 400));
+      const t = v2.currentTime;
+      v2.pause();
+      return {
+        err: v2.error?.message || null,
+        w: v2.videoWidth,
+        h: v2.videoHeight,
+        dur: v2.duration,
+        t,
+        badge: document.getElementById("hbStatResolutionBadge")?.textContent,
+        codec: document.getElementById("hbStatCodecBadge")?.textContent
+      };
+    });
+    assert(res4kMp4.err === null && res4kMp4.w === 3840 && res4kMp4.h === 2160 && res4kMp4.t > 0.1, `4K MP4 transcode produces 3840x2160 video and plays cleanly (w=${res4kMp4.w}, h=${res4kMp4.h}, dur=${res4kMp4.dur}, t=${res4kMp4.t.toFixed(2)}s)`);
+    assert(res4kMp4.badge.includes("3840") && res4kMp4.badge.includes("2160"), `4K MP4 resolution badge displays 3840 × 2160 (got: ${res4kMp4.badge})`);
+
+    // 4K WebM (VP9 / Opus) End-to-End Transcode
+    await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
+    await page.click("#hbPresetsList button[data-preset-id='web-4k']");
+    await page.click("#hbBtnStartTranscode");
+    await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 45000 });
+    const res4kWebm = await page.evaluate(async () => {
+      const v2 = document.getElementById("hbOutputVideoPlayer");
+      await new Promise((r) => { if (v2.readyState >= 2 || v2.error) return r(); setTimeout(r, 4000); v2.onloadeddata = r; });
+      await v2.play();
+      await new Promise((r) => setTimeout(r, 400));
+      const t = v2.currentTime;
+      v2.pause();
+      return {
+        err: v2.error?.message || null,
+        w: v2.videoWidth,
+        h: v2.videoHeight,
+        dur: v2.duration,
+        t,
+        badge: document.getElementById("hbStatResolutionBadge")?.textContent,
+        codec: document.getElementById("hbStatCodecBadge")?.textContent
+      };
+    });
+    assert(res4kWebm.err === null && res4kWebm.w === 3840 && res4kWebm.h === 2160 && isFinite(res4kWebm.dur) && res4kWebm.t > 0.1, `4K WebM transcode produces 3840x2160 video with finite duration and plays cleanly (w=${res4kWebm.w}, h=${res4kWebm.h}, dur=${res4kWebm.dur}, t=${res4kWebm.t.toFixed(2)}s)`);
+
+    // 4K 60FPS MP4 (H.264 Level 5.2 / AAC) End-to-End Transcode
+    await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
+    await page.click("#hbPresetsList button[data-preset-id='hb-4k-60fps']");
+    await page.click("#hbBtnStartTranscode");
+    await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 45000 });
+    const res4k60Mp4 = await page.evaluate(async () => {
+      const v2 = document.getElementById("hbOutputVideoPlayer");
+      await new Promise((r) => { if (v2.readyState >= 2 || v2.error) return r(); setTimeout(r, 4000); v2.onloadeddata = r; });
+      return {
+        err: v2.error?.message || null,
+        w: v2.videoWidth,
+        h: v2.videoHeight,
+        dur: v2.duration
+      };
+    });
+    assert(res4k60Mp4.err === null && res4k60Mp4.w === 3840 && res4k60Mp4.h === 2160 && res4k60Mp4.dur > 0.5, `4K 60FPS MP4 transcode produces 3840x2160 video (w=${res4k60Mp4.w}, h=${res4k60Mp4.h}, dur=${res4k60Mp4.dur})`);
+
+    // Test 2.4d: Dropping a >50MB 4K video onto #/converter routes to #/video instead of hitting 50MB image error
+    console.log("\n--- Phase 5d: #/converter Large (>50MB) 4K Video Drop Routing ---");
+    page.on("dialog", (dlg) => dlg.dismiss().catch(() => {}));
+    await page.goto(`http://localhost:${PORT}/#/converter`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#view-converter.app-view.active", { timeout: 5000 });
+    const routedToVideo = await page.evaluate(async () => {
+      const bigVideo = new File([new Uint8Array(52 * 1024 * 1024)], "sample-4k-large.mp4", { type: "video/mp4" });
+      const dt = new DataTransfer();
+      dt.items.add(bigVideo);
+      const dropzone = document.getElementById("dropzone");
+      dropzone.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 450));
+      return {
+        hash: window.location.hash,
+        videoActive: document.getElementById("view-video")?.classList.contains("active")
+      };
+    });
+    assert(routedToVideo.hash === "#/video" && routedToVideo.videoActive === true, `Dropping >50MB video on #/converter routes to #/video (hash=${routedToVideo.hash})`);
+
     // Test 2.5: Standalone Video Transcoder and MP4 Compressor Pages
     console.log("\n--- Phase 6: Standalone Pages & URL Redirection ---");
     await page.goto(`http://localhost:${PORT}/video-transcoder/`, { waitUntil: "domcontentloaded" });
@@ -446,7 +575,11 @@ async function runTests() {
     assert(standaloneTitle.includes("HandBrake Web"), `Standalone page loaded with title: ${standaloneTitle}`);
 
     const standalonePresetsCount = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(standalonePresetsCount === 19, `Standalone page rendered all ${standalonePresetsCount} presets`);
+    assert(standalonePresetsCount === 22, `Standalone page rendered all ${standalonePresetsCount} presets`);
+
+    const standaloneHas4k = await page.locator("#hbResolutionSelect option[value='4k']").count();
+    const standaloneHasAudioSelect = await page.locator("#hbAudioCodecSelect").count();
+    assert(standaloneHas4k === 1 && standaloneHasAudioSelect === 1, "Standalone page has 4k resolution option and valid Audio tab panel");
 
     const standaloneCatCount = await page.locator("#hbPresetCategories .hb-cat-pill").count();
     assert(standaloneCatCount === 5, `Standalone page rendered ${standaloneCatCount} category tabs`);

@@ -1,33 +1,33 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>HandBrake Web Video Transcoder – Convert Video to WebM (VP9/VP8) | FluxWebP Pro</title>
-    <meta name="description"
-      content="Free online HandBrake-style video transcoder. Convert MP4, MOV, MKV, AVI to optimized WebM with VP9/VP8 video codecs, Opus audio, CRF rate control, and 100% private on-device processing." />
-    <meta name="keywords"
-      content="handbrake online, video to webm, convert video to webm, mp4 to webm, mov to webm, mkv to webm, vp9 encoder, webm compressor, video transcoder" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://app-webp-converter.vercel.app/video-transcoder/" />
-    <script>
-      try {
-        const storedTheme = localStorage.getItem("fluxwebp-theme");
-        if (storedTheme === "dark" || (!storedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-          document.documentElement.dataset.theme = "dark";
-        } else {
-          document.documentElement.dataset.theme = "light";
-        }
-      } catch (_) { }
-    </script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HandBrake Web Video Transcoder – Convert Video to WebM (VP9/VP8) | FluxWebP Pro</title>
+  <meta name="description"
+    content="Free online HandBrake-style video transcoder. Convert MP4, MOV, MKV, AVI to optimized WebM with VP9/VP8 video codecs, Opus audio, CRF rate control, and 100% private on-device processing." />
+  <meta name="keywords"
+    content="handbrake online, video to webm, convert video to webm, mp4 to webm, mov to webm, mkv to webm, vp9 encoder, webm compressor, video transcoder" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://app-webp-converter.vercel.app/video-transcoder/" />
+  <script>
+    try {
+      const storedTheme = localStorage.getItem("fluxwebp-theme");
+      if (storedTheme === "dark" || (!storedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.dataset.theme = "dark";
+      } else {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch (_) { }
+  </script>
 
-    <link rel="icon" type="image/svg+xml"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563EB'/><polygon points='22,16 12,10 12,22' fill='white'/><circle cx='24' cy='8' r='3' fill='%23F97316'/></svg>" />
-    <link rel="stylesheet" href="../styles.css" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563EB'/><polygon points='22,16 12,10 12,22' fill='white'/><circle cx='24' cy='8' r='3' fill='%23F97316'/></svg>" />
+  <link rel="stylesheet" href="../styles.css" />
 
-    <!-- Structured Data -->
-    <script type="application/ld+json">
+  <!-- Structured Data -->
+  <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -39,7 +39,7 @@
       "description": "Enterprise-grade in-browser video transcoder inspired by HandBrake. Convert MP4, MOV, MKV, AVI, and WebM with VP9/VP8 codecs, CRF quality control, and audio normalization."
     }
     </script>
-  </head>
+</head>
 
 <body>
   <a href="#mainContent" class="skip-to-content">Skip to video transcoder</a>
@@ -106,8 +106,8 @@
             </div>
             <p class="view-description"
               style="font-size: 1rem; color: var(--text-secondary); margin-top: 8px; max-width: 820px;">
-              Transcode video files (MP4, MOV, MKV, AVI, WebM) to optimized WebM directly inside your browser. Features
-              HandBrake-grade presets, Constant Quality (CRF/RF) rate control, VP9/VP8 video codecs, Opus audio,
+              Transcode video files (MP4, MOV, MKV, AVI, WebM) up to 4K UHD (3840×2160) to optimized MP4 or WebM directly inside your browser. Features
+              HandBrake-grade presets, Constant Quality (CRF/RF) rate control, H.264/VP9/VP8/AV1 video codecs, AAC/Opus audio,
               resolution scaling, and clip trimming with zero server uploads.
             </p>
           </div>
@@ -127,7 +127,6 @@
         <div class="hb-presets-scroll" id="hbPresetsList" role="radiogroup" aria-label="HandBrake Presets">
           <!-- Dynamically populated by video-transcoder.js -->
         </div>
-      </div>
 
       <div class="hb-workspace">
         <!-- Source Video Dropzone -->
@@ -146,6 +145,7 @@
             Pure client-side hardware decoding</p>
           <div class="hb-dropzone-capsules"
             style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px;">
+            <span class="hb-dropzone-pill">4K UHD</span>
             <span class="hb-dropzone-pill">MP4</span>
             <span class="hb-dropzone-pill">WebM</span>
             <span class="hb-dropzone-pill">MOV</span>
@@ -156,142 +156,143 @@
           <div style="display: flex; gap: 10px; margin-top: 6px;">
             <button class="btn btn-primary" type="button" id="hbBtnChooseVideo">Choose Video File</button>
           </div>
+        </div>
 
-        <!-- Source Video Telemetry Card (Hidden until video loaded) -->
-        <div class="hb-source-card hidden" id="hbSourceMetaCard">
-          <div class="hb-source-header">
-            <div class="hb-source-name-wrap">
-              <span
-                style="display: inline-flex; width: 32px; height: 32px; border-radius: 8px; background: rgba(37,99,235,0.12); color: var(--primary-blue); align-items: center; justify-content: center;">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <!-- Source Video Telemetry Card (Hidden until video loaded) -->
+          <div class="hb-source-card hidden" id="hbSourceMetaCard">
+            <div class="hb-source-header">
+              <div class="hb-source-name-wrap">
+                <span
+                  style="display: inline-flex; width: 32px; height: 32px; border-radius: 8px; background: rgba(37,99,235,0.12); color: var(--primary-blue); align-items: center; justify-content: center;">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                  </svg>
+                </span>
+                <div>
+                  <div class="hb-source-name" id="hbSourceName">sample.mp4</div>
+                  <span style="font-size: 0.78rem; color: var(--text-muted);">Source Stream Loaded • Hardware
+                    Accelerated</span>
+                </div>
+              </div>
+              <span class="badge badge-blue" id="hbSourceContainer">MP4</span>
+            </div>
+            <div class="hb-telemetry-grid">
+              <div class="hb-telemetry-box">
+                <div class="hb-telemetry-label">File Size</div>
+                <div class="hb-telemetry-val" id="hbSourceSize">0 MB</div>
+              </div>
+              <div class="hb-telemetry-box">
+                <div class="hb-telemetry-label">Duration</div>
+                <div class="hb-telemetry-val" id="hbSourceDuration">00:00</div>
+              </div>
+              <div class="hb-telemetry-box">
+                <div class="hb-telemetry-label">Native Resolution</div>
+                <div class="hb-telemetry-val" id="hbSourceResolution">1920 × 1080</div>
+              </div>
+              <div class="hb-telemetry-box">
+                <div class="hb-telemetry-label">Source Bitrate</div>
+                <div class="hb-telemetry-val" id="hbSourceBitrate">0 kbps</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HandBrake Tabbed Settings Card -->
+          <div class="hb-settings-card">
+            <div class="hb-tab-nav" role="tablist">
+              <button class="hb-tab-btn active" type="button" role="tab" data-tab="summary" aria-selected="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                Summary
+              </button>
+              <button class="hb-tab-btn" type="button" role="tab" data-tab="dimensions" aria-selected="false">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                </svg>
+                Dimensions
+              </button>
+              <button class="hb-tab-btn" type="button" role="tab" data-tab="video" aria-selected="false">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                   <polygon points="23 7 16 12 23 17 23 7"></polygon>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
                 </svg>
-              </span>
-              <div>
-                <div class="hb-source-name" id="hbSourceName">sample.mp4</div>
-                <span style="font-size: 0.78rem; color: var(--text-muted);">Source Stream Loaded • Hardware
-                  Accelerated</span>
-              </div>
+                Video &amp; Quality
+              </button>
+              <button class="hb-tab-btn" type="button" role="tab" data-tab="audio" aria-selected="false">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                Audio
+              </button>
+              <button class="hb-tab-btn" type="button" role="tab" data-tab="range" aria-selected="false">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                  <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                  <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+                </svg>
+                Range &amp; Trimming
+              </button>
             </div>
-            <span class="badge badge-blue" id="hbSourceContainer">MP4</span>
-          </div>
-          <div class="hb-telemetry-grid">
-            <div class="hb-telemetry-box">
-              <div class="hb-telemetry-label">File Size</div>
-              <div class="hb-telemetry-val" id="hbSourceSize">0 MB</div>
-            </div>
-            <div class="hb-telemetry-box">
-              <div class="hb-telemetry-label">Duration</div>
-              <div class="hb-telemetry-val" id="hbSourceDuration">00:00</div>
-            </div>
-            <div class="hb-telemetry-box">
-              <div class="hb-telemetry-label">Native Resolution</div>
-              <div class="hb-telemetry-val" id="hbSourceResolution">1920 × 1080</div>
-            </div>
-            <div class="hb-telemetry-box">
-              <div class="hb-telemetry-label">Source Bitrate</div>
-              <div class="hb-telemetry-val" id="hbSourceBitrate">0 kbps</div>
-            </div>
-          </div>
-        </div>
 
-        <!-- HandBrake Tabbed Settings Card -->
-        <div class="hb-settings-card">
-          <div class="hb-tab-nav" role="tablist">
-            <button class="hb-tab-btn active" type="button" role="tab" data-tab="summary" aria-selected="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-              Summary
-            </button>
-            <button class="hb-tab-btn" type="button" role="tab" data-tab="dimensions" aria-selected="false">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              </svg>
-              Dimensions
-            </button>
-            <button class="hb-tab-btn" type="button" role="tab" data-tab="video" aria-selected="false">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="23 7 16 12 23 17 23 7"></polygon>
-                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-              </svg>
-              Video &amp; Quality
-            </button>
-            <button class="hb-tab-btn" type="button" role="tab" data-tab="audio" aria-selected="false">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              </svg>
-              Audio
-            </button>
-            <button class="hb-tab-btn" type="button" role="tab" data-tab="range" aria-selected="false">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="6" cy="6" r="3"></circle>
-                <circle cx="6" cy="18" r="3"></circle>
-                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
-                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
-                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
-              </svg>
-              Range &amp; Trimming
-            </button>
-          </div>
-
-          <!-- Tab Panel 1: Summary -->
-          <div class="hb-tab-panel active" id="hbTabPanel-summary">
-            <div class="hb-form-grid">
-              <div class="hb-control-group">
-                <label class="hb-control-label" for="hbFormatSelect">Output Container</label>
-                <div class="hb-format-pills" style="display: flex; gap: 8px; margin-bottom: 8px;">
-                  <button type="button" class="hb-format-pill active" data-format="webm"
-                    style="flex: 1; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                    <span>WebM (.webm)</span>
-                  </button>
-                  <button type="button" class="hb-format-pill" data-format="mp4"
-                    style="flex: 1; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                    <span>MP4 (.mp4)</span>
-                    <span
-                      style="font-size: 0.68rem; padding: 1px 6px; background: rgba(16, 185, 129, 0.15); color: #10b981; border-radius: 4px;">Universal</span>
-                  </button>
+            <!-- Tab Panel 1: Summary -->
+            <div class="hb-tab-panel active" id="hbTabPanel-summary">
+              <div class="hb-form-grid">
+                <div class="hb-control-group">
+                  <label class="hb-control-label" for="hbFormatSelect">Output Container</label>
+                  <div class="hb-format-pills" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <button type="button" class="hb-format-pill active" data-format="webm"
+                      style="flex: 1; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                      <span>WebM (.webm)</span>
+                    </button>
+                    <button type="button" class="hb-format-pill" data-format="mp4"
+                      style="flex: 1; padding: 7px 12px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                      <span>MP4 (.mp4)</span>
+                      <span
+                        style="font-size: 0.68rem; padding: 1px 6px; background: rgba(16, 185, 129, 0.15); color: #10b981; border-radius: 4px;">Universal</span>
+                    </button>
+                  </div>
+                  <select id="hbFormatSelect" class="form-select">
+                    <option value="webm" selected>WebM (.webm) — Google High-Efficiency VP9 / Opus</option>
+                    <option value="mp4">MP4 (.mp4) — 1–2GB Compressor &amp; Universal H.264 / AAC</option>
+                  </select>
+                  <span class="hb-control-hint">MP4 provides 100% universal hardware playback; WebM provides
+                    ultra-compact web compression.</span>
                 </div>
-                <select id="hbFormatSelect" class="form-select">
-                  <option value="webm" selected>WebM (.webm) — Google High-Efficiency VP9 / Opus</option>
-                  <option value="mp4">MP4 (.mp4) — 1–2GB Compressor &amp; Universal H.264 / AAC</option>
-                </select>
-                <span class="hb-control-hint">MP4 provides 100% universal hardware playback; WebM provides
-                  ultra-compact web compression.</span>
-              </div>
 
-              <div class="hb-control-group">
-                <label class="hb-control-label" for="hbCodecSelect">Video Encoder</label>
-                <select id="hbCodecSelect" class="form-select">
-                  <option value="vp9" selected>VP9 (Google High-Efficiency WebM)</option>
-                  <option value="h264">H.264 / AVC (Standard MP4 Universal Playback)</option>
-                  <option value="vp8">VP8 (Broad Legacy WebM Compatibility)</option>
-                  <option value="av1">AV1 (Next-Generation Ultra Compression)</option>
-                  <option value="audio-only">Audio Only (AAC / Opus Track)</option>
-                </select>
-                <span class="hb-control-hint">H.264 offers instantaneous playback across all devices; VP9 offers
-                  maximum web bandwidth savings.</span>
-              </div>
-
-              <div class="hb-control-group">
-                <label class="hb-control-label">EBML Seekable Duration</label>
-                <div
-                  style="background: var(--bg-subtle); padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-size: 0.85rem; color: var(--success-green); font-weight: 600; display: flex; align-items: center; gap: 8px;">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  Automatic EBML Segment Info Duration Patching Active
+                <div class="hb-control-group">
+                  <label class="hb-control-label" for="hbCodecSelect">Video Encoder</label>
+                  <select id="hbCodecSelect" class="form-select">
+                    <option value="vp9" selected>VP9 (Google High-Efficiency WebM)</option>
+                    <option value="h264">H.264 / AVC (Standard MP4 Universal Playback)</option>
+                    <option value="vp8">VP8 (Broad Legacy WebM Compatibility)</option>
+                    <option value="av1">AV1 (Next-Generation Ultra Compression)</option>
+                    <option value="audio-only">Audio Only (AAC / Opus Track)</option>
+                  </select>
+                  <span class="hb-control-hint">H.264 offers instantaneous playback across all devices; VP9 offers
+                    maximum web bandwidth savings.</span>
                 </div>
-                <span class="hb-control-hint">Output WebM will have precise duration metadata and instant seeking
-                  support.</span>
+
+                <div class="hb-control-group">
+                  <label class="hb-control-label">EBML Seekable Duration</label>
+                  <div
+                    style="background: var(--bg-subtle); padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-size: 0.85rem; color: var(--success-green); font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Automatic EBML Segment Info Duration Patching Active
+                  </div>
+                  <span class="hb-control-hint">Output WebM will have precise duration metadata and instant seeking
+                    support.</span>
+                </div>
               </div>
             </div>
-          </div>
 
           <!-- Tab Panel 2: Dimensions -->
           <div class="hb-tab-panel" id="hbTabPanel-dimensions">
@@ -299,6 +300,8 @@
               <div class="hb-control-group">
                 <label class="hb-control-label" for="hbResolutionSelect">Resolution Preset</label>
                 <select id="hbResolutionSelect" class="form-select">
+                  <option value="4k">4K UHD (3840 × 2160)</option>
+                  <option value="1440p">2K QHD (2560 × 1440)</option>
                   <option value="1080p" selected>1080p Full HD (1920 × 1080)</option>
                   <option value="720p">720p HD (1280 × 720)</option>
                   <option value="480p">480p SD Mobile (854 × 480)</option>
@@ -308,249 +311,225 @@
                 </select>
               </div>
 
-              <div class="hb-control-group">
-                <label class="hb-control-label">Dimensions (px)</label>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <input type="number" id="hbWidthInput" class="form-select" value="1920" placeholder="Width"
-                    style="width: 50%;" />
-                  <span style="font-weight: 700; color: var(--text-muted);">×</span>
-                  <input type="number" id="hbHeightInput" class="form-select" value="1080" placeholder="Height"
-                    style="width: 50%;" />
+                <div class="hb-control-group">
+                  <label class="hb-control-label">Dimensions (px)</label>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="number" id="hbWidthInput" class="form-select" value="1920" placeholder="Width"
+                      style="width: 50%;" />
+                    <span style="font-weight: 700; color: var(--text-muted);">×</span>
+                    <input type="number" id="hbHeightInput" class="form-select" value="1080" placeholder="Height"
+                      style="width: 50%;" />
+                  </div>
                 </div>
-              </div>
 
-              <div class="hb-control-group">
-                <label class="hb-control-label" for="hbFitSelect">Fit &amp; Scaling</label>
-                <select id="hbFitSelect" class="form-select">
-                  <option value="contain" selected>Contain (Letterbox / Pillarbox)</option>
-                  <option value="cover">Cover (Center Crop to Fill)</option>
-                </select>
-              </div>
+                <div class="hb-control-group">
+                  <label class="hb-control-label" for="hbFitSelect">Fit &amp; Scaling</label>
+                  <select id="hbFitSelect" class="form-select">
+                    <option value="contain" selected>Contain (Letterbox / Pillarbox)</option>
+                    <option value="cover">Cover (Center Crop to Fill)</option>
+                  </select>
+                </div>
 
-              <div class="hb-control-group">
-                <label class="hb-control-label" for="hbRotationSelect">Rotation &amp; Orientation</label>
-                <select id="hbRotationSelect" class="form-select">
-                  <option value="0" selected>0° (Original)</option>
-                  <option value="90">90° Clockwise</option>
-                  <option value="180">180° Inverted</option>
-                  <option value="270">270° Counter-Clockwise</option>
-                </select>
-              </div>
+                <div class="hb-control-group">
+                  <label class="hb-control-label" for="hbRotationSelect">Rotation &amp; Orientation</label>
+                  <select id="hbRotationSelect" class="form-select">
+                    <option value="0" selected>0° (Original)</option>
+                    <option value="90">90° Clockwise</option>
+                    <option value="180">180° Inverted</option>
+                    <option value="270">270° Counter-Clockwise</option>
+                  </select>
+                </div>
 
-              <div class="hb-control-group"
-                style="grid-column: 1 / -1; display: flex; flex-direction: row; gap: 24px; align-items: center;">
-                <label class="compact-toggle">
-                  <input type="checkbox" id="hbMaintainAspect" checked />
-                  <span class="compact-toggle-switch"></span>
-                  <span class="compact-toggle-text">Maintain Source Aspect Ratio</span>
-                </label>
-                <label class="compact-toggle">
-                  <input type="checkbox" id="hbFlipH" />
-                  <span class="compact-toggle-switch"></span>
-                  <span class="compact-toggle-text">Flip Horizontal</span>
-                </label>
-                <label class="compact-toggle">
-                  <input type="checkbox" id="hbFlipV" />
-                  <span class="compact-toggle-switch"></span>
-                  <span class="compact-toggle-text">Flip Vertical</span>
-                </label>
+                <div class="hb-control-group"
+                  style="grid-column: 1 / -1; display: flex; flex-direction: row; gap: 24px; align-items: center;">
+                  <label class="compact-toggle">
+                    <input type="checkbox" id="hbMaintainAspect" checked />
+                    <span class="compact-toggle-switch"></span>
+                    <span class="compact-toggle-text">Maintain Source Aspect Ratio</span>
+                  </label>
+                  <label class="compact-toggle">
+                    <input type="checkbox" id="hbFlipH" />
+                    <span class="compact-toggle-switch"></span>
+                    <span class="compact-toggle-text">Flip Horizontal</span>
+                  </label>
+                  <label class="compact-toggle">
+                    <input type="checkbox" id="hbFlipV" />
+                    <span class="compact-toggle-switch"></span>
+                    <span class="compact-toggle-text">Flip Vertical</span>
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Tab Panel 3: Video & Quality -->
-          <div class="hb-tab-panel" id="hbTabPanel-video">
-            <div class="hb-form-grid">
-              <div class="hb-control-group">
-                <label class="hb-control-label" for="hbFpsSelect">Framerate (FPS)</label>
-                <select id="hbFpsSelect" class="form-select">
-                  <option value="30" selected>30 FPS (Standard Web)</option>
-                  <option value="60">60 FPS (High Motion / Gaming)</option>
-                  <option value="24">24 FPS (Cinematic Film)</option>
-                  <option value="15">15 FPS (Compact Screencast)</option>
-                </select>
-              </div>
-
-              <div class="hb-control-group" style="grid-column: 1 / -1;">
-                <label class="hb-control-label">Rate Control Method</label>
-                <div class="hb-rate-mode-cards">
-                  <label class="hb-rate-card">
-                    <input type="radio" name="hbQualityMode" value="crf" checked />
-                    <div class="hb-rate-card-content">
-                      <span class="hb-rate-card-title">Constant Quality (CRF)</span>
-                      <span class="hb-rate-card-desc">HandBrake RF slider • Perceptual lossless web quality</span>
-                    </div>
-                  </label>
-                  <label class="hb-rate-card">
-                    <input type="radio" name="hbQualityMode" value="bitrate" />
-                    <div class="hb-rate-card-content">
-                      <span class="hb-rate-card-title">Average Bitrate</span>
-                      <span class="hb-rate-card-desc">Exact kbps target • Predictable file size</span>
-                    </div>
-                  </label>
-                  <label class="hb-rate-card">
-                    <input type="radio" name="hbQualityMode" value="target-size" />
-                    <div class="hb-rate-card-content">
-                      <span class="hb-rate-card-title">Target Size (1–2GB → 100MB)</span>
-                      <span class="hb-rate-card-desc">Zero visual loss auto-budgeting for Discord &amp; web</span>
-                    </div>
-                  </label>
-                </div>
-
-                <!-- CRF Slider (HandBrake RF slider) -->
-                <div class="hb-crf-wrap" id="hbCrfWrap">
-                  <div class="hb-crf-readout">
-                    <div>
-                      <span style="font-weight: 700; color: var(--text-main);">Constant Quality: </span>
-                      <span class="hb-crf-num" id="hbCrfValue">24</span>
-                      <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 4px;">RF</span>
-                    </div>
-                    <span class="hb-crf-tag" id="hbCrfTag">High Quality (1080p recommended)</span>
-                  </div>
-                  <input type="range" id="hbCrfSlider" class="hb-slider" min="15" max="38" value="24" step="1" />
-                  <div
-                    style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
-                    <span>RF 15 (Master / High Bitrate)</span>
-                    <span>RF 24 (Web Standard)</span>
-                    <span>RF 38 (Smallest File)</span>
-                  </div>
+            <!-- Tab Panel 3: Video & Quality -->
+            <div class="hb-tab-panel" id="hbTabPanel-video">
+              <div class="hb-form-grid">
+                <div class="hb-control-group">
+                  <label class="hb-control-label" for="hbFpsSelect">Framerate (FPS)</label>
+                  <select id="hbFpsSelect" class="form-select">
+                    <option value="30" selected>30 FPS (Standard Web)</option>
+                    <option value="60">60 FPS (High Motion / Gaming)</option>
+                    <option value="24">24 FPS (Cinematic Film)</option>
+                    <option value="15">15 FPS (Compact Screencast)</option>
+                  </select>
                 </div>
 
                 <!-- Bitrate Input Wrap -->
                 <div class="hb-crf-wrap hidden" id="hbBitrateWrap">
                   <label class="hb-control-label" for="hbBitrateInput">Target Video Bitrate (kbps)</label>
-                  <input type="number" id="hbBitrateInput" class="form-select" value="2500" min="200" max="25000"
+                  <input type="number" id="hbBitrateInput" class="form-select" value="2500" min="200" max="65000"
                     step="100" />
-                  <span class="hb-control-hint">Recommended: 1080p = 2500–5000 kbps • 720p = 1500–2500 kbps • 480p =
-                    600–1000 kbps</span>
+                  <span class="hb-control-hint">Recommended: 4K = 15000–45000 kbps • 1440p = 8000–16000 kbps • 1080p = 2500–5000 kbps • 720p = 1500–2500 kbps</span>
                 </div>
 
-                <!-- Target Size Wrap (1-2GB to Under 100MB, Discord 25MB, Social 50MB) -->
-                <div class="hb-crf-wrap hidden" id="hbTargetSizeWrap">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <label class="hb-control-label" for="hbTargetSizeInput" style="margin-bottom:0;">Target Output
-                      File Size (Megabytes)</label>
-                    <span style="font-size: 0.75rem; color: var(--success-green); font-weight: 700;">Zero Visual Loss
-                      Algorithm</span>
+                  <!-- CRF Slider (HandBrake RF slider) -->
+                  <div class="hb-crf-wrap" id="hbCrfWrap">
+                    <div class="hb-crf-readout">
+                      <div>
+                        <span style="font-weight: 700; color: var(--text-main);">Constant Quality: </span>
+                        <span class="hb-crf-num" id="hbCrfValue">24</span>
+                        <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 4px;">RF</span>
+                      </div>
+                      <span class="hb-crf-tag" id="hbCrfTag">High Quality (1080p recommended)</span>
+                    </div>
+                    <input type="range" id="hbCrfSlider" class="hb-slider" min="15" max="38" value="24" step="1" />
+                    <div
+                      style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
+                      <span>RF 15 (Master / High Bitrate)</span>
+                      <span>RF 24 (Web Standard)</span>
+                      <span>RF 38 (Smallest File)</span>
+                    </div>
                   </div>
-                  <div class="hb-quick-targets" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                    <button type="button" class="hb-quick-target-btn" data-target-mb="95"
-                      style="padding: 6px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
-                      ⚡ 1–2GB → Under 100MB (95MB)
-                    </button>
-                    <button type="button" class="hb-quick-target-btn" data-target-mb="48"
-                      style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
-                      Under 50MB (Social)
-                    </button>
-                    <button type="button" class="hb-quick-target-btn" data-target-mb="24"
-                      style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
-                      Under 25MB (Discord)
-                    </button>
-                    <button type="button" class="hb-quick-target-btn" data-target-mb="9.5"
-                      style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
-                      Under 10MB (Email)
-                    </button>
+
+                  <!-- Bitrate Input Wrap -->
+                  <div class="hb-crf-wrap hidden" id="hbBitrateWrap">
+                    <label class="hb-control-label" for="hbBitrateInput">Target Video Bitrate (kbps)</label>
+                    <input type="number" id="hbBitrateInput" class="form-select" value="2500" min="200" max="25000"
+                      step="100" />
+                    <span class="hb-control-hint">Recommended: 1080p = 2500–5000 kbps • 720p = 1500–2500 kbps • 480p =
+                      600–1000 kbps</span>
                   </div>
-                  <input type="number" id="hbTargetSizeInput" class="form-select" value="95" min="1" max="1000"
-                    step="0.5" />
-                  <div id="hbTargetQualityNotice"
-                    style="margin-top: 10px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: var(--text-main);">
-                    <strong>Smart Bitrate Allocation:</strong> Automatically calculates exact bitrate and applies
-                    perceptual anti-blocking scaling to guarantee the file fits strictly under target size while
-                    preserving full visual clarity.
+
+                  <!-- Target Size Wrap (1-2GB to Under 100MB, Discord 25MB, Social 50MB) -->
+                  <div class="hb-crf-wrap hidden" id="hbTargetSizeWrap">
+                    <div
+                      style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                      <label class="hb-control-label" for="hbTargetSizeInput" style="margin-bottom:0;">Target Output
+                        File Size (Megabytes)</label>
+                      <span style="font-size: 0.75rem; color: var(--success-green); font-weight: 700;">Zero Visual Loss
+                        Algorithm</span>
+                    </div>
+                    <div class="hb-quick-targets"
+                      style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                      <button type="button" class="hb-quick-target-btn" data-target-mb="95"
+                        style="padding: 6px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
+                        ⚡ 1–2GB → Under 100MB (95MB)
+                      </button>
+                      <button type="button" class="hb-quick-target-btn" data-target-mb="48"
+                        style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
+                        Under 50MB (Social)
+                      </button>
+                      <button type="button" class="hb-quick-target-btn" data-target-mb="24"
+                        style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
+                        Under 25MB (Discord)
+                      </button>
+                      <button type="button" class="hb-quick-target-btn" data-target-mb="9.5"
+                        style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
+                        Under 10MB (Email)
+                      </button>
+                    </div>
+                    <input type="number" id="hbTargetSizeInput" class="form-select" value="95" min="1" max="1000"
+                      step="0.5" />
+                    <div id="hbTargetQualityNotice"
+                      style="margin-top: 10px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: var(--text-main);">
+                      <strong>Smart Bitrate Allocation:</strong> Automatically calculates exact bitrate and applies
+                      perceptual anti-blocking scaling to guarantee the file fits strictly under target size while
+                      preserving full visual clarity.
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Action Buttons Row -->
-          <div class="hb-actions-row">
-            <button class="btn btn-primary hb-transcode-cta" id="hbBtnStartTranscode" type="button" disabled
-              style="font-size: 1rem; padding: 12px 24px;">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-              <span>Start WebM Transcode</span>
-            </button>
-            <button class="btn btn-outline" id="hbBtnCaptureFrame" type="button" aria-label="Capture Frame as WebP" title="Capture Frame as WebP">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              </svg>
-              <span>Capture Frame as WebP</span>
-            </button>
-          </div>
-
+          <!-- Tab Panel 4: Audio -->
+          <div class="hb-tab-panel" id="hbTabPanel-audio">
+            <div class="hb-form-grid">
               <div class="hb-control-group">
-                <label class="hb-control-label" for="hbAudioBitrateSelect">Audio Bitrate</label>
-                <select id="hbAudioBitrateSelect" class="form-select">
-                  <option value="64">64 kbps (Voice / Low Bandwidth)</option>
-                  <option value="96">96 kbps (Compact Web Audio)</option>
-                  <option value="128" selected>128 kbps (Standard High Quality)</option>
-                  <option value="160">160 kbps (Pristine Music / Podcast)</option>
-                  <option value="256">256 kbps (Studio Master)</option>
+                <label class="hb-control-label" for="hbAudioCodecSelect">Audio Codec</label>
+                <select id="hbAudioCodecSelect" class="form-select">
+                  <option value="opus" selected>Opus 48kHz (High-Fidelity WebM Default)</option>
+                  <option value="aac">AAC (Standard Hardware Audio)</option>
+                  <option value="mute">Mute / Strip Audio (Zero Audio Track)</option>
                 </select>
               </div>
 
-              <div class="hb-control-group" style="grid-column: 1 / -1;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                  <label class="hb-control-label" for="hbVolumeSlider">Audio Volume Gain / Normalization</label>
-                  <span id="hbVolumeValue" style="font-weight: 700; color: var(--primary-blue);">100%</span>
-                </div>
-                <input type="range" id="hbVolumeSlider" class="hb-slider" min="0" max="200" value="100" step="5" />
-                <div
-                  style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
-                  <span>0% (Mute)</span>
-                  <span>100% (Original Level)</span>
-                  <span>200% (+6dB Boost)</span>
-                </div>
-              </div>
+            <div class="hb-control-group">
+              <label class="hb-control-label" for="hbAudioBitrateSelect">Audio Bitrate</label>
+              <select id="hbAudioBitrateSelect" class="form-select">
+                <option value="64">64 kbps (Voice / Low Bandwidth)</option>
+                <option value="96">96 kbps (Compact Web Audio)</option>
+                <option value="128" selected>128 kbps (Standard High Quality)</option>
+                <option value="160">160 kbps (Pristine Music / Podcast)</option>
+                <option value="256">256 kbps (Studio Master)</option>
+              </select>
             </div>
-          </div>
 
-          <!-- Tab Panel 5: Range & Trimming -->
-          <div class="hb-tab-panel" id="hbTabPanel-range">
-            <div class="hb-trim-wrap">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <strong style="color: var(--text-main); font-size: 0.95rem;">Interactive Video Trimming Range</strong>
-                <span id="hbTrimDurationNotice"
-                  style="font-size: 0.85rem; font-weight: 700; color: var(--primary-blue);">Clip Duration: Full
-                  Video</span>
+            <div class="hb-control-group" style="grid-column: 1 / -1;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <label class="hb-control-label" for="hbVolumeSlider">Audio Volume Gain / Normalization</label>
+                <span id="hbVolumeValue" style="font-weight: 700; color: var(--primary-blue);">100%</span>
               </div>
-
-              <div class="hb-trim-inputs">
-                <div class="hb-trim-input-box">
-                  <label
-                    style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Start
-                    Time</label>
-                  <input type="text" id="hbTrimStartInput" class="form-select" value="00:00" placeholder="00:00" />
-                </div>
-                <div class="hb-trim-input-box">
-                  <label
-                    style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">End
-                    Time</label>
-                  <input type="text" id="hbTrimEndInput" class="form-select" value="00:00" placeholder="00:00" />
-                </div>
+              <input type="range" id="hbVolumeSlider" class="hb-slider" min="0" max="200" value="100" step="5" />
+              <div
+                style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
+                <span>0% (Mute)</span>
+                <span>100% (Original Level)</span>
+                <span>200% (+6dB Boost)</span>
               </div>
-
-              <div style="margin-top: 8px;">
-                <label
-                  style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">Start
-                  Scrub Handle:</label>
-                <input type="range" id="hbTrimSliderStart" class="hb-slider" min="0" max="100" value="0" step="0.1" />
-              </div>
-              <div style="margin-top: 4px;">
-                <label
-                  style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">End
-                  Scrub Handle:</label>
-                <input type="range" id="hbTrimSliderEnd" class="hb-slider" min="0" max="100" value="100" step="0.1" />
-              </div>
-              <span class="hb-control-hint">Drag handles or type timecodes to transcode only a highlight or short
-                section without encoding the entire video.</span>
             </div>
           </div>
         </div>
+
+        <!-- Tab Panel 5: Range & Trimming -->
+        <div class="hb-tab-panel" id="hbTabPanel-range">
+          <div class="hb-trim-wrap">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="color: var(--text-main); font-size: 0.95rem;">Interactive Video Trimming Range</strong>
+              <span id="hbTrimDurationNotice"
+                style="font-size: 0.85rem; font-weight: 700; color: var(--primary-blue);">Clip Duration: Full
+                Video</span>
+            </div>
+
+            <div class="hb-trim-inputs">
+              <div class="hb-trim-input-box">
+                <label
+                  style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Start
+                  Time</label>
+                <input type="text" id="hbTrimStartInput" class="form-select" value="00:00" placeholder="00:00" />
+              </div>
+              <div class="hb-trim-input-box">
+                <label
+                  style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">End
+                  Time</label>
+                <input type="text" id="hbTrimEndInput" class="form-select" value="00:00" placeholder="00:00" />
+              </div>
+            </div>
+
+            <div style="margin-top: 8px;">
+              <label
+                style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">Start
+                Scrub Handle:</label>
+              <input type="range" id="hbTrimSliderStart" class="hb-slider" min="0" max="100" value="0" step="0.1" />
+            </div>
+            <div style="margin-top: 4px;">
+              <label
+                style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 4px;">End
+                Scrub Handle:</label>
+              <input type="range" id="hbTrimSliderEnd" class="hb-slider" min="0" max="100" value="100" step="0.1" />
+            </div>
+            <span class="hb-control-hint">Drag handles or type timecodes to transcode only a highlight or short
+              section without encoding the entire video.</span>
+          </div>
         </div>
 
         <!-- Action Buttons Row -->
@@ -562,7 +541,7 @@
             </svg>
             <span>Start WebM Transcode</span>
           </button>
-          <button class="btn btn-outline" id="hbBtnCaptureFrame" type="button">
+          <button class="btn btn-outline" id="hbBtnCaptureFrame" type="button" aria-label="Capture Frame as WebP" title="Capture Frame as WebP">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -570,169 +549,155 @@
             <span>Capture Frame as WebP</span>
           </button>
         </div>
-      </main>
+
+    <div class="hb-progress-bar-wrap">
+      <div class="hb-progress-bar" id="hbProgressBar"></div>
     </div>
 
-        <!-- Transcoding Monitor & Progress Overlay (Hidden by default) -->
-        <div class="hb-progress-box hidden" id="hbProgressOverlay">
-          <div class="hb-progress-header">
-            <div class="hb-progress-title">
-              <span class="pulse-dot" style="background: #F97316;"></span>
-              <span>HandBrake Transcoder Active</span>
-            </div>
-            <button class="btn btn-sm btn-ghost text-red" type="button" id="hbBtnCancelTranscode">Cancel
-              Transcode</button>
-          </div>
+    <div class="hb-progress-stats">
+      <span id="hbProgressPercent" style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">0%</span>
+      <span id="hbProgressStatus">Encoding frame 0...</span>
+      <span id="hbProgressFps">0 FPS</span>
+      <span id="hbProgressElapsed">Elapsed: 00:00</span>
+      <span id="hbProgressEta">ETA: 00:00</span>
+    </div>
 
-          <div class="hb-progress-bar-wrap">
-            <div class="hb-progress-bar" id="hbProgressBar"></div>
-          </div>
+    <div style="margin-top: 14px; text-align: center;">
+      <canvas id="hbProgressCanvas"
+        style="max-width: 320px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); background: #000; display: inline-block;"></canvas>
+    </div>
+  </div>
 
-          <div class="hb-progress-stats">
-            <span id="hbProgressPercent" style="font-weight: 800; font-size: 1.1rem; color: var(--text-main);">0%</span>
-            <span id="hbProgressStatus">Encoding frame 0...</span>
-            <span id="hbProgressFps">0 FPS</span>
-            <span id="hbProgressElapsed">Elapsed: 00:00</span>
-            <span id="hbProgressEta">ETA: 00:00</span>
-          </div>
+  <!-- Comparison & Result Stage (Hidden until transcoding complete) -->
+  <div class="hb-comparison-stage hidden" id="hbResultStage">
+    <div class="hb-comparison-header">
+      <div>
+        <h3 id="hbComparisonTitle" style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main);">
+          Transcoded Video Comparison Stage
+        </h3>
+        <span id="hbComparisonSubtitle" style="font-size: 0.85rem; color: var(--text-secondary);">
+          Inspect original source video vs. optimized output side-by-side with synchronized playback
+        </span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-sm btn-outline active" id="hbViewModeSideBtn" type="button">Side-by-Side</button>
+      </div>
+    </div>
 
-          <div style="margin-top: 14px; text-align: center;">
-            <canvas id="hbProgressCanvas"
-              style="max-width: 320px; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-color); background: #000; display: inline-block;"></canvas>
-          </div>
+    <!-- Dual Video Player Grid -->
+    <div class="hb-player-grid" id="hbComparisonWrapper">
+      <div class="hb-player-card">
+        <span class="hb-player-tag">ORIGINAL SOURCE</span>
+        <video id="hbSourceVideoPlayer" class="hb-player-video" controls playsinline preload="metadata" muted></video>
+      </div>
+      <div class="hb-player-card">
+        <span class="hb-player-tag" id="hbOutputPlayerTag" style="background: rgba(37,99,235,0.9);">TRANSCODED
+          OUTPUT</span>
+        <video id="hbOutputVideoPlayer" class="hb-player-video" controls playsinline preload="auto"></video>
+      </div>
+    </div>
+
+    <!-- Synchronized Player Controller Bar -->
+    <div class="hb-sync-bar">
+      <button class="btn btn-sm btn-primary" id="hbSyncPlayBtn" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span>Play Both</span>
+      </button>
+      <input type="range" id="hbSyncScrubBar" class="hb-slider" min="0" max="100" value="0" step="0.1"
+        style="flex: 1;" />
+      <span id="hbSyncTimeDisplay"
+        style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); font-family: var(--font-mono); min-width: 90px; text-align: right;">00:00
+        / 00:00</span>
+    </div>
+
+    <!-- Telemetry Banner -->
+    <div class="hb-telemetry-banner">
+      <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <div>
+          <span
+            style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block;">Original
+            Size</span>
+          <span id="hbStatOrigSize" style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">0
+            MB</span>
         </div>
-
-        <!-- Comparison & Result Stage (Hidden until transcoding complete) -->
-        <div class="hb-comparison-stage hidden" id="hbResultStage">
-          <div class="hb-comparison-header">
-            <div>
-              <h3 id="hbComparisonTitle"
-                style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main);">
-                Transcoded Video Comparison Stage
-              </h3>
-              <span id="hbComparisonSubtitle" style="font-size: 0.85rem; color: var(--text-secondary);">
-                Inspect original source video vs. optimized output side-by-side with synchronized playback
-              </span>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="btn btn-sm btn-outline active" id="hbViewModeSideBtn" type="button">Side-by-Side</button>
-            </div>
-          </div>
-
-          <!-- Dual Video Player Grid -->
-          <div class="hb-player-grid" id="hbComparisonWrapper">
-            <div class="hb-player-card">
-              <span class="hb-player-tag">ORIGINAL SOURCE</span>
-              <video id="hbSourceVideoPlayer" class="hb-player-video" controls playsinline preload="metadata"
-                muted></video>
-            </div>
-            <div class="hb-player-card">
-              <span class="hb-player-tag" id="hbOutputPlayerTag" style="background: rgba(37,99,235,0.9);">TRANSCODED
-                OUTPUT</span>
-              <video id="hbOutputVideoPlayer" class="hb-player-video" controls playsinline preload="auto"></video>
-            </div>
-          </div>
-
-          <!-- Synchronized Player Controller Bar -->
-          <div class="hb-sync-bar">
-            <button class="btn btn-sm btn-primary" id="hbSyncPlayBtn" type="button">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-              <span>Play Both</span>
-            </button>
-            <input type="range" id="hbSyncScrubBar" class="hb-slider" min="0" max="100" value="0" step="0.1"
-              style="flex: 1;" />
-            <span id="hbSyncTimeDisplay"
-              style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); font-family: var(--font-mono); min-width: 90px; text-align: right;">00:00
-              / 00:00</span>
-          </div>
-
-          <!-- Telemetry Banner -->
-          <div class="hb-telemetry-banner">
-            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-              <div>
-                <span
-                  style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block;">Original
-                  Size</span>
-                <span id="hbStatOrigSize" style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">0
-                  MB</span>
-              </div>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
-                style="color: var(--text-muted);">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-              <div>
-                <span id="hbStatNewLabel"
-                  style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block;">Transcoded
-                  Output</span>
-                <span id="hbStatNewSize" style="font-size: 1.05rem; font-weight: 800; color: var(--primary-blue);">0
-                  MB</span>
-              </div>
-              <span class="badge badge-green" id="hbStatSavedBadge" style="font-size: 0.88rem; padding: 6px 12px;">-0%
-                Saved</span>
-              <span class="badge badge-purple" id="hbStatCodecBadge">VP9 / OPUS</span>
-              <span class="badge badge-blue" id="hbStatResolutionBadge">1920 × 1080</span>
-            </div>
-
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-primary" id="hbBtnDownloadWebm" type="button"
-                style="background: #F97316; border-color: #F97316;">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span>Download WebM</span>
-              </button>
-              <button class="btn btn-outline" id="hbBtnSendToEditor" type="button">
-                <span>Edit Frame in Studio</span>
-              </button>
-              <button class="btn btn-ghost" id="hbBtnTranscodeAnother" type="button">
-                <span>Transcode Another</span>
-              </button>
-            </div>
-          </div>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+          style="color: var(--text-muted);">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+        <div>
+          <span id="hbStatNewLabel"
+            style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; display: block;">Transcoded
+            Output</span>
+          <span id="hbStatNewSize" style="font-size: 1.05rem; font-weight: 800; color: var(--primary-blue);">0
+            MB</span>
         </div>
+        <span class="badge badge-green" id="hbStatSavedBadge" style="font-size: 0.88rem; padding: 6px 12px;">-0%
+          Saved</span>
+        <span class="badge badge-purple" id="hbStatCodecBadge">VP9 / OPUS</span>
+        <span class="badge badge-blue" id="hbStatResolutionBadge">1920 × 1080</span>
       </div>
 
-      <!-- Educational Guide & FAQ -->
-      <div style="margin-top: 48px; border-top: 1px solid var(--border-color); padding-top: 36px;">
-        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; color: var(--text-main);">
-          Why Transcode Video to WebM with HandBrake Web?
-        </h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-          <div class="card p-4">
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary-blue);">
-              VP9 High-Efficiency Compression
-            </h3>
-            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
-              Google's VP9 open video standard reduces bandwidth consumption by 35% to 50% compared to legacy H.264
-              (AVC) without perceptual quality loss. Ideal for fast website loading and modern browsers.
-            </p>
-          </div>
-          <div class="card p-4">
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary-blue);">
-              HandBrake Rate Factor (CRF)
-            </h3>
-            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
-              Constant Quality (RF) allocates more bits to complex action scenes and fewer bits to static scenes. RF
-              24 provides crisp 1080p web video while preventing file size bloat.
-            </p>
-          </div>
-          <div class="card p-4">
-            <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary-blue);">
-              Zero Server Uploads &amp; Complete Privacy
-            </h3>
-            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
-              100% of video decoding, canvas resizing, audio mixing, and WebM multiplexing happens directly inside
-              your browser sandbox. Confidential clips never touch cloud servers.
-            </p>
-          </div>
-        </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-primary" id="hbBtnDownloadWebm" type="button"
+          style="background: #F97316; border-color: #F97316;">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download WebM</span>
+        </button>
+        <button class="btn btn-outline" id="hbBtnSendToEditor" type="button">
+          <span>Edit Frame in Studio</span>
+        </button>
+        <button class="btn btn-ghost" id="hbBtnTranscodeAnother" type="button">
+          <span>Transcode Another</span>
+        </button>
       </div>
-      </footer>
+      </div>
+    </main>
+  </div>
+  </div>
+
+  <!-- Educational Guide & FAQ -->
+  <div style="margin-top: 48px; border-top: 1px solid var(--border-color); padding-top: 36px;">
+    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; color: var(--text-main);">
+      Why Transcode Video to WebM with HandBrake Web?
+    </h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+      <div class="card p-4">
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary-blue);">
+          VP9 High-Efficiency Compression
+        </h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+          Google's VP9 open video standard reduces bandwidth consumption by 35% to 50% compared to legacy H.264
+          (AVC) without perceptual quality loss. Ideal for fast website loading and modern browsers.
+        </p>
+      </div>
+      <div class="card p-4">
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary-blue);">
+          HandBrake Rate Factor (CRF)
+        </h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+          Constant Quality (RF) allocates more bits to complex action scenes and fewer bits to static scenes. RF
+          24 provides crisp 1080p web video while preventing file size bloat.
+        </p>
+      </div>
+      <div class="card p-4">
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary-blue);">
+          Zero Server Uploads &amp; Complete Privacy
+        </h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+          100% of video decoding, canvas resizing, audio mixing, and WebM multiplexing happens directly inside
+          your browser sandbox. Confidential clips never touch cloud servers.
+        </p>
+      </div>
+    </div>
+  </div>
+  </footer>
   </div>
 
   <!-- Mobile Studio Drawer / Bottom Sheet Backdrop -->
@@ -938,8 +903,6 @@
       </div>
       <span class="mobile-nav-label">History</span>
     </a>
-    </div>
-    </div>
 
     <button type="button" class="mobile-nav-item mobile-tools-trigger" id="mobileToolsTrigger"
       aria-label="Studio Tools &amp; More" aria-expanded="false" aria-controls="mobileStudioSheet">

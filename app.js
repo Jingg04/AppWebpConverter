@@ -1735,12 +1735,8 @@ function addFiles(fileList) {
       showToast(`Skipped "${file.name}" (empty 0-byte file).`);
       return;
     }
-    if (file.size > 50_000_000) {
-      showToast(`"${file.name}" exceeds the 50MB file size limit (${formatBytes(file.size)}).`);
-      return;
-    }
     if (!isAcceptedImage(file)) {
-      // Check if file is a video format for HandBrake Video Transcoder
+      // Check if file is a video format for HandBrake Video Transcoder (before 50MB image cap so large 4K videos route cleanly)
       const isVideo = file.type?.startsWith("video/") || /\.(mp4|m4v|webm|mov|mkv|avi|flv|wmv|ts|3gp|ogv)$/i.test(file.name || "");
       if (isVideo) {
         showToast(`Detected video "${file.name}". Switching to HandBrake Video Transcoder...`);
@@ -1749,12 +1745,16 @@ function addFiles(fileList) {
           setTimeout(() => {
             const inst = window.FluxVideoTranscoder.getInstance();
             if (inst) inst.handleFileSelected(file);
-          }, 350);
+          }, 250);
         }
         return;
       }
 
       showToast(`"${file.name}" is not an image — supported: JPG, PNG, WebP, AVIF, GIF, SVG, HEIC, RAW…`);
+      return;
+    }
+    if (file.size > 50_000_000) {
+      showToast(`"${file.name}" exceeds the 50MB file size limit (${formatBytes(file.size)}).`);
       return;
     }
 

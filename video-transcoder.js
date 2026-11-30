@@ -178,6 +178,26 @@
       volume: 1.0,
       fit: "contain"
     },
+    "hb-4k-hq": {
+      id: "hb-4k-hq",
+      name: "HandBrake HQ 4K UHD (2160p30)",
+      category: "general",
+      badge: "4K MP4",
+      description: "Ultra HD 4K (3840×2160) H.264/AAC MP4 preset with RF 20 for crisp cinema clarity and universal 4K playback.",
+      format: "mp4",
+      codec: "h264",
+      resolution: "4k",
+      width: 3840,
+      height: 2160,
+      fps: 30,
+      qualityMode: "crf",
+      crf: 20,
+      bitrateKbps: 22000,
+      audioCodec: "aac",
+      audioBitrateKbps: 192,
+      volume: 1.0,
+      fit: "contain"
+    },
     "mp4-1080p-hq": {
       id: "mp4-1080p-hq",
       name: "MP4: High Quality 1080p (H.264 / AAC)",
@@ -200,6 +220,46 @@
     },
 
     // Web & Streaming (WebM VP9/VP8 and HandBrake Creator)
+    "web-4k": {
+      id: "web-4k",
+      name: "Web: 4K UHD 2160p30 (VP9 WebM)",
+      category: "web",
+      badge: "4K WebM",
+      description: "Crisp 4K UHD (3840×2160) WebM using Google VP9 codec and Opus audio for high-efficiency 4K web streaming.",
+      format: "webm",
+      codec: "vp9",
+      resolution: "4k",
+      width: 3840,
+      height: 2160,
+      fps: 30,
+      qualityMode: "crf",
+      crf: 22,
+      bitrateKbps: 16000,
+      audioCodec: "opus",
+      audioBitrateKbps: 160,
+      volume: 1.0,
+      fit: "contain"
+    },
+    "hb-4k-60fps": {
+      id: "hb-4k-60fps",
+      name: "4K60 Ultra HD Creator (MP4)",
+      category: "web",
+      badge: "4K 60FPS",
+      description: "Smooth 4K 60fps (3840×2160) H.264/AAC MP4 for YouTube 4K60 gaming, sports, and flagship camera footage.",
+      format: "mp4",
+      codec: "h264",
+      resolution: "4k",
+      width: 3840,
+      height: 2160,
+      fps: 60,
+      qualityMode: "crf",
+      crf: 21,
+      bitrateKbps: 35000,
+      audioCodec: "aac",
+      audioBitrateKbps: 256,
+      volume: 1.0,
+      fit: "contain"
+    },
     "web-1080p": {
       id: "web-1080p",
       name: "Web: HQ 1080p30 (VP9 WebM)",
@@ -1268,9 +1328,9 @@
           this.audioDescription && this.audioDescription.byteLength >= 19
             ? this.audioDescription
             : new Uint8Array([
-                79, 112, 117, 115, 72, 101, 97, 100, // "OpusHead"
-                1, this.audioChannels, 56, 1, 128, 187, 0, 0, 0, 0, 0
-              ]);
+              79, 112, 117, 115, 72, 101, 97, 100, // "OpusHead"
+              1, this.audioChannels, 56, 1, 128, 187, 0, 0, 0, 0, 0
+            ]);
         const audioTrackNum = hasVideo ? 2 : 1;
         this.audioChunks.forEach((c) => {
           c.track = audioTrackNum;
@@ -1403,6 +1463,72 @@
     return "video/webm";
   }
 
+  const RESOLUTION_PRESETS = {
+    "4k": [3840, 2160],
+    "2160p": [3840, 2160],
+    "1440p": [2560, 1440],
+    "1080p": [1920, 1080],
+    "720p": [1280, 720],
+    "480p": [854, 480],
+    "360p": [640, 360]
+  };
+
+  /**
+   * Resolve output dimensions for a preset/resolution while preserving orientation & aspect ratio
+   */
+  function resolveOutputDimensions(meta, options = {}) {
+    if (options.codec === "audio-only" || options.resolution === "none") {
+      return { width: 0, height: 0 };
+    }
+
+    const srcW = Number(meta?.width) || 0;
+    const srcH = Number(meta?.height) || 0;
+    let outWidth = Number(options.width) || srcW || 1920;
+    let outHeight = Number(options.height) || srcH || 1080;
+
+    if (options.resolution && RESOLUTION_PRESETS[options.resolution]) {
+      [outWidth, outHeight] = RESOLUTION_PRESETS[options.resolution];
+    } else if (options.resolution === "source" && srcW && srcH) {
+      outWidth = srcW;
+      outHeight = srcH;
+    }
+
+    const rot = Number(options.rotation) || 0;
+    const isQuarterTurn = rot === 90 || rot === 270;
+    const effMetaW = srcW && srcH ? (isQuarterTurn ? srcH : srcW) : 0;
+    const effMetaH = srcW && srcH ? (isQuarterTurn ? srcW : srcH) : 0;
+
+    // Match portrait/vertical framing for named resolution presets (e.g. 4K vertical -> 2160x3840)
+    if (
+      effMetaW &&
+      effMetaH &&
+      options.resolution &&
+      options.resolution !== "custom" &&
+      options.resolution !== "source" &&
+      effMetaH > effMetaW &&
+      outWidth > outHeight &&
+      (isQuarterTurn || options.maintainAspect !== false)
+    ) {
+      const tmp = outWidth;
+      outWidth = outHeight;
+      outHeight = tmp;
+    }
+
+    if (options.maintainAspect !== false && effMetaW && effMetaH) {
+      const srcRatio = effMetaW / effMetaH;
+      if (outWidth / outHeight > srcRatio) {
+        outWidth = Math.round(outHeight * srcRatio);
+      } else {
+        outHeight = Math.round(outWidth / srcRatio);
+      }
+    }
+
+    return {
+      width: Math.max(2, Math.round(outWidth / 2) * 2),
+      height: Math.max(2, Math.round(outHeight / 2) * 2)
+    };
+  }
+
   /**
    * Compute full compression plan (bitrates, adaptive dimensions & FPS) for any video size & duration
    */
@@ -1444,7 +1570,7 @@
         const fpsFactor = Math.max(0.6, fps / 30);
         const perceptualMaxBps = Math.round(6000000 * pixelFactor * fpsFactor);
         const sourceCapBps = settings.sourceBitrateBps > 0 ? Math.max(600000, Math.round(settings.sourceBitrateBps * 0.9)) : perceptualMaxBps;
-        const ceilingBps = Math.min(28000000, perceptualMaxBps, sourceCapBps);
+        const ceilingBps = Math.min(50000000, perceptualMaxBps, sourceCapBps);
         videoBitrateBps = Math.min(Math.max(remainingBps, 35000), ceilingBps);
 
         // Portrait + Landscape aware adaptive downscaling & FPS tuning to prevent macroblocking at low bitrates
@@ -1468,14 +1594,15 @@
         }
       }
     } else if (settings.qualityMode === "bitrate" && settings.bitrateKbps) {
-      videoBitrateBps = isAudioOnly ? 0 : Math.min(Math.max(Number(settings.bitrateKbps) * 1000, 40000), 28000000);
+      videoBitrateBps = isAudioOnly ? 0 : Math.min(Math.max(Number(settings.bitrateKbps) * 1000, 40000), 65000000);
     } else if (!isAudioOnly) {
       const crf = Number(settings.crf) || 24;
       const pixels = width * height;
       const base1080pKbps = 3200 * Math.pow(0.85, crf - 24);
       const pixelRatio = Math.max(pixels / (1920 * 1080), 0.2);
-      const targetKbps = Math.round(base1080pKbps * pixelRatio);
-      videoBitrateBps = Math.min(Math.max(targetKbps, 150), 20000) * 1000;
+      const fpsFactor = Math.max(0.65, Math.min(2.0, Math.pow(fps / 30, 0.75)));
+      const targetKbps = Math.round(base1080pKbps * pixelRatio * fpsFactor);
+      videoBitrateBps = Math.min(Math.max(targetKbps, 150), 50000) * 1000;
     }
 
     return {
@@ -1549,10 +1676,10 @@
 
         recorder.onstop = async () => {
           if (osc) {
-            try { osc.stop(); } catch (_) {}
+            try { osc.stop(); } catch (_) { }
           }
           if (audioCtx) {
-            try { audioCtx.close(); } catch (_) {}
+            try { audioCtx.close(); } catch (_) { }
           }
           const rawBlob = new Blob(chunks, { type: "video/webm" });
           const fixedBlob = await fixWebmDuration(rawBlob, durationSeconds);
@@ -1731,7 +1858,7 @@
   }
 
   // --- WebCodecs Codec Config Selector ---
-  async function selectWebCodecsConfig({ format, codec, width, height, videoBps, fps, bitrateMode, wantAudio, audioBps, audioSampleRate, audioChannels }) {
+  async function selectWebCodecsConfig({ format, codec, width, height, videoBps, fps, bitrateMode, wantAudio, audioBps, audioSampleRate, audioChannels, forceSoftware = false }) {
     if (typeof VideoEncoder === "undefined" || (wantAudio && typeof AudioEncoder === "undefined")) {
       return null;
     }
@@ -1739,25 +1866,44 @@
     let videoConfig = null;
     if (codec !== "audio-only") {
       const pixels = width * height;
+      const mbPerSec = Math.ceil(width / 16) * Math.ceil(height / 16) * (fps || 30);
       let candidates;
       if (format === "mp4" || codec === "h264") {
-        // Choose H.264 profile/level suited for resolution
-        if (pixels > 1920 * 1088) {
-          candidates = ["avc1.640033", "avc1.4D4033", "avc1.640032", "avc1.4D4032"];
+        // Choose H.264 profile/level suited for resolution and frame rate (4K30 = L5.1, 4K60 = L5.2, >4K60 = L6.0)
+        if (pixels > 3840 * 2176 || mbPerSec > 2073600) {
+          candidates = ["avc1.64003C", "avc1.4D403C", "avc1.640034", "avc1.4D4034", "avc1.640033", "avc1.4D4033"];
+        } else if (pixels > 1920 * 1088 && mbPerSec > 983040) {
+          candidates = ["avc1.640034", "avc1.4D4034", "avc1.42E034", "avc1.640033", "avc1.4D4033", "avc1.64003C"];
+        } else if (pixels > 1920 * 1088) {
+          candidates = ["avc1.640033", "avc1.4D4033", "avc1.42E033", "avc1.640034", "avc1.640032", "avc1.4D4032"];
         } else if (pixels > 1280 * 720) {
-          candidates = ["avc1.640028", "avc1.4D4028", "avc1.640033", "avc1.4D4033"];
+          candidates = ["avc1.640028", "avc1.4D4028", "avc1.64002A", "avc1.640033", "avc1.4D4033"];
         } else {
           candidates = ["avc1.4D401F", "avc1.42E01F", "avc1.640028", "avc1.4D4028", "avc1.42E01E"];
         }
       } else if (codec === "vp8") {
         candidates = ["vp8"];
       } else if (codec === "av1") {
-        candidates = ["av01.0.04M.08", "av01.0.08M.08", "vp09.00.10.08"];
+        if (pixels > 1920 * 1088) {
+          candidates = fps > 30
+            ? ["av01.0.13M.08", "av01.0.12M.08", "av01.0.08M.08", "vp09.00.51.08"]
+            : ["av01.0.12M.08", "av01.0.13M.08", "av01.0.08M.08", "vp09.00.50.08"];
+        } else {
+          candidates = ["av01.0.04M.08", "av01.0.08M.08", "vp09.00.41.08", "vp09.00.10.08"];
+        }
       } else {
-        candidates = ["vp09.00.10.08", "vp09.00.31.08", "vp09.00.41.08", "vp8"];
+        if (pixels > 1920 * 1088) {
+          candidates = fps > 30
+            ? ["vp09.00.51.08", "vp09.00.50.08", "vp09.00.52.08", "vp09.00.41.08", "vp09.00.10.08", "vp8"]
+            : ["vp09.00.50.08", "vp09.00.51.08", "vp09.00.41.08", "vp09.00.10.08", "vp8"];
+        } else if (pixels > 1280 * 720) {
+          candidates = ["vp09.00.41.08", "vp09.00.40.08", "vp09.00.31.08", "vp09.00.10.08", "vp8"];
+        } else {
+          candidates = ["vp09.00.31.08", "vp09.00.10.08", "vp09.00.41.08", "vp8"];
+        }
       }
 
-      const hwModes = ["prefer-hardware", "no-preference", "prefer-software"];
+      const hwModes = forceSoftware ? ["prefer-software", "no-preference"] : ["prefer-hardware", "no-preference", "prefer-software"];
       const bmModes = bitrateMode === "constant" ? ["constant", "variable"] : ["variable", "constant"];
 
       outer:
@@ -1783,7 +1929,7 @@
                 videoConfig = sup.config || cfg;
                 break outer;
               }
-            } catch (_) {}
+            } catch (_) { }
           }
         }
       }
@@ -1805,7 +1951,7 @@
         if (sup && sup.supported) {
           audioConfig = sup.config || cfg;
         }
-      } catch (_) {}
+      } catch (_) { }
 
       if (!audioConfig && format === "mp4") {
         // Fallback if AAC-LC encoder isn't supported in WebCodecs on this platform
@@ -1849,7 +1995,7 @@
       await new Promise((resolve, reject) => {
         const timeout = setTimeout(() => {
           reject(new Error("Timeout loading video metadata. File format may be unsupported by this browser."));
-        }, 15000);
+        }, 30000);
 
         video.onloadedmetadata = () => {
           clearTimeout(timeout);
@@ -1938,7 +2084,7 @@
       decodeVideo.src = this.sourceUrl;
 
       await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("Timeout preparing source decoder.")), 15000);
+        const timer = setTimeout(() => reject(new Error("Timeout preparing source decoder.")), 30000);
         const onReady = () => {
           if (decodeVideo.readyState >= 2) {
             clearTimeout(timer);
@@ -1957,7 +2103,7 @@
 
       if (startTime > 0.02) {
         await new Promise((res) => {
-          const timer = setTimeout(res, 1500);
+          const timer = setTimeout(res, 5000);
           decodeVideo.addEventListener("seeked", () => { clearTimeout(timer); res(); }, { once: true });
           decodeVideo.currentTime = startTime;
         });
@@ -1987,7 +2133,7 @@
     /**
      * Start Transcoding Process (WebCodecs primary, hardened MediaRecorder fallback)
      */
-    async transcode(options = {}, onProgress = () => {}) {
+    async transcode(options = {}, onProgress = () => { }) {
       if (!this.sourceVideo || !this.metadata) {
         throw new Error("No source video loaded. Please select a video file first.");
       }
@@ -2000,49 +2146,9 @@
       const clipDuration = Math.max(0.25, endTime - startTime);
 
       const isAudioOnly = options.codec === "audio-only";
-      let outWidth = Number(options.width) || meta.width;
-      let outHeight = Number(options.height) || meta.height;
-
-      if (!isAudioOnly) {
-        if (options.resolution === "1080p") {
-          outWidth = 1920;
-          outHeight = 1080;
-        } else if (options.resolution === "720p") {
-          outWidth = 1280;
-          outHeight = 720;
-        } else if (options.resolution === "480p") {
-          outWidth = 854;
-          outHeight = 480;
-        } else if (options.resolution === "360p") {
-          outWidth = 640;
-          outHeight = 360;
-        } else if (options.resolution === "source") {
-          outWidth = meta.width;
-          outHeight = meta.height;
-        }
-
-        const rot = Number(options.rotation) || 0;
-        const isQuarterTurn = rot === 90 || rot === 270;
-        const effMetaW = isQuarterTurn ? meta.height : meta.width;
-        const effMetaH = isQuarterTurn ? meta.width : meta.height;
-
-        if (isQuarterTurn && options.resolution && options.resolution !== "custom") {
-          if (effMetaH > effMetaW && outWidth > outHeight) {
-            const tmp = outWidth;
-            outWidth = outHeight;
-            outHeight = tmp;
-          }
-        }
-
-        if (options.maintainAspect !== false && effMetaW && effMetaH) {
-          const srcRatio = effMetaW / effMetaH;
-          if (outWidth / outHeight > srcRatio) {
-            outWidth = Math.round(outHeight * srcRatio);
-          } else {
-            outHeight = Math.round(outWidth / srcRatio);
-          }
-        }
-      }
+      const resolvedDims = resolveOutputDimensions(meta, options);
+      let outWidth = resolvedDims.width;
+      let outHeight = resolvedDims.height;
 
       const plan = calculateCompressionPlan({ ...options, width: outWidth, height: outHeight, sourceBitrateBps: meta.bitrateBps }, clipDuration);
       outWidth = plan.width;
@@ -2051,7 +2157,9 @@
       const requestedFormat = options.format || (options.codec === "h264" ? "mp4" : "webm");
       const requestedCodec = options.codec || (requestedFormat === "mp4" ? "h264" : "vp9");
 
-      const { decodeVideo, hasAudioTrack } = await this._createIsolatedDecodeVideo(startTime);
+      let activeDecode = await this._createIsolatedDecodeVideo(startTime);
+      let decodeVideo = activeDecode.decodeVideo;
+      let hasAudioTrack = activeDecode.hasAudioTrack;
       const wantAudio = !plan.muteAudio && hasAudioTrack;
 
       if (isAudioOnly && !wantAudio) {
@@ -2062,7 +2170,7 @@
       let finalResult = null;
       let usedWebCodecs = false;
 
-      try {
+      const runWebCodecsPass = async (forceSoftware) => {
         const wcConfigs = await selectWebCodecsConfig({
           format: requestedFormat,
           codec: requestedCodec,
@@ -2074,30 +2182,58 @@
           wantAudio,
           audioBps: plan.audioBitrateBps,
           audioSampleRate: 48000,
-          audioChannels: 2
+          audioChannels: 2,
+          forceSoftware
         });
+        if (!wcConfigs) return { supported: false, result: null, wcConfigs: null };
+        const result = await this._transcodeWithWebCodecs({
+          decodeVideo,
+          meta,
+          options,
+          plan,
+          startTime,
+          endTime,
+          clipDuration,
+          requestedFormat,
+          requestedCodec,
+          wantAudio,
+          wcConfigs,
+          onProgress
+        });
+        return { supported: true, result, wcConfigs };
+      };
 
-        if (wcConfigs) {
+      try {
+        const primaryPass = await runWebCodecsPass(false);
+        if (primaryPass.supported) {
           usedWebCodecs = true;
-          finalResult = await this._transcodeWithWebCodecs({
-            decodeVideo,
-            meta,
-            options,
-            plan,
-            startTime,
-            endTime,
-            clipDuration,
-            requestedFormat,
-            requestedCodec,
-            wantAudio,
-            wcConfigs,
-            onProgress
-          });
+          finalResult = primaryPass.result;
         }
       } catch (wcErr) {
-        if (this.isAborted) throw wcErr;
-        console.warn("WebCodecs path error; falling back to MediaRecorder:", wcErr);
+        if (this.isAborted) {
+          this._cleanupDecodeVideo(decodeVideo);
+          throw wcErr;
+        }
+        console.warn("WebCodecs primary path error; retrying software WebCodecs before fallback:", wcErr);
         usedWebCodecs = false;
+        this._cleanupDecodeVideo(decodeVideo);
+        activeDecode = await this._createIsolatedDecodeVideo(startTime);
+        decodeVideo = activeDecode.decodeVideo;
+        hasAudioTrack = activeDecode.hasAudioTrack;
+        try {
+          const swPass = await runWebCodecsPass(true);
+          if (swPass.supported) {
+            usedWebCodecs = true;
+            finalResult = swPass.result;
+          }
+        } catch (swErr) {
+          if (this.isAborted) {
+            this._cleanupDecodeVideo(decodeVideo);
+            throw swErr;
+          }
+          console.warn("WebCodecs software retry failed; falling back to MediaRecorder:", swErr);
+          usedWebCodecs = false;
+        }
       }
 
       if (!usedWebCodecs) {
@@ -2131,8 +2267,8 @@
 
     _cleanupDecodeVideo(decodeVideo) {
       if (!decodeVideo) return;
-      try { decodeVideo.pause(); } catch (_) {}
-      try { decodeVideo.src = ""; decodeVideo.load(); } catch (_) {}
+      try { decodeVideo.pause(); } catch (_) { }
+      try { decodeVideo.src = ""; decodeVideo.load(); } catch (_) { }
       if (decodeVideo.parentNode) {
         decodeVideo.parentNode.removeChild(decodeVideo);
       }
@@ -2160,32 +2296,32 @@
         requestedCodec === "audio-only"
           ? "audio-only"
           : actualFormat === "mp4"
-          ? "h264"
-          : wcConfigs.videoConfig?.codec?.startsWith("vp8")
-          ? "vp8"
-          : wcConfigs.videoConfig?.codec?.startsWith("av01")
-          ? "av1"
-          : "vp9";
+            ? "h264"
+            : wcConfigs.videoConfig?.codec?.startsWith("vp8")
+              ? "vp8"
+              : wcConfigs.videoConfig?.codec?.startsWith("av01")
+                ? "av1"
+                : "vp9";
 
       const muxer =
         actualFormat === "mp4"
           ? new FastStartMp4Muxer({
-              width: plan.width,
-              height: plan.height,
-              fps: plan.fps,
-              audioSampleRate: 48000,
-              audioChannels: 2,
-              audioBitrate: plan.audioBitrateBps || 128000,
-              audioOnly: plan.isAudioOnly
-            })
+            width: plan.width,
+            height: plan.height,
+            fps: plan.fps,
+            audioSampleRate: 48000,
+            audioChannels: 2,
+            audioBitrate: plan.audioBitrateBps || 128000,
+            audioOnly: plan.isAudioOnly
+          })
           : new WebmMuxer({
-              width: plan.width,
-              height: plan.height,
-              videoCodec: actualCodec,
-              audioSampleRate: 48000,
-              audioChannels: 2,
-              audioOnly: plan.isAudioOnly
-            });
+            width: plan.width,
+            height: plan.height,
+            videoCodec: actualCodec,
+            audioSampleRate: 48000,
+            audioChannels: 2,
+            audioOnly: plan.isAudioOnly
+          });
 
       let encoderFatalError = null;
       let videoEncoder = null;
@@ -2217,6 +2353,10 @@
         canvas.height = plan.height;
       }
       const ctx = canvas ? canvas.getContext("2d", { alpha: false }) : null;
+      if (ctx) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+      }
 
       // Setup Web Audio Capture for AudioEncoder
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -2256,9 +2396,13 @@
                       ad.close();
                       break;
                     }
-                    const chCount = ad.numberOfChannels || 2;
+                      const chCount = ad.numberOfChannels || 2;
                     const frames = ad.numberOfFrames;
                     const sr = ad.sampleRate || 48000;
+                    if (totalAudioFrames / sr >= clipDuration + 0.03) {
+                      ad.close();
+                      continue;
+                    }
                     const isPlanar = String(ad.format || "").endsWith("-planar");
 
                     let rebasedAd;
@@ -2296,7 +2440,7 @@
                       rebasedAd.close();
                     }
                   }
-                } catch (_) {}
+                } catch (_) { }
               })();
             }
           } else if (typeof audioCtx.createScriptProcessor === "function") {
@@ -2312,6 +2456,7 @@
               const inBuf = ev.inputBuffer;
               const frames = inBuf.length;
               const sr = inBuf.sampleRate || 48000;
+              if (totalAudioFrames / sr >= clipDuration + 0.03) return;
               const pcm = new Float32Array(frames * 2);
               pcm.set(inBuf.getChannelData(0), 0);
               pcm.set(inBuf.numberOfChannels > 1 ? inBuf.getChannelData(1) : inBuf.getChannelData(0), frames);
@@ -2371,33 +2516,35 @@
           if (watchdogTimer) clearInterval(watchdogTimer);
           if (fallbackFrameTimer) clearInterval(fallbackFrameTimer);
           if (rvfcId !== null && typeof decodeVideo.cancelVideoFrameCallback === "function") {
-            try { decodeVideo.cancelVideoFrameCallback(rvfcId); } catch (_) {}
+            try { decodeVideo.cancelVideoFrameCallback(rvfcId); } catch (_) { }
           }
-          try { decodeVideo.pause(); } catch (_) {}
+          try { decodeVideo.pause(); } catch (_) { }
 
           if (audioReader) {
-            try { await Promise.race([audioReader.cancel(), new Promise((r) => setTimeout(r, 250))]); } catch (_) {}
+            try { await Promise.race([audioReader.cancel(), new Promise((r) => setTimeout(r, 250))]); } catch (_) { }
           }
           if (scriptNode) {
-            try { scriptNode.disconnect(); } catch (_) {}
+            try { scriptNode.disconnect(); } catch (_) { }
           }
           if (silentSink) {
-            try { silentSink.disconnect(); } catch (_) {}
+            try { silentSink.disconnect(); } catch (_) { }
           }
           if (audioCtx) {
-            try { await audioCtx.close(); } catch (_) {}
+            try { await audioCtx.close(); } catch (_) { }
           }
 
           if (this.isAborted) {
-            if (videoEncoder && videoEncoder.state !== "closed") try { videoEncoder.close(); } catch (_) {}
-            if (audioEncoder && audioEncoder.state !== "closed") try { audioEncoder.close(); } catch (_) {}
+            if (videoEncoder && videoEncoder.state !== "closed") try { videoEncoder.close(); } catch (_) { }
+            if (audioEncoder && audioEncoder.state !== "closed") try { audioEncoder.close(); } catch (_) { }
+            if (canvas) { canvas.width = 0; canvas.height = 0; }
             reject(new Error("Transcoding aborted by user."));
             return;
           }
 
           if (encoderFatalError) {
-            if (videoEncoder && videoEncoder.state !== "closed") try { videoEncoder.close(); } catch (_) {}
-            if (audioEncoder && audioEncoder.state !== "closed") try { audioEncoder.close(); } catch (_) {}
+            if (videoEncoder && videoEncoder.state !== "closed") try { videoEncoder.close(); } catch (_) { }
+            if (audioEncoder && audioEncoder.state !== "closed") try { audioEncoder.close(); } catch (_) { }
+            if (canvas) { canvas.width = 0; canvas.height = 0; }
             reject(encoderFatalError);
             return;
           }
@@ -2410,6 +2557,10 @@
             if (audioEncoder && audioEncoder.state === "configured") {
               await audioEncoder.flush();
               audioEncoder.close();
+            }
+            if (canvas) {
+              canvas.width = 0;
+              canvas.height = 0;
             }
 
             const finalBlob = muxer.finalize();
@@ -2446,7 +2597,7 @@
           }
 
           if (videoEncoder && ctx && canvas && videoEncoder.state === "configured") {
-            if (currentPos - lastEncodedMediaTime >= minFrameStepSec && videoEncoder.encodeQueueSize < 8) {
+            if (currentPos - lastEncodedMediaTime >= minFrameStepSec && videoEncoder.encodeQueueSize < 14) {
               drawTransformedFrame(ctx, decodeVideo, meta.width, meta.height, plan.width, plan.height, options);
               const tsUs = Math.max(lastVideoTsUs + 1000, Math.round((currentPos - startTime) * 1_000_000));
               const vf = new VideoFrame(canvas, { timestamp: tsUs, duration: frameDurUs });
@@ -2560,6 +2711,10 @@
         canvas.height = plan.height;
       }
       const ctx = canvas ? canvas.getContext("2d", { alpha: false }) : null;
+      if (ctx) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+      }
 
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       let audioCtx = null;
@@ -2602,8 +2757,12 @@
 
       const transcodePromise = new Promise((resolve, reject) => {
         recorder.onstop = async () => {
+          if (canvas) {
+            canvas.width = 0;
+            canvas.height = 0;
+          }
           if (audioCtx) {
-            try { await audioCtx.close(); } catch (_) {}
+            try { await audioCtx.close(); } catch (_) { }
           }
           stream.getTracks().forEach((t) => t.stop());
 
@@ -2658,7 +2817,7 @@
         finished = true;
         clearInterval(watchdog);
         clearInterval(frameTicker);
-        try { decodeVideo.pause(); } catch (_) {}
+        try { decodeVideo.pause(); } catch (_) { }
         if (recorder.state === "recording") recorder.stop();
       };
 
@@ -2788,8 +2947,8 @@
         this.sourceUrl = null;
       }
       if (this.sourceVideo) {
-        try { this.sourceVideo.pause(); } catch (_) {}
-        try { this.sourceVideo.src = ""; } catch (_) {}
+        try { this.sourceVideo.pause(); } catch (_) { }
+        try { this.sourceVideo.src = ""; } catch (_) { }
         if (this.sourceVideo.parentNode) {
           this.sourceVideo.parentNode.removeChild(this.sourceVideo);
         }
@@ -2811,6 +2970,8 @@
       this.sourceFile = null;
       this.queue = [];
       this.isTranscoding = false;
+      this.hasManualPresetOrResolution = false;
+      this._lastPreviewDrawMs = 0;
       this.lastOutputUrl = null;
       this.lastTrimStart = 0;
       this.lastTrimDuration = 0;
@@ -2826,7 +2987,7 @@
       this.renderCategories();
       this.renderPresets(this.currentCategory);
       this.bindEvents();
-      this.applyPreset(this.currentPresetId);
+      this.applyPreset(this.currentPresetId, { isAuto: true });
     }
 
     cacheDom() {
@@ -2977,9 +3138,12 @@
       });
     }
 
-    applyPreset(presetId) {
+    applyPreset(presetId, { isAuto = false } = {}) {
       const preset = HANDBRAKE_PRESETS[presetId];
       if (!preset) return;
+      if (!isAuto) {
+        this.hasManualPresetOrResolution = true;
+      }
       this.currentPresetId = presetId;
       this.settings = { ...preset };
 
@@ -3006,8 +3170,15 @@
       }
 
       if (preset.resolution !== "custom" && preset.resolution !== "none") {
-        if (this.dom.widthInput) this.dom.widthInput.value = preset.width || (this.engine.metadata ? this.engine.metadata.width : 1280);
-        if (this.dom.heightInput) this.dom.heightInput.value = preset.height || (this.engine.metadata ? this.engine.metadata.height : 720);
+        const dims = resolveOutputDimensions(this.engine.metadata, {
+          resolution: preset.resolution,
+          width: preset.width || (this.engine.metadata ? this.engine.metadata.width : 1280),
+          height: preset.height || (this.engine.metadata ? this.engine.metadata.height : 720),
+          maintainAspect: this.dom.maintainAspect ? this.dom.maintainAspect.checked : true,
+          rotation: Number(this.dom.rotationSelect?.value) || 0
+        });
+        if (this.dom.widthInput) this.dom.widthInput.value = dims.width || preset.width || 1280;
+        if (this.dom.heightInput) this.dom.heightInput.value = dims.height || preset.height || 720;
       }
 
       if (this.dom.qualityModeRadios) {
@@ -3110,7 +3281,7 @@
       if (this.dom.crfTag) {
         let tag = "Balanced Web (Default)";
         if (crf <= 18) tag = "Master / Near-Lossless (Heavy)";
-        else if (crf <= 22) tag = "High Quality (1080p recommended)";
+        else if (crf <= 22) tag = "High Quality (1080p / 4K recommended)";
         else if (crf <= 26) tag = "High Efficiency Web Video";
         else if (crf <= 30) tag = "Standard Web & Social";
         else tag = "Aggressive Compression (Small Size)";
@@ -3195,18 +3366,45 @@
         this.updateTargetQualityNotice();
       });
 
-      d.resolutionSelect?.addEventListener("change", (e) => {
-        const res = e.target.value;
-        const map = { "1080p": [1920, 1080], "720p": [1280, 720], "480p": [854, 480], "360p": [640, 360] };
-        if (map[res]) {
-          if (d.widthInput) d.widthInput.value = map[res][0];
-          if (d.heightInput) d.heightInput.value = map[res][1];
-        } else if (res === "source" && this.engine.metadata) {
-          if (d.widthInput) d.widthInput.value = this.engine.metadata.width;
-          if (d.heightInput) d.heightInput.value = this.engine.metadata.height;
+      const syncResolutionInputs = (res) => {
+        if (res === "custom" || res === "none") return;
+        const dims = resolveOutputDimensions(this.engine.metadata, {
+          resolution: res,
+          width: Number(d.widthInput?.value) || 1920,
+          height: Number(d.heightInput?.value) || 1080,
+          maintainAspect: d.maintainAspect ? d.maintainAspect.checked : true,
+          rotation: Number(d.rotationSelect?.value) || 0
+        });
+        if (dims.width > 0 && dims.height > 0) {
+          if (d.widthInput) d.widthInput.value = dims.width;
+          if (d.heightInput) d.heightInput.value = dims.height;
         }
+      };
+
+      d.resolutionSelect?.addEventListener("change", (e) => {
+        this.hasManualPresetOrResolution = true;
+        syncResolutionInputs(e.target.value);
         this.updateTargetQualityNotice();
       });
+
+      const onManualDimensionEdit = () => {
+        this.hasManualPresetOrResolution = true;
+        if (d.resolutionSelect) d.resolutionSelect.value = "custom";
+        this.updateTargetQualityNotice();
+      };
+      d.widthInput?.addEventListener("input", onManualDimensionEdit);
+      d.heightInput?.addEventListener("input", onManualDimensionEdit);
+
+      d.maintainAspect?.addEventListener("change", () => {
+        if (d.resolutionSelect?.value) syncResolutionInputs(d.resolutionSelect.value);
+        this.updateTargetQualityNotice();
+      });
+      d.rotationSelect?.addEventListener("change", () => {
+        if (d.resolutionSelect?.value) syncResolutionInputs(d.resolutionSelect.value);
+        this.updateTargetQualityNotice();
+      });
+      d.audioCodecSelect?.addEventListener("change", () => this.updateTargetQualityNotice());
+      d.audioBitrateSelect?.addEventListener("change", () => this.updateTargetQualityNotice());
 
       d.quickTargetBtns?.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -3374,12 +3572,32 @@
 
         if (d.btnStartTranscode) d.btnStartTranscode.disabled = false;
 
-        if (meta.size >= 100_000_000) {
-          this.applyPreset("mp4-100mb");
-        } else if (meta.height >= 1080) {
-          this.applyPreset("web-1080p");
+        if (!this.hasManualPresetOrResolution) {
+          if (meta.size >= 100_000_000) {
+            this.applyPreset("mp4-100mb", { isAuto: true });
+          } else if (Math.max(meta.width, meta.height) >= 3840 || Math.min(meta.width, meta.height) >= 2160) {
+            this.applyPreset("hb-4k-hq", { isAuto: true });
+          } else if (meta.height >= 1080) {
+            this.applyPreset("web-1080p", { isAuto: true });
+          } else {
+            this.applyPreset("web-720p", { isAuto: true });
+          }
         } else {
-          this.applyPreset("web-720p");
+          const curRes = d.resolutionSelect?.value || "1080p";
+          if (curRes !== "custom" && curRes !== "none") {
+            const dims = resolveOutputDimensions(meta, {
+              resolution: curRes,
+              width: Number(d.widthInput?.value) || meta.width,
+              height: Number(d.heightInput?.value) || meta.height,
+              maintainAspect: d.maintainAspect ? d.maintainAspect.checked : true,
+              rotation: Number(d.rotationSelect?.value) || 0
+            });
+            if (dims.width > 0 && dims.height > 0) {
+              if (d.widthInput) d.widthInput.value = dims.width;
+              if (d.heightInput) d.heightInput.value = dims.height;
+            }
+          }
+          this.updateTargetQualityNotice();
         }
       } catch (err) {
         alert("Error loading video: " + err.message);
@@ -3446,12 +3664,16 @@
           if (d.progressEta) d.progressEta.textContent = `ETA: ${formatTimeShort(progressInfo.remainingSeconds)}`;
 
           if (d.progressCanvas && progressInfo.previewCanvas) {
-            if (d.progressCanvas.width !== 320) {
-              d.progressCanvas.width = 320;
-              d.progressCanvas.height = 180;
+            const nowMs = performance.now();
+            if (nowMs - this._lastPreviewDrawMs >= 100 || progressInfo.currentFrame <= 2) {
+              this._lastPreviewDrawMs = nowMs;
+              if (d.progressCanvas.width !== 320) {
+                d.progressCanvas.width = 320;
+                d.progressCanvas.height = 180;
+              }
+              const pCtx = d.progressCanvas.getContext("2d");
+              pCtx.drawImage(progressInfo.previewCanvas, 0, 0, 320, 180);
             }
-            const pCtx = d.progressCanvas.getContext("2d");
-            pCtx.drawImage(progressInfo.previewCanvas, 0, 0, 320, 180);
           }
         });
 
@@ -3474,7 +3696,7 @@
       if (!result || !d.resultStage) return;
 
       if (this.lastOutputUrl && this.lastOutputUrl !== result.url) {
-        try { URL.revokeObjectURL(this.lastOutputUrl); } catch (_) {}
+        try { URL.revokeObjectURL(this.lastOutputUrl); } catch (_) { }
       }
       this.lastOutputUrl = result.url;
       this.lastTrimStart = result.startTime || 0;
@@ -3502,7 +3724,7 @@
 
       if (d.sourceVideoPlayer) {
         d.sourceVideoPlayer.pause();
-        try { d.sourceVideoPlayer.currentTime = this.lastTrimStart; } catch (_) {}
+        try { d.sourceVideoPlayer.currentTime = this.lastTrimStart; } catch (_) { }
       }
 
       if (d.outputVideoPlayer) {
@@ -3605,9 +3827,9 @@
         } catch (_) {
           // If browser autoplay blocks unmuted playback on programmatic click, retry muted
           v2.muted = true;
-          await v2.play().catch(() => {});
+          await v2.play().catch(() => { });
         }
-        v1.play().catch(() => {});
+        v1.play().catch(() => { });
       } else {
         v1.pause();
         v2.pause();
@@ -3653,6 +3875,8 @@
   return {
     HANDBRAKE_PRESETS,
     HANDBRAKE_PRESET_CATEGORIES,
+    RESOLUTION_PRESETS,
+    resolveOutputDimensions,
     VideoTranscoderEngine,
     VideoTranscoderUI,
     FastStartMp4Muxer,

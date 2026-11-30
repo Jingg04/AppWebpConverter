@@ -23,9 +23,9 @@
     - Quick size target presets: **Under 100MB** (1–2GB reducer), **Under 50MB** (Social/Telegram), **Under 25MB** (Discord Free upload ceiling), **Under 10MB** (Email attachments), or custom target MB.
     - Auto-detection: automatically applies the 1–2GB compressor preset when uploading source video files >= 100MB.
   - **Universal Format Transcoding**: Convert any video (**MP4**, **MOV**, **MKV**, **AVI**, **WebM**, **FLV**, **WMV**, **M4V**) into optimized **MP4** (`.mp4`, H.264/AAC) or **WebM** (`.webm`, VP9/VP8/Opus).
-  - 12 HandBrake encoding presets: **1–2GB → Under 100MB MP4**, **Universal HQ 1080p MP4**, **Social 50MB MP4**, **Discord 25MB MP4**, **Web HQ 1080p30 (VP9)**, **Web Fast 720p30**, **Mobile Data Saver 480p**, **Smooth 60 FPS HQ**, **Near-Lossless (CRF 16)**, **Silent Web Loop (Muted)**, and **Audio Only (Opus/AAC Extractor)**.
+  - 22 HandBrake encoding presets including **4K UHD (3840×2160) 30/60 FPS MP4 & VP9 WebM**, **1–2GB → Under 100MB MP4**, **Universal HQ 1080p MP4**, **Social 50MB MP4**, **Discord 25MB MP4**, **Web HQ 1080p30 (VP9)**, **Web Fast 720p30**, **Mobile Data Saver 480p**, **Smooth 60 FPS HQ**, **Near-Lossless (CRF 16)**, **Silent Web Loop (Muted)**, and **Audio Only (Opus/AAC Extractor)**.
   - Constant Quality (CRF/RF) rate control (RF 15 to 38), average bitrate modes, and target file size modes.
-  - Aspect-ratio preserving dimension scaler (1080p, 720p, 480p, 360p, custom), Contain/Cover fit modes, and 90°/180°/270° rotation.
+  - Aspect-ratio preserving dimension scaler (4K 2160p, 2K 1440p, 1080p, 720p, 480p, 360p, source, custom), Contain/Cover fit modes, and 90°/180°/270° rotation.
   - Interactive clip trimming with dual scrub sliders and real-time visual preview.
   - EBML duration patcher: injects exact seekable duration metadata for 100% compliant WebM playback across VLC, QuickTime, and browsers.
   - Synchronized Dual Comparison Player: play source and transcoded videos in lockstep to verify visual fidelity and compression savings.

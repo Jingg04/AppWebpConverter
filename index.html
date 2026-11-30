@@ -229,10 +229,11 @@
                 <div class="video-promo-title-row">
                   <strong class="video-promo-title">HandBrake Video Engine &amp; MP4 Compressor</strong>
                   <span class="badge badge-orange">Under 100MB</span>
+                  <span class="badge badge-purple">4K UHD</span>
                   <span class="badge badge-blue">WebM VP9 / MP4</span>
                 </div>
                 <div class="video-promo-desc">
-                  Shrink 1GB–2GB+ videos under 100MB locally using authentic HandBrake presets with zero server uploads.
+                  Convert videos up to 4K UHD (3840×2160) or shrink 1GB–2GB+ clips under 100MB locally using authentic HandBrake presets with zero server uploads.
                 </div>
               </div>
             </div>
@@ -1560,7 +1561,7 @@ console.log(result);
                 <span class="badge badge-orange">100% Private On-Device</span>
               </div>
               <p class="view-description">
-                Transcode video files (MP4, MOV, MKV, AVI, WebM) to optimized WebM directly inside your browser. Features HandBrake-grade presets, Constant Quality (CRF/RF) rate control, VP9/VP8 video codecs, Opus audio, resolution scaling, and clip trimming with zero server uploads.
+                Transcode video files (MP4, MOV, MKV, AVI, WebM) up to 4K UHD (3840×2160) to optimized MP4 or WebM directly inside your browser. Features HandBrake-grade presets, Constant Quality (CRF/RF) rate control, H.264/VP9/VP8/AV1 video codecs, AAC/Opus audio, resolution scaling, and clip trimming with zero server uploads.
               </p>
             </div>
             <div class="view-header-actions">
@@ -1598,6 +1599,7 @@ console.log(result);
               <h2 class="hb-dropzone-title">Drop Video File Here or Click to Browse</h2>
               <p class="hb-dropzone-desc">MP4, MOV, MKV, AVI, WebM, FLV, WMV • Pure client-side hardware decoding</p>
               <div class="hb-format-capsules">
+                <span class="hb-capsule">4K UHD</span>
                 <span class="hb-capsule">MP4 / AVC</span>
                 <span class="hb-capsule">WebM / VP9</span>
                 <span class="hb-capsule">MOV</span>
@@ -1736,6 +1738,8 @@ console.log(result);
                   <div class="hb-control-group">
                     <label class="hb-control-label" for="hbResolutionSelect">Resolution Preset</label>
                     <select id="hbResolutionSelect" class="form-select">
+                      <option value="4k">4K UHD (3840 × 2160)</option>
+                      <option value="1440p">2K QHD (2560 × 1440)</option>
                       <option value="1080p" selected>1080p Full HD (1920 × 1080)</option>
                       <option value="720p">720p HD (1280 × 720)</option>
                       <option value="480p">480p SD Mobile (854 × 480)</option>
@@ -1852,8 +1856,8 @@ console.log(result);
                     <!-- Bitrate Input Wrap -->
                     <div class="hb-crf-wrap hidden" id="hbBitrateWrap">
                       <label class="hb-control-label" for="hbBitrateInput">Target Video Bitrate (kbps)</label>
-                      <input type="number" id="hbBitrateInput" class="form-select" value="2500" min="200" max="25000" step="100" />
-                      <span class="hb-control-hint">Recommended: 1080p = 2500–5000 kbps • 720p = 1500–2500 kbps • 480p = 600–1000 kbps</span>
+                      <input type="number" id="hbBitrateInput" class="form-select" value="2500" min="200" max="65000" step="100" />
+                      <span class="hb-control-hint">Recommended: 4K = 15000–45000 kbps • 1440p = 8000–16000 kbps • 1080p = 2500–5000 kbps • 720p = 1500–2500 kbps</span>
                     </div>
 
                     <!-- Target Size Wrap (1-2GB to Under 100MB, Discord 25MB, Social 50MB) -->
