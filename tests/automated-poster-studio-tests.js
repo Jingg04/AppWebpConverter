@@ -212,6 +212,7 @@ console.log('\nGroup 4: Serverless AI Handlers & Status');
 
 const enhanceHandler = require('../api/enhance-prompt');
 const statusHandler = require('../api/ai-status');
+const generateHandler = require('../api/generate-poster');
 
 test('Enhance prompt handler outputs rich commercial photography descriptors', async () => {
   let output = null;
@@ -225,6 +226,7 @@ test('Enhance prompt handler outputs rich commercial photography descriptors', a
   await enhanceHandler(
     {
       method: 'POST',
+      headers: {},
       body: { prompt: 'luxury mechanical watch', category: 'luxury-branding' }
     },
     mockRes
@@ -234,7 +236,32 @@ test('Enhance prompt handler outputs rich commercial photography descriptors', a
   assert.ok(output.enhancedPrompt.includes('Masterpiece commercial poster visual'));
   assert.ok(output.enhancedPrompt.includes('8k resolution'));
   assert.ok(output.suggestedHeadline);
+  assert.ok(output.suggestedBadge);
+  assert.ok(output.suggestedCta);
+  assert.ok(output.palette && output.palette.bgStart);
   assert.ok(output.negativePrompt);
+});
+
+test('Enhance prompt handler supports all 18 commercial categories', async () => {
+  for (const cat of categories) {
+    let output = null;
+    await enhanceHandler(
+      {
+        method: 'POST',
+        headers: {},
+        body: { prompt: 'test subject', category: cat.id, mode: 'design' }
+      },
+      {
+        setHeader() {},
+        end(data) {
+          output = JSON.parse(data);
+        }
+      }
+    );
+    assert.ok(output && output.success, `Enhance failed for category ${cat.id}`);
+    assert.ok(output.suggestedHeadline, `Missing headline for category ${cat.id}`);
+    assert.ok(output.palette && output.palette.accent, `Missing palette for category ${cat.id}`);
+  }
 });
 
 test('AI status handler returns provider list and healthy operational status', async () => {
@@ -249,9 +276,104 @@ test('AI status handler returns provider list and healthy operational status', a
   await statusHandler({ method: 'GET' }, mockRes);
 
   assert.ok(output && output.status === 'healthy');
-  assert.ok(Array.isArray(output.providers) && output.providers.length >= 4);
+  assert.ok(Array.isArray(output.providers) && output.providers.length >= 6);
   const flux = output.providers.find((p) => p.id === 'flux-community');
   assert.ok(flux && flux.configured && flux.requiresKey === false);
+  const puter = output.providers.find((p) => p.id === 'puter');
+  assert.ok(puter && puter.configured && puter.requiresKey === false);
+});
+
+test('Generate poster handler returns clean client fallback or credential signal', async () => {
+  let statusCode = 0;
+  let output = null;
+  await generateHandler(
+    { method: 'POST', headers: {}, body: { prompt: 'sneaker poster', provider: 'auto' } },
+    {
+      setHeader() {},
+      set statusCode(v) { statusCode = v; },
+      end(data) { output = JSON.parse(data); }
+    }
+  );
+  assert.strictEqual(statusCode, 200);
+  assert.ok(output && output.needsClientProvider === true);
+
+  let gemStatus = 0;
+  let gemOut = null;
+  await generateHandler(
+    { method: 'POST', headers: {}, body: { prompt: 'sneaker poster', provider: 'gemini' } },
+    {
+      setHeader() {},
+      set statusCode(v) { gemStatus = v; },
+      end(data) { gemOut = JSON.parse(data); }
+    }
+  );
+  assert.strictEqual(gemStatus, 400);
+  assert.ok(gemOut && gemOut.needsCredentials === true);
+});
+
+// -------------------------------------------------------------
+// Group 5: Image Preservation Across Undo / Redo / Duplicate & Transforms
+// -------------------------------------------------------------
+console.log('\nGroup 5: Image Reference Integrity & 4-Corner Transforms');
+
+test('Preserves live imageElement across pushHistory, undo, redo, and duplicateLayer', () => {
+  const mockImg = { tagName: 'CANVAS', width: 400, height: 400 };
+  engine.doc.layers = [];
+  const bg = engine.addLayer({
+    type: 'background',
+    name: 'AI BG',
+    bgType: 'color',
+    imageElement: mockImg,
+    imageSrc: 'data:image/png;base64,AAAA'
+  });
+  const prod = engine.addLayer({
+    type: 'product',
+    name: 'Sneaker',
+    x: 100,
+    y: 200,
+    width: 300,
+    height: 300,
+    imageElement: mockImg,
+    imageSrc: 'data:image/png;base64,BBBB'
+  });
+
+  engine.duplicateLayer(prod.id);
+  const dup = engine.doc.layers[2];
+  assert.strictEqual(dup.imageElement, mockImg, 'Duplicate should preserve live imageElement');
+
+  engine.undo();
+  assert.strictEqual(engine.doc.layers.length, 2);
+  assert.strictEqual(engine.doc.layers[0].imageElement, mockImg, 'Undo should preserve background imageElement');
+  assert.strictEqual(engine.doc.layers[1].imageElement, mockImg, 'Undo should preserve product imageElement');
+
+  engine.redo();
+  assert.strictEqual(engine.doc.layers.length, 3);
+  assert.strictEqual(engine.doc.layers[2].imageElement, mockImg, 'Redo should preserve duplicated imageElement');
+});
+
+test('Supports 4-corner resize handles (tl, tr, bl, br) in pointer drag', () => {
+  engine.doc.layers = [];
+  const shape = engine.addLayer({
+    type: 'shape',
+    name: 'Box',
+    x: 200,
+    y: 200,
+    width: 300,
+    height: 300,
+    fillColor: '#2563EB'
+  });
+  engine.selectLayer(shape.id);
+
+  // Simulate dragging top-left corner inward by +40, +50
+  engine.onPointerDown({ clientX: 200, clientY: 200 });
+  assert.strictEqual(engine.interaction.dragHandle, 'tl');
+  engine.onPointerMove({ clientX: 240, clientY: 250 });
+  engine.onPointerUp();
+
+  assert.strictEqual(shape.x, 240);
+  assert.strictEqual(shape.y, 250);
+  assert.strictEqual(shape.width, 260);
+  assert.strictEqual(shape.height, 250);
 });
 
 // -------------------------------------------------------------

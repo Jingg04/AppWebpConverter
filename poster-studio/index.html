@@ -45,7 +45,7 @@
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </a>
           <a href="/index.html" class="studio-brand-link" title="Return to FluxWebP Universal Converter">
-            <svg viewBox="0 0 32 32" width="28" height="28">
+            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
               <rect width="32" height="32" rx="8" fill="#2563EB"></rect>
               <path d="M8 11h9.5c3.5 0 5.5 1.8 5.5 4.5s-2 4.5-5.5 4.5H8V11zm4.5 3v3h5c1.2 0 1.8-.4 1.8-1.5s-.6-1.5-1.8-1.5h-5z" fill="#FFFFFF"></path>
               <circle cx="23" cy="9" r="3" fill="#F97316"></circle>
@@ -54,32 +54,32 @@
             <span class="studio-brand-badge">POSTER STUDIO</span>
           </a>
 
-          <input type="text" id="projectTitleInput" class="studio-project-title-input" value="AeroGlide Ultra Sneaker Launch" aria-label="Poster Project Title" />
+          <input type="text" id="projectTitleInput" class="studio-project-title-input" value="Untitled Poster" aria-label="Poster Project Title" />
           <span class="studio-preset-pill" id="canvasDimPill">1080 × 1350 px (4:5)</span>
         </div>
 
         <div class="studio-header-center">
-          <button class="zoom-btn" id="btnUndo" type="button" title="Undo (Ctrl+Z)" disabled>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
+          <button class="zoom-btn" id="btnUndo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
           </button>
-          <button class="zoom-btn" id="btnRedo" type="button" title="Redo (Ctrl+Y)" disabled>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg>
+          <button class="zoom-btn" id="btnRedo" type="button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg>
           </button>
         </div>
 
         <div class="studio-header-right">
-          <div class="ai-status-indicator" id="aiStatusPill" title="Click to view AI Model &amp; Provider settings">
-            <span class="ai-status-dot"></span>
-            <span id="aiStatusText">FLUX.1 Cloud • Ready</span>
-          </div>
+          <button class="ai-status-indicator" id="aiStatusPill" type="button" title="Configure AI Engines &amp; API Keys" aria-label="Configure AI Engines and API Keys">
+            <span class="ai-status-dot" aria-hidden="true"></span>
+            <span id="aiStatusText">AI Engine • Ready</span>
+          </button>
 
           <button class="btn btn-sm btn-outline" id="btnOpenInEditor" type="button" title="Transfer design into full Image Editor">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
             <span>Open in Editor</span>
           </button>
 
           <button class="btn btn-sm btn-primary" id="btnOpenExportModal" type="button">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>Export Poster</span>
           </button>
 
@@ -96,32 +96,35 @@
       <div class="studio-body">
         <!-- Left Navigation Rail -->
         <nav class="studio-nav-rail" aria-label="Studio Tools">
-          <button class="rail-btn" data-tab="presets" type="button" title="Canvas Dimensions &amp; Presets">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          <button class="rail-btn" data-tab="presets" type="button" title="Canvas Dimensions &amp; Presets" aria-label="Canvas Presets">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
           </button>
-          <button class="rail-btn active" data-tab="generate" type="button" title="AI Poster Generator">
-            <svg viewBox="0 0 24 24"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
+          <button class="rail-btn active" data-tab="generate" type="button" title="AI Poster Generator" aria-label="AI Poster Generator">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
           </button>
-          <button class="rail-btn" data-tab="templates" type="button" title="Template Library (18 Categories)">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <button class="rail-btn" data-tab="templates" type="button" title="Template Library (18 Categories)" aria-label="Template Library">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
           </button>
-          <button class="rail-btn" data-tab="product" type="button" title="Product Image Upload (AI Cutout)">
-            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+          <button class="rail-btn" data-tab="product" type="button" title="Product Image Upload (AI Cutout)" aria-label="Product Upload">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
           </button>
-          <button class="rail-btn" data-tab="layers" type="button" title="Layers Stack">
-            <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          <button class="rail-btn" data-tab="layers" type="button" title="Layers Stack" aria-label="Layers">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
           </button>
-          <button class="rail-btn" data-tab="text" type="button" title="Typography &amp; Text">
-            <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+          <button class="rail-btn" data-tab="text" type="button" title="Typography &amp; Text" aria-label="Typography">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
           </button>
-          <button class="rail-btn" data-tab="brandkit" type="button" title="Brand Kits (Logos &amp; Palettes)">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+          <button class="rail-btn rail-btn-mobile-only" data-tab="inspector" type="button" title="Layer Properties" aria-label="Layer Properties">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           </button>
-          <button class="rail-btn" data-tab="designs" type="button" title="My Saved Designs">
-            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          <button class="rail-btn" data-tab="brandkit" type="button" title="Brand Kits (Logos &amp; Palettes)" aria-label="Brand Kits">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
           </button>
-          <button class="rail-btn" data-tab="history" type="button" title="AI Generation History">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <button class="rail-btn" data-tab="designs" type="button" title="My Saved Designs" aria-label="Saved Designs">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          </button>
+          <button class="rail-btn" data-tab="history" type="button" title="AI Generation History" aria-label="Generation History">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           </button>
         </nav>
 
@@ -134,7 +137,7 @@
             </div>
             <div class="drawer-content">
               <div class="form-group">
-                <label class="form-label">Social Media</label>
+                <div class="form-label">Social Media</div>
                 <div class="presets-grid">
                   <button class="preset-card active" data-preset="ig-portrait" type="button">
                     <div class="preset-card-name">Instagram Portrait</div>
@@ -156,7 +159,7 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">Marketing &amp; Advertising</label>
+                <div class="form-label">Marketing &amp; Advertising</div>
                 <div class="presets-grid">
                   <button class="preset-card" data-preset="ad-product" type="button">
                     <div class="preset-card-name">Product Advertisement</div>
@@ -178,7 +181,7 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label">High-Res Print (300 DPI)</label>
+                <div class="form-label">High-Res Print (300 DPI)</div>
                 <div class="presets-grid">
                   <button class="preset-card" data-preset="print-a4" type="button">
                     <div class="preset-card-name">A4 Print Poster</div>
@@ -197,17 +200,18 @@
           <div class="drawer-panel" id="panelGenerate">
             <div class="drawer-header">
               <h2 class="drawer-title">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
-                <span>AI Poster Prompt</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
+                <span>AI Poster Studio</span>
               </h2>
+              <button class="btn btn-sm btn-outline" id="btnOpenAiSettings" type="button" style="padding:4px 10px;font-size:0.74rem;">API Keys</button>
             </div>
             <div class="drawer-content">
               <div class="form-group">
                 <label for="promptInput" class="form-label">Poster Concept &amp; Subject</label>
-                <textarea id="promptInput" class="form-textarea" placeholder="Describe the scene or background you want to generate (e.g. futuristic running sneaker floating on a polished concrete podium, dynamic neon rim lighting)...">futuristic running sneaker floating on a polished concrete podium, dynamic neon rim lighting, electric cyan and orange atmospheric mist, 8k commercial product shot, Hasselblad focus</textarea>
+                <textarea id="promptInput" class="form-textarea" placeholder="Describe your product, campaign, or scene (e.g. futuristic running sneaker floating on a polished concrete podium, dynamic neon rim lighting)...">futuristic running sneaker floating on a polished concrete podium, dynamic neon rim lighting, electric cyan and orange atmospheric mist, 8k commercial product shot, Hasselblad focus</textarea>
                 <div class="enhance-prompt-wrap">
-                  <button class="btn-magic-enhance" id="btnMagicEnhance" type="button" title="Automatically expand into commercial advertising prompt">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
+                  <button class="btn-magic-enhance" id="btnMagicEnhance" type="button" title="Expand concept with AI Art Director &amp; copy suggestions">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
                     <span>Magic Enhance Prompt</span>
                   </button>
                 </div>
@@ -250,21 +254,34 @@
               </div>
 
               <div class="form-group">
-                <label for="aiProviderSelect" class="form-label">Generation Engine</label>
+                <label for="aiProviderSelect" class="form-label">AI Generation Engine</label>
                 <select id="aiProviderSelect" class="form-select">
-                  <option value="flux-community">FLUX.1 Cloud Engine (Fast, High-Fidelity)</option>
-                  <option value="gemini">Google Imagen 3 (via Gemini API / BYOK)</option>
-                  <option value="openai">OpenAI DALL-E 3 (via BYOK Key)</option>
-                  <option value="stability">Stability AI SD3 (via BYOK Key)</option>
+                  <option value="auto">Auto (Best Available AI)</option>
+                  <option value="puter">Puter Free Cloud AI (FLUX / GPT Image)</option>
+                  <option value="gemini">Google Gemini Image (2.5 Flash)</option>
+                  <option value="pollinations">Pollinations FLUX.1 (gen.pollinations.ai)</option>
+                  <option value="huggingface">Hugging Face FLUX.1-schnell</option>
+                  <option value="openai">OpenAI GPT Image 1</option>
+                  <option value="stability">Stability AI SD3 Core</option>
+                  <option value="aihorde">AI Horde Free Queue (Anonymous)</option>
+                  <option value="local-studio">Studio Scene Backdrop (Instant Offline)</option>
                 </select>
               </div>
 
-              <div class="form-group">
-                <button class="btn btn-ai-gradient btn-block" id="btnGenerateVisual" type="button">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
-                  <span>Generate Poster Artwork</span>
+              <div class="form-group" style="display:flex; flex-direction:column; gap:10px;">
+                <button class="btn btn-ai-gradient btn-block" id="btnAiAutoDesign" type="button">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
+                  <span>AI Auto-Design Full Poster</span>
+                </button>
+                <button class="btn btn-outline btn-block" id="btnGenerateVisual" type="button">
+                  <span>Generate Backdrop Artwork Only</span>
+                </button>
+                <button class="btn btn-outline btn-sm btn-block hidden" id="btnCancelGeneration" type="button" style="border-color:var(--studio-danger);color:var(--studio-danger);">
+                  <span>Cancel Generation</span>
                 </button>
               </div>
+
+              <div id="aiProgressBanner" class="ai-progress-banner hidden" role="status" aria-live="polite"></div>
             </div>
           </div>
 
@@ -275,7 +292,7 @@
             </div>
             <div class="drawer-content">
               <div class="templates-search-wrap">
-                <input type="text" id="templateSearchInput" class="form-input" placeholder="Search 18 categories..." />
+                <input type="text" id="templateSearchInput" class="form-input" placeholder="Search 18 categories..." aria-label="Search templates" />
               </div>
               <div class="template-categories-bar" id="templateCategoryPills">
                 <button class="cat-pill active" data-cat="all" type="button">All (18)</button>
@@ -290,18 +307,18 @@
               <h2 class="drawer-title">Product &amp; Subject Upload</h2>
             </div>
             <div class="drawer-content">
-              <p class="text-xs text-muted mb-3" style="font-size: 0.8rem; color: var(--studio-text-muted); line-height: 1.4;">
-                Upload a photo of your product, machinery, sneaker, perfume, or founder. The built-in AI will automatically remove the background and place it cleanly on the poster canvas.
+              <p style="font-size: 0.8rem; color: var(--studio-text-muted); line-height: 1.45; margin-bottom: 12px;">
+                Upload a photo of your product, machinery, sneaker, perfume, or portrait. Built-in AI removes the background on-device and composites it onto your poster.
               </p>
 
-              <div class="batch-upload-zone" id="productDropzone" style="border: 2px dashed var(--studio-panel-border); border-radius: 12px; padding: 24px 16px; text-align: center; cursor: pointer; background: var(--studio-surface-subtle);">
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--studio-primary); margin-bottom: 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                <div style="font-weight: 600; font-size: 0.9rem;">Drop Product Image Here</div>
-                <div style="font-size: 0.75rem; color: var(--studio-text-muted); margin-top: 4px;">PNG, JPG, WebP, Camera RAW, or TIFF</div>
+              <div class="batch-upload-zone" id="productDropzone" tabindex="0" role="button" aria-label="Drop or choose product image" style="border: 2px dashed var(--studio-panel-border); border-radius: 12px; padding: 24px 16px; text-align: center; cursor: pointer; background: var(--studio-surface-subtle);">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--studio-primary); margin-bottom: 8px;" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <div style="font-weight: 600; font-size: 0.9rem;">Drop or Click Product Image</div>
+                <div style="font-size: 0.75rem; color: var(--studio-text-muted); margin-top: 4px;">PNG, JPG, WebP, SVG, or GIF</div>
                 <input type="file" id="productFileInput" accept="image/*" class="hidden" style="display:none;" />
               </div>
 
-              <div class="form-group mt-3" style="margin-top: 16px;">
+              <div class="form-group" style="margin-top: 16px;">
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer;">
                   <input type="checkbox" id="autoCutoutCheckbox" checked />
                   <span>Auto-Remove Background with AI</span>
@@ -309,8 +326,18 @@
               </div>
 
               <div class="form-group">
+                <label for="cutoutEngineSelect" class="form-label">AI Cutout Precision</label>
+                <select id="cutoutEngineSelect" class="form-select">
+                  <option value="fast">Instant Local Cutout (0 MB, Instant)</option>
+                  <option value="rmbg">Deep Neural AI (RMBG-1.4, Best for Complex BG)</option>
+                </select>
+              </div>
+
+              <div id="productCutoutStatus" class="ai-progress-banner hidden" role="status" aria-live="polite" style="margin-bottom:12px;"></div>
+
+              <div class="form-group">
                 <button class="btn btn-outline btn-block btn-sm" id="btnManualRefineCutout" type="button">
-                  <span>Refine Product Edges in Studio</span>
+                  <span>Refine Product Edges in Editor</span>
                 </button>
               </div>
             </div>
@@ -326,6 +353,7 @@
               <div style="display: flex; gap: 8px; margin-top: 16px;">
                 <button class="btn btn-outline btn-sm btn-block" id="btnAddTextLayer" type="button">+ Text</button>
                 <button class="btn btn-outline btn-sm btn-block" id="btnAddBadgeLayer" type="button">+ Badge</button>
+                <button class="btn btn-outline btn-sm btn-block" id="btnAddShapeLayer" type="button">+ Shape</button>
               </div>
             </div>
           </div>
@@ -338,7 +366,7 @@
             <div class="drawer-content">
               <div class="form-group">
                 <label for="textLayerInput" class="form-label">Content</label>
-                <input type="text" id="textLayerInput" class="form-input" value="UNYIELDING POWER." />
+                <input type="text" id="textLayerInput" class="form-input" value="CREATIVE POSTER" />
               </div>
 
               <div class="form-group">
@@ -352,6 +380,7 @@
                   <option value="Cinzel">Cinzel (Roman Luxury Serif)</option>
                   <option value="Oswald">Oswald (Industrial Condensed)</option>
                   <option value="Poppins">Poppins (Friendly Geometric)</option>
+                  <option value="Roboto Slab">Roboto Slab (Editorial Slab)</option>
                   <option value="Pacifico">Pacifico (Artisan Script)</option>
                 </select>
               </div>
@@ -359,9 +388,9 @@
               <div class="form-group">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                   <label for="fontSizeSlider" class="form-label">Font Size</label>
-                  <span id="fontSizeVal" style="font-size: 0.8rem; font-family: var(--studio-font-mono);">64 px</span>
+                  <span id="fontSizeVal" style="font-size: 0.8rem; font-family: var(--studio-font-mono);">54 px</span>
                 </div>
-                <input type="range" id="fontSizeSlider" min="14" max="180" value="64" style="width: 100%;" />
+                <input type="range" id="fontSizeSlider" min="14" max="180" value="54" style="width: 100%;" />
               </div>
 
               <div class="form-group">
@@ -375,17 +404,25 @@
             </div>
           </div>
 
+          <!-- Mobile Properties Inspector Panel (mirrors right inspector on <= 768px) -->
+          <div class="drawer-panel hidden" id="panelInspector">
+            <div class="drawer-header">
+              <h2 class="drawer-title" id="mobileInspectorTitle">Layer Properties</h2>
+            </div>
+            <div class="drawer-content" id="mobileInspectorBody"></div>
+          </div>
+
           <!-- 7. Brand Kits Panel -->
           <div class="drawer-panel hidden" id="panelBrandkit">
             <div class="drawer-header">
               <h2 class="drawer-title">Brand Kits</h2>
             </div>
             <div class="drawer-content">
-              <p class="text-xs text-muted mb-3" style="font-size: 0.8rem; color: var(--studio-text-muted); line-height: 1.4;">
-                Save your corporate identity, logo, colors, and typography to brand any generated poster with one click.
+              <p style="font-size: 0.8rem; color: var(--studio-text-muted); line-height: 1.4; margin-bottom: 12px;">
+                Save your corporate identity, colors, and typography to brand any generated poster with one click.
               </p>
               <div id="brandKitsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
-              <button class="btn btn-outline btn-block mt-3" id="btnOpenNewBrandKitModal" type="button" style="margin-top: 14px;">+ Create New Brand Kit</button>
+              <button class="btn btn-outline btn-block" id="btnOpenNewBrandKitModal" type="button" style="margin-top: 14px;">+ Create New Brand Kit</button>
             </div>
           </div>
 
@@ -395,8 +432,15 @@
               <h2 class="drawer-title">My Saved Designs</h2>
             </div>
             <div class="drawer-content">
+              <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+                <button class="btn btn-primary btn-block" id="btnSaveCurrentProject" type="button">Save Current Project</button>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-outline btn-sm btn-block" id="btnDownloadProjectJson" type="button">Export .fluxposter</button>
+                  <button class="btn btn-outline btn-sm btn-block" id="btnImportProjectJson" type="button">Import File</button>
+                  <input type="file" id="importProjectInput" accept=".fluxposter,.json,application/json" style="display:none;" />
+                </div>
+              </div>
               <div id="savedProjectsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
-              <button class="btn btn-primary btn-block mt-3" id="btnSaveCurrentProject" type="button" style="margin-top: 14px;">Save Current Project</button>
             </div>
           </div>
 
@@ -419,15 +463,15 @@
 
           <!-- Floating Viewport Controls -->
           <div class="floating-viewport-controls">
-            <button class="zoom-btn" id="btnZoomOut" type="button" title="Zoom Out (-)">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <button class="zoom-btn" id="btnZoomOut" type="button" title="Zoom Out (-)" aria-label="Zoom Out">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
             <span class="zoom-readout" id="zoomReadout">50%</span>
-            <button class="zoom-btn" id="btnZoomIn" type="button" title="Zoom In (+)">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <button class="zoom-btn" id="btnZoomIn" type="button" title="Zoom In (+)" aria-label="Zoom In">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
-            <button class="zoom-btn" id="btnZoomFit" type="button" title="Fit to Screen">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+            <button class="zoom-btn" id="btnZoomFit" type="button" title="Fit to Screen" aria-label="Fit to Screen">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
             </button>
           </div>
         </main>
@@ -445,17 +489,19 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- MODAL: EXPORT POSTER DIALOG                              -->
+    <!-- DIALOG: EXPORT POSTER                                    -->
     <!-- ======================================================== -->
-    <div class="studio-modal" id="exportModal">
+    <dialog class="studio-modal-dialog" id="exportModal" closedby="any" aria-labelledby="exportModalTitle">
       <div class="studio-modal-box">
         <div class="studio-modal-header">
-          <h3 class="studio-modal-title">Export Poster Artwork</h3>
-          <button class="zoom-btn" id="btnCloseExportModal" type="button">✕</button>
+          <h1 class="studio-modal-title" id="exportModalTitle">Export Poster Artwork</h1>
+          <form method="dialog">
+            <button class="zoom-btn" id="btnCloseExportModal" value="cancel" aria-label="Close export dialog">✕</button>
+          </form>
         </div>
         <div class="studio-modal-body">
           <div class="form-group">
-            <label class="form-label">Format</label>
+            <label for="exportFormatSelect" class="form-label">Format</label>
             <select id="exportFormatSelect" class="form-select">
               <option value="image/png">PNG (Lossless 24-bit with Alpha)</option>
               <option value="image/webp">WebP (Optimized for Web &amp; Mobile)</option>
@@ -464,7 +510,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Resolution Scale</label>
+            <label for="exportScaleSelect" class="form-label">Resolution Scale</label>
             <select id="exportScaleSelect" class="form-select">
               <option value="1">1x Standard Screen (1080 × 1350 px)</option>
               <option value="2">2x High-Density Retina (2160 × 2700 px)</option>
@@ -473,7 +519,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Quality</label>
+            <label for="exportQualitySlider" class="form-label">Quality</label>
             <input type="range" id="exportQualitySlider" min="60" max="100" value="95" style="width: 100%;" />
             <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--studio-text-muted); margin-top: 4px;">
               <span>60% (Smaller file)</span>
@@ -484,17 +530,114 @@
         </div>
         <div class="studio-modal-footer">
           <button class="btn btn-outline" id="btnSendToCompressor" type="button">Send to Compressor</button>
-          <button class="btn btn-primary" id="btnDownloadExport" type="button">Download File</button>
+          <button class="btn btn-primary" id="btnDownloadExport" type="button" autofocus>Download File</button>
         </div>
       </div>
-    </div>
+    </dialog>
+
+    <!-- ======================================================== -->
+    <!-- DIALOG: AI ENGINE & BYOK API SETTINGS                    -->
+    <!-- ======================================================== -->
+    <dialog class="studio-modal-dialog" id="aiSettingsModal" closedby="any" aria-labelledby="aiSettingsTitle">
+      <div class="studio-modal-box">
+        <div class="studio-modal-header">
+          <h1 class="studio-modal-title" id="aiSettingsTitle">AI Engine &amp; API Key Settings</h1>
+          <form method="dialog">
+            <button class="zoom-btn" id="btnCloseAiSettings" value="cancel" aria-label="Close AI settings">✕</button>
+          </form>
+        </div>
+        <div class="studio-modal-body">
+          <p style="font-size:0.84rem; color:var(--studio-text-muted); line-height:1.5; margin-bottom:16px;">
+            Use <strong>Puter Free Cloud AI</strong> or <strong>AI Horde</strong> with zero API keys, or enter your own BYOK keys below (stored locally in your browser only — never logged).
+          </p>
+
+          <div id="aiServerStatusList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:18px;"></div>
+
+          <div class="form-group">
+            <label for="keyGeminiInput" class="form-label">Google Gemini API Key (Image + AI Auto-Design)</label>
+            <input type="password" id="keyGeminiInput" class="form-input" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="keyPollinationsInput" class="form-label">Pollinations API Key (gen.pollinations.ai)</label>
+            <input type="password" id="keyPollinationsInput" class="form-input" placeholder="pk_... or sk_..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="keyHuggingFaceInput" class="form-label">Hugging Face Token (FLUX.1-schnell Router)</label>
+            <input type="password" id="keyHuggingFaceInput" class="form-input" placeholder="hf_..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="keyOpenAiInput" class="form-label">OpenAI API Key (GPT Image 1 &amp; Copywriter)</label>
+            <input type="password" id="keyOpenAiInput" class="form-input" placeholder="sk-..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="keyStabilityInput" class="form-label">Stability AI API Key (SD3 Core)</label>
+            <input type="password" id="keyStabilityInput" class="form-input" placeholder="sk-..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="studio-modal-footer">
+          <button class="btn btn-outline" id="btnClearAiKeys" type="button">Clear Saved Keys</button>
+          <button class="btn btn-primary" id="btnSaveAiKeys" type="button" autofocus>Save Settings</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ======================================================== -->
+    <!-- DIALOG: CREATE BRAND KIT                                 -->
+    <!-- ======================================================== -->
+    <dialog class="studio-modal-dialog" id="brandKitModal" closedby="any" aria-labelledby="brandKitModalTitle">
+      <div class="studio-modal-box" style="max-width:460px;">
+        <div class="studio-modal-header">
+          <h1 class="studio-modal-title" id="brandKitModalTitle">Create Custom Brand Kit</h1>
+          <form method="dialog">
+            <button class="zoom-btn" value="cancel" aria-label="Close brand kit dialog">✕</button>
+          </form>
+        </div>
+        <div class="studio-modal-body">
+          <div class="form-group">
+            <label for="newKitNameInput" class="form-label">Brand Name</label>
+            <input type="text" id="newKitNameInput" class="form-input" value="My Studio Brand" autofocus />
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;" class="form-group">
+            <div>
+              <label for="newKitPrimaryColor" class="form-label">Primary</label>
+              <input type="color" id="newKitPrimaryColor" value="#2563EB" style="width:100%;height:38px;border:1px solid var(--studio-panel-border);border-radius:6px;background:transparent;" />
+            </div>
+            <div>
+              <label for="newKitSecondaryColor" class="form-label">Secondary</label>
+              <input type="color" id="newKitSecondaryColor" value="#0F172A" style="width:100%;height:38px;border:1px solid var(--studio-panel-border);border-radius:6px;background:transparent;" />
+            </div>
+            <div>
+              <label for="newKitAccentColor" class="form-label">Accent</label>
+              <input type="color" id="newKitAccentColor" value="#F97316" style="width:100%;height:38px;border:1px solid var(--studio-panel-border);border-radius:6px;background:transparent;" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="newKitFontSelect" class="form-label">Heading Font</label>
+            <select id="newKitFontSelect" class="form-select">
+              <option value="Montserrat">Montserrat</option>
+              <option value="Space Grotesk">Space Grotesk</option>
+              <option value="Bebas Neue">Bebas Neue</option>
+              <option value="Cinzel">Cinzel</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Inter">Inter</option>
+            </select>
+          </div>
+        </div>
+        <div class="studio-modal-footer">
+          <form method="dialog">
+            <button class="btn btn-outline" value="cancel">Cancel</button>
+          </form>
+          <button class="btn btn-primary" id="btnConfirmNewBrandKit" type="button">Create Brand Kit</button>
+        </div>
+      </div>
+    </dialog>
 
     <!-- Toast Notifications Container -->
-    <div class="studio-toast-container" id="toastContainer"></div>
+    <div class="studio-toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
-    <footer class="studio-status-bar" role="contentinfo" style="display:flex; justify-content:space-between; align-items:center; padding:4px 16px; font-size:0.75rem; color:var(--studio-text-muted); background:var(--studio-surface-panel); border-top:1px solid var(--studio-panel-border); z-index:10;">
-      <span>FluxWebP AI Poster Studio Engine v1.0</span>
-      <span>100% Client-Side Layout &amp; Secure Cloud AI Inference</span>
+    <footer class="studio-status-bar" role="contentinfo" style="display:flex; justify-content:space-between; align-items:center; padding:4px 16px; font-size:0.75rem; color:var(--studio-text-muted); background:var(--studio-panel-bg); border-top:1px solid var(--studio-panel-border); z-index:10;">
+      <span>FluxWebP AI Poster Studio Engine v2.0</span>
+      <span>100% Client-Side Layout &amp; Multi-Provider AI Inference</span>
     </footer>
 
     <!-- Scripts -->
