@@ -51,7 +51,7 @@
               <li><a href="/privacy/" class="nav-item">Privacy</a></li>
               <li><a href="/editor/" class="nav-item">Editor</a></li>
               <li><a href="/background-remover/" class="nav-item active">AI Remover</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
+
               <li><a href="/resizer/" class="nav-item">Resizer</a></li>
             </ul>
           </nav>
@@ -124,7 +124,6 @@
               <button class="btn btn-sm btn-primary" id="btnDownloadPng" type="button">Download PNG</button>
               <button class="btn btn-sm btn-outline" id="btnDownloadWebp" type="button">Download WebP</button>
               <button class="btn btn-sm btn-outline" id="btnSendToEditor" type="button">Refine in Editor</button>
-              <button class="btn btn-sm btn-outline" id="btnSendToPoster" type="button">Make Poster</button>
             </div>
           </div>
 
@@ -132,7 +131,7 @@
           <div style="position: relative; width: 100%; height: 480px; max-height: 70vh; border-radius: 12px; overflow: hidden; background: repeating-conic-gradient(#CBD5E1 0% 25%, #F1F5F9 0% 50%) 50% / 18px 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); user-select:none;" id="bgCompareContainer">
             <!-- 1. Original Image (Bottom Layer) -->
             <img id="bgCompareBeforeImg" style="position: absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; pointer-events:none;" alt="Original photo" />
-            
+
             <!-- 2. Cutout Image (Top Layer, Clipped via Width) -->
             <div id="bgCompareAfterClip" style="position: absolute; top:0; left:0; width:50%; height:100%; overflow:hidden; pointer-events:none; border-right:2px solid var(--primary-blue, #2563EB);">
               <img id="bgCompareAfterImg" style="position: absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; max-width:none;" alt="Transparent cutout" />
@@ -173,7 +172,6 @@
               <li><a href="/">Converter</a></li>
               <li><a href="/editor/">Image Editor</a></li>
               <li><a href="/background-remover/">Background Remover</a></li>
-              <li><a href="/poster-studio/">AI Poster Studio</a></li>
               <li><a href="/privacy/">Privacy Policy</a></li>
             </ul>
           </div>
@@ -204,7 +202,6 @@
         const btnDownloadPng = document.getElementById('btnDownloadPng');
         const btnDownloadWebp = document.getElementById('btnDownloadWebp');
         const btnSendToEditor = document.getElementById('btnSendToEditor');
-        const btnSendToPoster = document.getElementById('btnSendToPoster');
         const btnRemoveAnother = document.getElementById('btnRemoveAnother');
         const pillEngineFast = document.getElementById('pillEngineFast');
         const pillEngineRmbg = document.getElementById('pillEngineRmbg');
@@ -458,13 +455,6 @@
           sessionStorage.setItem('fluxwebp_imported_editor_image', lastResultCanvas.toDataURL('image/png'));
           sessionStorage.setItem('fluxwebp_editor_title', `${lastFileName} Cutout`);
           window.location.href = '/editor/';
-        });
-
-        btnSendToPoster?.addEventListener('click', () => {
-          if (lastResultCanvas) {
-            sessionStorage.setItem('fluxwebp_poster_bg_image', lastResultCanvas.toDataURL('image/png'));
-          }
-          window.location.href = '/poster-studio/';
         });
 
         // Auto-load transferred image if arriving from Converter or Editor

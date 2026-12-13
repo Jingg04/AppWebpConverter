@@ -972,9 +972,6 @@ body {
     justify-content: center;
   }
 
-  .editor-header-right a[href="/poster-studio/"] {
-    display: none;
-  }
 
   .editor-primary-tools {
     display: none;

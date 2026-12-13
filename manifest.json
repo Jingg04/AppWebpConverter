@@ -1,7 +1,7 @@
 {
-  "name": "FluxWebP Pro — Mobile Media Studio",
+  "name": "FluxWebP Pro — Image Tools",
   "short_name": "FluxWebP",
-  "description": "Private on-device image converter, video compressor (<100MB), photo editor, AI background remover, and poster studio.",
+  "description": "Private on-device image converter, video compressor (<100MB), photo editor, and AI background remover.",
   "start_url": "/#/converter",
   "scope": "/",
   "display": "standalone",
@@ -22,8 +22,7 @@
     { "name": "Image Converter", "short_name": "Convert", "url": "/#/converter" },
     { "name": "Video Compressor", "short_name": "Video", "url": "/#/video" },
     { "name": "Photo Editor", "short_name": "Editor", "url": "/editor/" },
-    { "name": "AI Background Remover", "short_name": "Cutout", "url": "/background-remover/" },
-    { "name": "Poster Studio", "short_name": "Poster", "url": "/poster-studio/" }
+    { "name": "AI Background Remover", "short_name": "Cutout", "url": "/background-remover/" }
   ]
 }
 

@@ -572,7 +572,7 @@
               <li><a href="/" class="nav-item">Converter</a></li>
               <li><a href="/editor/" class="nav-item">Image Editor</a></li>
               <li><a href="/background-remover/" class="nav-item">AI BG Remover</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
+
               <li><a href="/resizer/" class="nav-item">Resizer</a></li>
               <li><a href="/blog/" class="nav-item active" aria-current="page">Knowledge Center</a></li>
             </ul>
@@ -637,8 +637,8 @@
 <h2>Production Nginx Hotlink Protection Rule</h2>
 <pre><code>location ~* .(webp|avif|png|jpg|jpeg)$ {
   # Allow requests with no referrer (direct URL entry) or from your domains
-  valid_referers none blocked server_names 
-                 *.yourdomain.com yourdomain.com 
+  valid_referers none blocked server_names
+                 *.yourdomain.com yourdomain.com
                  *.google.com *.bing.com;
 
   if ($invalid_referer) {
@@ -675,7 +675,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">infographic</span>
@@ -694,7 +694,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">workflow</span>
@@ -713,7 +713,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">comparison</span>
@@ -732,7 +732,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">application</span>
@@ -780,7 +780,7 @@
         <p style="margin: 0;">Hotlinking (bandwidth theft) occurs when an external website embeds an image hosted on your server directly into their web pages using your URL (&lt;code&gt;&amp;lt;img src='https://yourdomain.com/photo.webp'&amp;gt;&lt;/code&gt;). Every time their page loads, your server pays for the bandwidth.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>Will anti-hotlink protection block Google Images from crawling?</span>
@@ -790,7 +790,7 @@
         <p style="margin: 0;">Not if configured correctly. Safe anti-hotlinking rules explicitly whitelist search engine crawler bots (Googlebot, Bingbot) and search referrers (google.com, bing.com), ensuring your SEO rankings are completely preserved.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>What should you return when a hotlinked request is blocked?</span>
@@ -839,7 +839,7 @@
               <li><a href="/">WebP Converter</a></li>
               <li><a href="/editor/">Image Editor</a></li>
               <li><a href="/background-remover/">AI Background Remover</a></li>
-              <li><a href="/poster-studio/">AI Poster Studio</a></li>
+
               <li><a href="/resizer/">Image Resizer</a></li>
             </ul>
           </div>
@@ -911,7 +911,7 @@
           document.getElementById('breadcrumbTitle').textContent = a.title;
           document.getElementById('articleCatBadge').textContent = a.category;
           document.getElementById('articleH1').textContent = a.h1 || a.title;
-          
+
           if (a.author) {
             document.getElementById('authorName').textContent = a.author.name;
             document.getElementById('authorRole').textContent = a.author.role || 'Image Processing Specialist';

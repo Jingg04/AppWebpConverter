@@ -1,7 +1,7 @@
 /**
  * FluxWebP Pro — Universal Queue & State Storage Engine (IndexedDB)
  * Preserves the conversion queue, file blobs, output blobs, and settings
- * across full page navigations (/resizer/, /editor/, /background-remover/, /poster-studio/).
+ * across full page navigations (/resizer/, /editor/, /background-remover/).
  */
 
 (function (root, factory) {

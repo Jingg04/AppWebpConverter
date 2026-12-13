@@ -1032,9 +1032,9 @@ if (color.g &gt; maxGreen) {
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/preparing-transparent-png-and-webp-assets-for-design/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Sticker & Poster Studio", toolUrl: "/poster-studio/", ctaText: "Generate custom die-cut sticker outlines and transparent design assets" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
-      { q: "How do you add a white border around a cutout for a sticker look?", a: "By dilating the alpha channel boundary outward by 10 to 20 pixels and filling the expanded mask with solid white (#FFFFFF). In FluxWebP Poster Studio, toggle 'Sticker Outline' to generate this vector contour instantly." },
+      { q: "How do you add a white border around a cutout for a sticker look?", a: "By dilating the alpha channel boundary outward by 10 to 20 pixels and filling the expanded mask with solid white (#FFFFFF). In FluxWebP Image Editor, toggle 'Sticker Outline' to generate this vector contour instantly." },
       { q: "Can I use transparent WebP files in Canva and Figma?", a: "Yes. Both Canva and Figma fully support modern WebP with full 8-bit alpha transparency. WebP files import faster and use less browser RAM than heavy uncompressed PNGs." },
       { q: "What DPI is needed if I want to print stickers on physical paper?", a: "Physical printing requires 300 DPI. A 3-inch sticker requires a cutout of at least 900×900 physical pixels to print crisp and vector-sharp." }
     ],

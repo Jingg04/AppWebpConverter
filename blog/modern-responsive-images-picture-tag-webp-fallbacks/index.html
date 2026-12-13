@@ -572,7 +572,7 @@
               <li><a href="/" class="nav-item">Converter</a></li>
               <li><a href="/editor/" class="nav-item">Image Editor</a></li>
               <li><a href="/background-remover/" class="nav-item">AI BG Remover</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
+
               <li><a href="/resizer/" class="nav-item">Resizer</a></li>
               <li><a href="/blog/" class="nav-item active" aria-current="page">Knowledge Center</a></li>
             </ul>
@@ -640,12 +640,12 @@
   &lt;source type="image/webp" srcset="hero.webp" /&gt;
 
   &lt;!-- 3. Legacy JPEG fallback + primary layout attributes --&gt;
-  &lt;img 
-    src="hero.jpg" 
-    alt="Architectural modern loft interior" 
-    width="1200" 
-    height="675" 
-    loading="lazy" 
+  &lt;img
+    src="hero.jpg"
+    alt="Architectural modern loft interior"
+    width="1200"
+    height="675"
+    loading="lazy"
     decoding="async" /&gt;
 &lt;/picture&gt;</code></pre>
 
@@ -680,7 +680,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">infographic</span>
@@ -699,7 +699,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">workflow</span>
@@ -718,7 +718,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">comparison</span>
@@ -737,7 +737,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">application</span>
@@ -785,7 +785,7 @@
         <p style="margin: 0;">The browser evaluates &lt;code&gt;&amp;lt;source&amp;gt;&lt;/code&gt; tags from top to bottom. It chooses the FIRST source whose media query matches AND whose MIME type (e.g. image/avif or image/webp) it supports, completely ignoring all subsequent sources.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>Does a browser download both WebP and JPEG in a &lt;picture&gt; element?</span>
@@ -795,7 +795,7 @@
         <p style="margin: 0;">No! Browsers download exactly ONE image file. As soon as a match is found, all other sources are discarded without wasting network bandwidth.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>Is the fallback &lt;img&gt; tag required inside &lt;picture&gt;?</span>
@@ -844,7 +844,7 @@
               <li><a href="/">WebP Converter</a></li>
               <li><a href="/editor/">Image Editor</a></li>
               <li><a href="/background-remover/">AI Background Remover</a></li>
-              <li><a href="/poster-studio/">AI Poster Studio</a></li>
+
               <li><a href="/resizer/">Image Resizer</a></li>
             </ul>
           </div>
@@ -916,7 +916,7 @@
           document.getElementById('breadcrumbTitle').textContent = a.title;
           document.getElementById('articleCatBadge').textContent = a.category;
           document.getElementById('articleH1').textContent = a.h1 || a.title;
-          
+
           if (a.author) {
             document.getElementById('authorName').textContent = a.author.name;
             document.getElementById('authorRole').textContent = a.author.role || 'Image Processing Specialist';

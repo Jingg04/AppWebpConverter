@@ -7,7 +7,6 @@ async function verifyLive() {
     { url: 'https://app-webp-converter.vercel.app/blog/', check: r => r.status === 200, name: 'Blog Knowledge Center' },
     { url: 'https://app-webp-converter.vercel.app/editor/', check: r => r.status === 200, name: 'Image Editor' },
     { url: 'https://app-webp-converter.vercel.app/background-remover/', check: r => r.status === 200, name: 'AI BG Remover' },
-    { url: 'https://app-webp-converter.vercel.app/poster-studio/', check: r => r.status === 200, name: 'AI Poster Studio' }
   ];
 
   console.log('Testing live endpoints on https://app-webp-converter.vercel.app/ ...\n');

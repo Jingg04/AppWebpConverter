@@ -320,7 +320,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Poster & Typography Studio",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Create stunning text overlays with gradient scrims and curated font pairings"
     },
     "faq": [
@@ -381,12 +381,12 @@ module.exports = [
         "id": "va-043-3",
         "articleId": 43,
         "type": "workflow",
-        "title": "FluxWebP Poster Studio Typography Pipeline",
+        "title": "FluxWebP Image Editor Typography Pipeline",
         "concept": "Step-by-step vector workflow showing text layer addition, font selection, scrim application, and export.",
         "prompt": "Horizontal vector graphic design workflow: 1. Background image canvas, 2. Text tool adding headline and subhead, 3. Selecting paired Google Fonts (Playfair Display + Inter), 4. Enabling smart scrim slider, 5. High-res WebP export. Clean UI icons with royal blue theme.",
-        "altText": "Workflow diagram for adding professional typography overlays in FluxWebP Poster Studio",
+        "altText": "Workflow diagram for adding professional typography overlays in FluxWebP Image Editor",
         "filename": "typography-overlay-creation-workflow.webp",
-        "caption": "FluxWebP Poster Studio simplifies font pairing and contrast scrims into a fast, intuitive workflow.",
+        "caption": "FluxWebP Image Editor simplifies font pairing and contrast scrims into a fast, intuitive workflow.",
         "placement": "Under Gradient Scrim Section",
         "aspectRatio": "16:9",
         "status": "ready"

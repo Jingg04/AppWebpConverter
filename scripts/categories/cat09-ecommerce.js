@@ -320,7 +320,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Catalog Studio",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Assemble cohesive 5-shot product galleries with uniform styling"
     },
     "faq": [
@@ -876,7 +876,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Banner Studio",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Create high-converting promotional banners with pre-built flash sale templates"
     },
     "faq": [
@@ -940,7 +940,7 @@ module.exports = [
         "title": "Flash Sale Creative Assembly in FluxWebP Studio",
         "concept": "Step-by-step vector workflow showing product cutout drop, adding 40% OFF badge, setting brand colors, and exporting responsive sizes.",
         "prompt": "Vector design workflow diagram: 1. Extracted product hero placed on canvas, 2. Adding bold display typography layer 'BLACK FRIDAY', 3. Toggling urgency badge preset ('Ending Tonight'), 4. Exporting responsive desktop 1920px and mobile 800px WebP files. Modern clean UI styling.",
-        "altText": "Workflow showing how to assemble seasonal promotional banners in FluxWebP Poster Studio",
+        "altText": "Workflow showing how to assemble seasonal promotional banners in FluxWebP Image Editor",
         "filename": "flash-sale-banner-assembly-workflow.webp",
         "caption": "Create multi-breakpoint flash sale banners in minutes using pre-configured promotional templates.",
         "placement": "Under Urgency & Scarcity Section",

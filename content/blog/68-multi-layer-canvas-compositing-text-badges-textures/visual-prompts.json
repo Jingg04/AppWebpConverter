@@ -34,7 +34,7 @@
     "prompt": "Vector software UI diagram: Layer panel showing draggable layer items (Paper Grain, Headline Text, Badge, Base Photo) with eye icons for visibility, padlock icons for locking, and blend mode dropdown set to 'Overlay 15%'. Clean modern software aesthetic.",
     "aspectRatio": "16:9",
     "filename": "layer-management-blend-mode-workflow.webp",
-    "altText": "Workflow showing layer management and blend mode adjustments inside FluxWebP Poster Studio",
+    "altText": "Workflow showing layer management and blend mode adjustments inside FluxWebP Image Editor",
     "caption": "Reorder layers, adjust opacities, and assign blend modes with real-time hardware-accelerated feedback.",
     "placement": "Under Layer 5 Section"
   },

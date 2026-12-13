@@ -34,11 +34,6 @@ function startServer() {
     }
 
     if (reqPath.startsWith('/api/')) {
-      if (reqPath === '/api/ai-status') {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ status: 'online', defaultProvider: 'FLUX.1 Cloud' }));
-        return;
-      }
       if (reqPath === '/api/admin/auth') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ authenticated: true }));
@@ -156,14 +151,14 @@ async function run() {
           const log = [];
           const loadBtn = document.getElementById("loadSampleBtn");
           if (!loadBtn) return { error: "loadSampleBtn missing" };
-          
+
           loadBtn.click();
           log.push("Clicked loadSampleBtn");
           await new Promise(r => setTimeout(r, 1200));
 
           const items = document.querySelectorAll('.queue-item');
           log.push("Queue items count: " + items.length);
-          
+
           const doneItem = document.querySelector('.status-pill.status-done');
           log.push("Completed item in queue: " + !!doneItem);
 
@@ -387,8 +382,7 @@ async function run() {
           log.push("Download buttons: PNG=" + !!btnDownloadPng + ", WebP=" + !!btnDownloadWebp);
 
           const btnSendToEditor = document.getElementById("btnSendToEditor");
-          const btnSendToPoster = document.getElementById("btnSendToPoster");
-          log.push("Handoff buttons: Editor=" + !!btnSendToEditor + ", Poster=" + !!btnSendToPoster);
+          log.push("Handoff button: Editor=" + !!btnSendToEditor);
 
           return { success: completed, log };
         })()
@@ -398,90 +392,6 @@ async function run() {
     });
     console.log('AI Background Remover Result:', bgTest.result?.value);
     results.bgRemover = bgTest.result?.value;
-
-    // ========================================================
-    // TEST SUITE 4: AI Poster Studio (/poster-studio/)
-    // ========================================================
-    console.log('\n=============================================');
-    console.log('TEST SUITE 4: AI POSTER STUDIO (/poster-studio/)');
-    console.log('=============================================');
-    await send('Page.navigate', { url: `http://localhost:${PORT}/poster-studio/` });
-    await delay(1500);
-
-    const posterTest = await send('Runtime.evaluate', {
-      expression: `
-        (async () => {
-          const log = [];
-          const canvas = document.getElementById("posterCanvas");
-          if (!canvas) return { error: "posterCanvas missing" };
-          log.push("Poster canvas present: " + canvas.width + "x" + canvas.height);
-
-          // 1. Templates Tab
-          const tmplTab = document.querySelector('.rail-btn[data-tab="templates"]');
-          if (tmplTab) {
-            tmplTab.click();
-            await new Promise(r => setTimeout(r, 300));
-            const card = document.querySelector('.template-item-card');
-            if (card) {
-              card.click();
-              log.push("Selected template: " + (card.querySelector('.template-card-name')?.textContent || 'template'));
-              await new Promise(r => setTimeout(r, 400));
-            }
-          }
-
-          // 2. Presets Tab
-          const presetsTab = document.querySelector('.rail-btn[data-tab="presets"]');
-          if (presetsTab) {
-            presetsTab.click();
-            await new Promise(r => setTimeout(r, 200));
-            const presetBtn = document.querySelector('.size-preset-btn');
-            if (presetBtn) {
-              presetBtn.click();
-              log.push("Preset dimensions updated");
-            }
-          }
-
-          // 3. Layers Tab
-          const layersTab = document.querySelector('.rail-btn[data-tab="layers"]');
-          if (layersTab) {
-            layersTab.click();
-            await new Promise(r => setTimeout(r, 200));
-            const layerItems = document.querySelectorAll('.layer-item-row');
-            log.push("Layers in stack: " + layerItems.length);
-          }
-
-          // 4. Typography Tab
-          const textTab = document.querySelector('.rail-btn[data-tab="text"]');
-          if (textTab) {
-            textTab.click();
-            await new Promise(r => setTimeout(r, 200));
-            const addTextBtn = document.getElementById("btnAddNewTextFromPanel");
-            if (addTextBtn) {
-              addTextBtn.click();
-              log.push("Added new typography layer from panel");
-            }
-          }
-
-          // 5. Export Modal
-          const exportBtn = document.getElementById("btnExportPoster");
-          if (exportBtn) {
-            exportBtn.click();
-            await new Promise(r => setTimeout(r, 300));
-            const modal = document.getElementById("exportPosterModal");
-            const isOpen = modal ? !modal.classList.contains("hidden") || modal.open : false;
-            log.push("Export poster modal opened: " + isOpen);
-            const closeBtn = document.getElementById("btnCloseExportPosterModal");
-            if (closeBtn) closeBtn.click();
-          }
-
-          return { success: true, log };
-        })()
-      `,
-      awaitPromise: true,
-      returnByValue: true
-    });
-    console.log('AI Poster Studio Result:', posterTest.result?.value);
-    results.posterStudio = posterTest.result?.value;
 
     // ========================================================
     // TEST SUITE 5: Quick Image Resizer (/resizer/)
@@ -502,7 +412,7 @@ async function run() {
           const ctx = testCanvas.getContext("2d");
           ctx.fillStyle = "#3b82f6";
           ctx.fillRect(0, 0, 1600, 900);
-          
+
           const blob = await new Promise(r => testCanvas.toBlob(r, "image/png"));
           const file = new File([blob], "test-photo.png", { type: "image/png" });
 
@@ -586,7 +496,6 @@ async function run() {
       '/png-to-webp/',
       '/heic-converter/',
       '/raw-image-converter/',
-      '/ai-poster-generator/',
       '/blog/',
       '/help/',
       '/about/',

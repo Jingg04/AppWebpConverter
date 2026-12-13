@@ -57,19 +57,19 @@ const FORMAT_REGISTRY = {
   gif: { mime: "image/gif", extensions: ["gif"], decoder: "native", outputs: ["webp", "png", "jpeg", "avif"], transparency: true, animation: true, metadata: false, label: "Graphics Interchange Format" },
   bmp: { mime: "image/bmp", extensions: ["bmp", "dib"], decoder: "native", outputs: ["webp", "png", "jpeg", "avif"], transparency: false, animation: false, metadata: false, label: "Windows Bitmap" },
   avif: { mime: "image/avif", extensions: ["avif"], decoder: "native", outputs: ["webp", "png", "jpeg", "avif"], transparency: true, animation: true, metadata: true, label: "AV1 Image File Format" },
-  
+
   // Vector
   svg: { mime: "image/svg+xml", extensions: ["svg", "svgz"], decoder: "vector-scaler", outputs: ["webp", "png", "jpeg", "avif"], transparency: true, animation: false, metadata: false, label: "Scalable Vector Graphics (Sanitized)" },
-  
+
   // High Efficiency
   heic: { mime: "image/heic", extensions: ["heic", "heif", "hif"], decoder: "heic2any", outputs: ["webp", "png", "jpeg", "avif"], transparency: true, animation: false, metadata: true, label: "High Efficiency Image Container" },
-  
+
   // Professional & Print
   psd: { mime: "image/vnd.adobe.photoshop", extensions: ["psd", "psb"], decoder: "ag-psd", outputs: ["webp", "png", "jpeg", "avif"], transparency: true, animation: false, metadata: false, label: "Adobe Photoshop Document" },
   tiff: { mime: "image/tiff", extensions: ["tif", "tiff"], decoder: "utif", outputs: ["webp", "png", "jpeg", "avif"], transparency: true, animation: false, metadata: true, label: "Tagged Image File Format" },
   tga: { mime: "image/x-tga", extensions: ["tga"], decoder: "binary-rle", outputs: ["webp", "png", "jpeg", "avif"], transparency: true, animation: false, metadata: false, label: "Truevision TARGA" },
   ppm: { mime: "image/x-portable-pixmap", extensions: ["ppm", "pgm", "pbm"], decoder: "netpbm", outputs: ["webp", "png", "jpeg", "avif"], transparency: false, animation: false, metadata: false, label: "NetPBM Bitmap Graphics" },
-  
+
   // Camera RAW Formats (Embedded ISP Preview extraction)
   arw: { mime: "image/x-sony-arw", extensions: ["arw"], decoder: "camera-isp-extractor", outputs: ["webp", "png", "jpeg", "avif"], transparency: false, animation: false, metadata: true, label: "Sony Alpha Camera RAW" },
   cr2: { mime: "image/x-canon-cr2", extensions: ["cr2"], decoder: "camera-isp-extractor", outputs: ["webp", "png", "jpeg", "avif"], transparency: false, animation: false, metadata: true, label: "Canon EOS RAW 2" },
@@ -311,7 +311,6 @@ const dom = {
   openFullscreenPreview: document.getElementById("openFullscreenPreview"),
   editSelectedInEditor: document.getElementById("editSelectedInEditor"),
   bgRemoveSelected: document.getElementById("bgRemoveSelected"),
-  posterSelected: document.getElementById("posterSelected"),
   resizeSelected: document.getElementById("resizeSelected"),
   downloadSelected: document.getElementById("downloadSelected"),
   comparisonStage: document.getElementById("comparisonStage"),
@@ -711,7 +710,7 @@ function switchTab(tabName) {
   // Close mobile navigation drawer and sheet if open
   dom.mainNav?.classList.remove("nav-open");
   dom.mobileMenuToggle?.setAttribute("aria-expanded", "false");
-  closeMobileStudioSheet();
+  closeMobileToolsSheet();
 
   // Switch View Containers & manage inert/accessibility state
   Object.keys(dom.views).forEach((key) => {
@@ -910,19 +909,6 @@ function bindAllEvents() {
     });
   });
 
-  // Creative Studio Dropdown in Navigation
-  const studioMenuBtn = document.getElementById("studioMenuBtn");
-  const studioMenuDropdown = document.getElementById("studioMenuDropdown");
-  studioMenuBtn?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const isOpen = studioMenuDropdown?.classList.toggle("show");
-    studioMenuBtn.setAttribute("aria-expanded", String(isOpen));
-  });
-  document.addEventListener("click", () => {
-    studioMenuDropdown?.classList.remove("show");
-    studioMenuBtn?.setAttribute("aria-expanded", "false");
-  });
-
   // Mobile Navigation
   dom.mobileMenuToggle?.addEventListener("click", () => {
     const isOpen = dom.mainNav.classList.toggle("nav-open");
@@ -1098,10 +1084,6 @@ function bindAllEvents() {
     const selected = findItem(state.selectedId);
     if (selected) openItemInBgRemover(selected);
   });
-  dom.posterSelected?.addEventListener("click", () => {
-    const selected = findItem(state.selectedId);
-    if (selected) openItemInPosterStudio(selected);
-  });
   dom.resizeSelected?.addEventListener("click", () => {
     const selected = findItem(state.selectedId);
     if (selected) openItemInResizer(selected);
@@ -1209,13 +1191,13 @@ function bindAllEvents() {
   // Touch comparison slider
   initTouchComparison();
 
-  // Mobile App Bottom Navigation & Studio Sheet UI
+  // Mobile App Bottom Navigation & Tools Sheet UI
   initMobileAppUI();
 }
 
 // --- Mobile App UX & Sheet System ---
-function openMobileStudioSheet() {
-  const sheet = document.getElementById("mobileStudioSheet");
+function openMobileToolsSheet() {
+  const sheet = document.getElementById("mobileToolsSheet");
   const backdrop = document.getElementById("mobileSheetBackdrop");
   const trigger = document.getElementById("mobileToolsTrigger");
   const appShell = document.querySelector(".app-shell");
@@ -1236,8 +1218,8 @@ function openMobileStudioSheet() {
   }
 }
 
-function closeMobileStudioSheet() {
-  const sheet = document.getElementById("mobileStudioSheet");
+function closeMobileToolsSheet() {
+  const sheet = document.getElementById("mobileToolsSheet");
   const backdrop = document.getElementById("mobileSheetBackdrop");
   const trigger = document.getElementById("mobileToolsTrigger");
   const appShell = document.querySelector(".app-shell");
@@ -1265,19 +1247,19 @@ function initMobileAppUI() {
 
   toolsTrigger?.addEventListener("click", (e) => {
     e.stopPropagation();
-    const sheet = document.getElementById("mobileStudioSheet");
+    const sheet = document.getElementById("mobileToolsSheet");
     if (sheet?.classList.contains("open")) {
-      closeMobileStudioSheet();
+      closeMobileToolsSheet();
     } else {
-      openMobileStudioSheet();
+      openMobileToolsSheet();
     }
   });
 
-  closeSheetBtn?.addEventListener("click", closeMobileStudioSheet);
-  sheetBackdrop?.addEventListener("click", closeMobileStudioSheet);
+  closeSheetBtn?.addEventListener("click", closeMobileToolsSheet);
+  sheetBackdrop?.addEventListener("click", closeMobileToolsSheet);
 
   sheetSettingsBtn?.addEventListener("click", () => {
-    closeMobileStudioSheet();
+    closeMobileToolsSheet();
     if (dom.settingsDialog) openModal(dom.settingsDialog);
   });
 
@@ -1289,7 +1271,7 @@ function initMobileAppUI() {
         e.preventDefault();
         window.location.hash = `#/${tab}`;
         switchTab(tab);
-        closeMobileStudioSheet();
+        closeMobileToolsSheet();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
@@ -1299,7 +1281,7 @@ function initMobileAppUI() {
   dom.mobileMenuToggle?.addEventListener("click", (e) => {
     if (window.innerWidth <= 768) {
       e.stopPropagation();
-      openMobileStudioSheet();
+      openMobileToolsSheet();
     }
   });
 
@@ -1319,7 +1301,7 @@ function initMobileAppUI() {
   // Close sheet on Escape
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      closeMobileStudioSheet();
+      closeMobileToolsSheet();
     }
   });
 
@@ -1332,8 +1314,8 @@ function initMobileAppUI() {
     seoToggle.setAttribute("aria-expanded", String(!isCollapsed));
   });
 
-  // Swipe-down-to-dismiss gesture for Mobile Studio Sheet
-  const sheet = document.getElementById("mobileStudioSheet");
+  // Swipe-down-to-dismiss gesture for the Mobile Tools Sheet
+  const sheet = document.getElementById("mobileToolsSheet");
   const dragSurface = sheet?.querySelector(".sheet-drag-handle-bar") || sheet?.querySelector(".sheet-header");
   if (sheet && dragSurface) {
     let startY = 0;
@@ -1358,7 +1340,7 @@ function initMobileAppUI() {
       tracking = false;
       sheet.style.transition = "";
       sheet.style.transform = "";
-      if (deltaY > 85) closeMobileStudioSheet();
+      if (deltaY > 85) closeMobileToolsSheet();
     });
   }
 }
@@ -3173,9 +3155,6 @@ function renderQueue() {
           <button class="icon-btn text-blue" type="button" data-action="edit" title="Edit in Image Editor" aria-label="Edit ${escapeHtml(item.name)} in Image Editor">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
           </button>
-          <button class="icon-btn text-amber" type="button" data-action="poster" title="Design AI Poster" aria-label="Design AI Poster with ${escapeHtml(item.name)}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
-          </button>
           <button class="icon-btn text-teal" type="button" data-action="resize" title="Resize Image" aria-label="Resize ${escapeHtml(item.name)}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
           </button>
@@ -3284,10 +3263,6 @@ function bindQueueRow(row) {
         const item = findItem(id);
         if (item) openItemInEditor(item);
       }
-      if (action === "poster") {
-        const item = findItem(id);
-        if (item) openItemInPosterStudio(item);
-      }
       if (action === "resize") {
         const item = findItem(id);
         if (item) openItemInResizer(item);
@@ -3359,7 +3334,6 @@ function renderPreview() {
     dom.openFullscreenPreview.disabled = true;
     if (dom.editSelectedInEditor) dom.editSelectedInEditor.disabled = true;
     if (dom.bgRemoveSelected) dom.bgRemoveSelected.disabled = true;
-    if (dom.posterSelected) dom.posterSelected.disabled = true;
     if (dom.resizeSelected) dom.resizeSelected.disabled = true;
 
     dom.selectedOriginal.textContent = "0 KB";
@@ -3375,7 +3349,6 @@ function renderPreview() {
   dom.comparisonStage.classList.remove("empty");
   if (dom.editSelectedInEditor) dom.editSelectedInEditor.disabled = false;
   if (dom.bgRemoveSelected) dom.bgRemoveSelected.disabled = false;
-  if (dom.posterSelected) dom.posterSelected.disabled = false;
   if (dom.resizeSelected) dom.resizeSelected.disabled = false;
   dom.previewTitle.textContent = selected.name;
 
@@ -3892,10 +3865,6 @@ function openItemInEditor(item) {
 
 function openItemInBgRemover(item) {
   passItemToRoute(item, "/background-remover/", "AI Background Remover");
-}
-
-function openItemInPosterStudio(item) {
-  passItemToRoute(item, "/poster-studio/", "AI Poster Studio");
 }
 
 function openItemInResizer(item) {

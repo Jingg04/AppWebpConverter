@@ -147,7 +147,6 @@ async function run() {
     `http://localhost:${PORT}/`,
     `http://localhost:${PORT}/editor/`,
     `http://localhost:${PORT}/background-remover/`,
-    `http://localhost:${PORT}/poster-studio/`,
     `http://localhost:${PORT}/resizer/`,
     `http://localhost:${PORT}/projects/`,
     `http://localhost:${PORT}/blog/`,
@@ -222,7 +221,6 @@ async function run() {
     'https://app-webp-converter.vercel.app/',
     'https://app-webp-converter.vercel.app/editor/',
     'https://app-webp-converter.vercel.app/background-remover/',
-    'https://app-webp-converter.vercel.app/poster-studio/'
   ];
 
   for (const url of liveUrls) {

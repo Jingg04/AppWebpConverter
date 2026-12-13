@@ -31,7 +31,7 @@
     "type": "workflow",
     "title": "Dual-Export Pipeline in FluxWebP Studio",
     "concept": "Flowchart showing one master poster layout exported simultaneously as 300 DPI CMYK PDF for print and 72 DPI WebP for web marketing.",
-    "prompt": "Vector production workflow: 1. Master graphic composition in Poster Studio, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme.",
+    "prompt": "Vector production workflow: 1. Master graphic composition in Image Editor, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme.",
     "aspectRatio": "16:9",
     "filename": "dual-export-print-pdf-web-webp-workflow.webp",
     "altText": "Workflow showing dual export of 300 DPI print-ready PDF and lightweight 72 DPI web WebP file",

@@ -387,10 +387,6 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
                       <span class="hide-mobile">Remove BG</span>
                     </button>
-                    <button class="btn btn-xs btn-outline" type="button" id="posterSelected" title="Design AI Poster" disabled>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
-                      <span class="hide-mobile">Poster</span>
-                    </button>
                     <button class="btn btn-xs btn-outline" type="button" id="resizeSelected" title="Resize Image Dimensions" disabled>
                       <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
                       <span class="hide-mobile">Resize</span>
@@ -861,10 +857,6 @@
                 <a href="/background-remover/" class="tool-pill-link">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg>
                   <span>AI Background Remover</span>
-                </a>
-                <a href="/poster-studio/" class="tool-pill-link">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
-                  <span>AI Poster Studio</span>
                 </a>
                 <a href="/resizer/" class="tool-pill-link">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
@@ -2108,7 +2100,6 @@ console.log(result);
             <ul>
               <li><a href="/editor/">Online Image Editor</a></li>
               <li><a href="/background-remover/">AI Background Remover</a></li>
-              <li><a href="/poster-studio/">AI Poster Studio</a></li>
               <li><a href="/projects/">My Saved Projects</a></li>
               <li><a href="/blog/webp-vs-png-vs-jpg/">WebP vs PNG vs JPG</a></li>
               <li><a href="/blog/how-to-convert-camera-raw/">In-Browser RAW Guide</a></li>
@@ -2573,28 +2564,28 @@ console.log(result);
         </div>
         <span class="mobile-nav-label">History</span>
       </a>
-      <button type="button" class="mobile-nav-item mobile-tools-trigger" id="mobileToolsTrigger" aria-label="Studio Tools &amp; More" aria-expanded="false" aria-controls="mobileStudioSheet">
+      <button type="button" class="mobile-nav-item mobile-tools-trigger" id="mobileToolsTrigger" aria-label="Tools &amp; More" aria-expanded="false" aria-controls="mobileToolsSheet">
         <div class="mobile-nav-icon-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
         </div>
-        <span class="mobile-nav-label">Studio</span>
+        <span class="mobile-nav-label">Tools</span>
       </button>
     </nav>
 
     <!-- ========================================== -->
-    <!-- NATIVE-FEEL MOBILE APP STUDIO BOTTOM SHEET -->
+    <!-- NATIVE-FEEL MOBILE APP TOOLS BOTTOM SHEET -->
     <!-- ========================================== -->
     <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" aria-hidden="true"></div>
-    <aside class="mobile-bottom-sheet" id="mobileStudioSheet" role="dialog" aria-modal="true" aria-labelledby="mobileSheetTitle" aria-hidden="true" inert>
+    <aside class="mobile-bottom-sheet" id="mobileToolsSheet" role="dialog" aria-modal="true" aria-labelledby="mobileSheetTitle" aria-hidden="true" inert>
       <div class="sheet-drag-handle-bar">
         <div class="sheet-drag-handle"></div>
       </div>
       <div class="sheet-header">
         <div class="sheet-title-group">
-          <h3 id="mobileSheetTitle" class="sheet-title">Studio &amp; Tools</h3>
+          <h3 id="mobileSheetTitle" class="sheet-title">Tools &amp; More</h3>
           <p class="sheet-sub">Client-side creative &amp; multimedia suite</p>
         </div>
-        <button type="button" class="icon-btn sheet-close-btn" id="closeMobileSheetBtn" aria-label="Close studio menu">
+        <button type="button" class="icon-btn sheet-close-btn" id="closeMobileSheetBtn" aria-label="Close tools menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
@@ -2627,16 +2618,6 @@ console.log(result);
           <div class="sheet-tool-info">
             <div class="sheet-tool-title">AI Background Remover</div>
             <div class="sheet-tool-desc">Instant transparent cutout PNG</div>
-          </div>
-        </a>
-
-        <a href="/poster-studio/" class="sheet-tool-card">
-          <div class="sheet-tool-icon icon-emerald">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle></svg>
-          </div>
-          <div class="sheet-tool-info">
-            <div class="sheet-tool-title">AI Poster Studio</div>
-            <div class="sheet-tool-desc">Graphic templates &amp; marketing canvas</div>
           </div>
         </a>
 

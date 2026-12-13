@@ -1,7 +1,7 @@
 /**
  * FluxWebP Pro — Unified Shell, Theme & Navigation Controller
  * Brings consistent Light/Dark theming, accessible focus management,
- * floating navigation dock, and Studio sheet to all standalone pages.
+ * floating navigation dock, and Tools sheet to all standalone pages.
  */
 (() => {
   const THEME_KEY = "fluxwebp-theme";
@@ -97,7 +97,7 @@
     ) {
       return "converter";
     }
-    return "studio";
+    return "tools";
   }
 
   function ensureHeaderTabPill() {
@@ -133,7 +133,7 @@
 
   function ensureUnifiedNavigation() {
     if (document.body.dataset.noGlobalDock === "true") return;
-    if (document.querySelector(".editor-shell, .studio-shell")) return;
+    if (document.querySelector(".editor-shell")) return;
 
     const activeKey = detectActiveDockKey();
 
@@ -169,11 +169,11 @@
           </div>
           <span class="mobile-nav-label">History</span>
         </a>
-        <button type="button" class="mobile-nav-item mobile-tools-trigger${activeKey === "studio" ? " active" : ""}" id="mobileToolsTrigger" aria-label="Studio Tools &amp; More" aria-expanded="false" aria-controls="mobileStudioSheet">
+        <button type="button" class="mobile-nav-item mobile-tools-trigger${activeKey === "tools" ? " active" : ""}" id="mobileToolsTrigger" aria-label="Tools &amp; More" aria-expanded="false" aria-controls="mobileToolsSheet">
           <div class="mobile-nav-icon-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
           </div>
-          <span class="mobile-nav-label">Studio</span>
+          <span class="mobile-nav-label">Tools</span>
         </button>
       `;
       document.body.appendChild(nav);
@@ -187,10 +187,10 @@
       document.body.appendChild(backdrop);
     }
 
-    if (!document.getElementById("mobileStudioSheet")) {
+    if (!document.getElementById("mobileToolsSheet")) {
       const sheet = document.createElement("aside");
       sheet.className = "mobile-bottom-sheet";
-      sheet.id = "mobileStudioSheet";
+      sheet.id = "mobileToolsSheet";
       sheet.setAttribute("role", "dialog");
       sheet.setAttribute("aria-modal", "true");
       sheet.setAttribute("aria-labelledby", "mobileSheetTitle");
@@ -200,10 +200,10 @@
         <div class="sheet-drag-handle-bar"><div class="sheet-drag-handle"></div></div>
         <div class="sheet-header">
           <div class="sheet-title-group">
-            <h2 id="mobileSheetTitle" class="sheet-title">Studio &amp; Tools</h2>
+            <h2 id="mobileSheetTitle" class="sheet-title">Tools &amp; More</h2>
             <p class="sheet-sub">Client-side creative &amp; multimedia suite</p>
           </div>
-          <button type="button" class="icon-btn sheet-close-btn" id="closeMobileSheetBtn" aria-label="Close studio menu">
+          <button type="button" class="icon-btn sheet-close-btn" id="closeMobileSheetBtn" aria-label="Close tools menu">
             <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -227,13 +227,6 @@
             <div class="sheet-tool-info">
               <div class="sheet-tool-title">AI Background Remover</div>
               <div class="sheet-tool-desc">Instant transparent cutout PNG</div>
-            </div>
-          </a>
-          <a href="/poster-studio/" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-emerald"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">AI Poster Studio</div>
-              <div class="sheet-tool-desc">Graphic templates &amp; marketing canvas</div>
             </div>
           </a>
           <a href="/resizer/" class="sheet-tool-card">
@@ -291,7 +284,7 @@
 
   function bindSheetEvents() {
     const trigger = document.getElementById("mobileToolsTrigger");
-    const sheet = document.getElementById("mobileStudioSheet");
+    const sheet = document.getElementById("mobileToolsSheet");
     const backdrop = document.getElementById("mobileSheetBackdrop");
     const closeBtn = document.getElementById("closeMobileSheetBtn");
     const appShell = document.querySelector(".app-shell");

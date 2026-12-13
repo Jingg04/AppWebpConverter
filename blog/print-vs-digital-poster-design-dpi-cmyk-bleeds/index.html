@@ -572,7 +572,7 @@
               <li><a href="/" class="nav-item">Converter</a></li>
               <li><a href="/editor/" class="nav-item">Image Editor</a></li>
               <li><a href="/background-remover/" class="nav-item">AI BG Remover</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
+
               <li><a href="/resizer/" class="nav-item">Resizer</a></li>
               <li><a href="/blog/" class="nav-item active" aria-current="page">Knowledge Center</a></li>
             </ul>
@@ -692,7 +692,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">infographic</span>
@@ -711,7 +711,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">workflow</span>
@@ -724,13 +724,13 @@
       </div>
       <div class="va-footer">
         <span class="va-caption">"Export production-ready 300 DPI print PDFs and ultra-fast 72 DPI web assets from a single project."</span>
-        <button class="va-prompt-btn" data-prompt="Vector production workflow: 1. Master graphic composition in Poster Studio, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme." data-title="Dual-Export Pipeline in FluxWebP Studio" data-filename="dual-export-print-pdf-web-webp-workflow.webp">
+        <button class="va-prompt-btn" data-prompt="Vector production workflow: 1. Master graphic composition in Image Editor, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme." data-title="Dual-Export Pipeline in FluxWebP Studio" data-filename="dual-export-print-pdf-web-webp-workflow.webp">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
           Inspect AI Prompt
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">comparison</span>
@@ -749,7 +749,7 @@
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">application</span>
@@ -774,12 +774,10 @@
         <!-- Contextual Tool CTA Banner -->
         <div class="context-cta" id="contextCta">
           <div>
-            <h3 style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;" id="ctaToolName">Print &amp; Digital Exporter</h3>
-            <p style="color: var(--text-secondary); margin: 0;" id="ctaDescription">Export in both 300 DPI CMYK PDF for print and 72 DPI WebP for the web</p>
+            <h3 style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;" id="ctaToolName">Image Editor</h3>
+            <p style="color: var(--text-secondary); margin: 0;" id="ctaDescription">Open the Image Editor to continue editing your image.</p>
           </div>
-          <a href="/" class="btn btn-primary" id="ctaBtn" href="/poster-studio/" style="background: #2563EB; color: #FFF; padding: 12px 24px; border-radius: 10px; font-weight: 700; text-decoration: none;">
-            Launch Tool
-          </a>
+          <a href="/editor/" class="btn btn-primary" id="ctaBtn">Open Image Editor</a>
         </div>
 
         <!-- FAQ Accordion -->
@@ -797,7 +795,7 @@
         <p style="margin: 0;">Computer screens emit additive RGB light capable of displaying ultra-vibrant neon greens and electric blues. Physical printers use subtractive CMYK ink absorption (Cyan, Magenta, Yellow, Key/Black), which has a smaller color gamut and cannot physically reproduce neon wavelengths.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>What is a bleed margin and why is 3mm mandatory?</span>
@@ -807,7 +805,7 @@
         <p style="margin: 0;">Paper cutters slice through thousands of printed sheets at high speed. A 3mm (0.125 inch) bleed extends your background artwork past the cut line, preventing accidental white hairline borders if the blade shifts slightly.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>What pixel resolution is required for a standard 24×36 inch poster at 300 DPI?</span>
@@ -856,7 +854,7 @@
               <li><a href="/">WebP Converter</a></li>
               <li><a href="/editor/">Image Editor</a></li>
               <li><a href="/background-remover/">AI Background Remover</a></li>
-              <li><a href="/poster-studio/">AI Poster Studio</a></li>
+
               <li><a href="/resizer/">Image Resizer</a></li>
             </ul>
           </div>
@@ -928,7 +926,7 @@
           document.getElementById('breadcrumbTitle').textContent = a.title;
           document.getElementById('articleCatBadge').textContent = a.category;
           document.getElementById('articleH1').textContent = a.h1 || a.title;
-          
+
           if (a.author) {
             document.getElementById('authorName').textContent = a.author.name;
             document.getElementById('authorRole').textContent = a.author.role || 'Image Processing Specialist';

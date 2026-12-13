@@ -33,7 +33,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/anatomy-of-high-converting-marketing-poster/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "AI Poster Studio", toolUrl: "/poster-studio/", ctaText: "Design high-converting marketing posters with professional AI layouts" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "What is the '3-Second Rule' in poster design?", a: "A passerby or social media scroller decides within 3 seconds whether your poster is worth their attention. In those 3 seconds, your poster must communicate: 1. What it is, 2. Why they should care, and 3. Where/When it happens." },
       { q: "What is the Z-pattern and F-pattern reading flow?", a: "Western readers scan visual media in a 'Z' path: starting at the top-left (logo/date), sweeping across to the top-right, cutting diagonally down through the center hero image, and finishing at the bottom-right (Call to Action)." },
@@ -85,12 +85,12 @@ const articles = [
         id: "va-061-3",
         articleId: 61,
         type: "workflow",
-        title: "FluxWebP Poster Studio Design Pipeline",
+        title: "FluxWebP Image Editor Design Pipeline",
         concept: "Vector UI workflow showing selecting layout grid, generating AI background art, adding typography hierarchy, and exporting 4K poster.",
         prompt: "Vector design workflow diagram: 1. Selecting 16:9 or 3:4 canvas grid, 2. Generating AI background with prompt engine, 3. Applying typography pairing (Syne + Inter), 4. Adding QR code and brand logo badge, 5. High-res WebP export. Clean UI icons with royal blue theme.",
-        altText: "Workflow diagram for creating professional marketing posters in FluxWebP Poster Studio",
+        altText: "Workflow diagram for creating professional marketing posters in FluxWebP Image Editor",
         filename: "poster-creation-studio-workflow.webp",
-        caption: "FluxWebP Poster Studio combines AI visual generation with structured graphic design templates.",
+        caption: "FluxWebP Image Editor combines AI visual generation with structured graphic design templates.",
         placement: "Under Hero Hook Section",
         aspectRatio: "16:9",
         status: "ready"
@@ -152,10 +152,10 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/how-to-write-ai-prompts-for-event-posters-and-banners/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "AI Prompt Generator", toolUrl: "/poster-studio/", ctaText: "Use our curated prompt builder to generate bespoke event artwork" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "How do I force AI to leave empty space for my headline and dates?", a: "Include explicit negative space keywords in your prompt: 'minimalist composition with abundant negative space in upper third for text overlay, clean uncluttered solid gradient backdrop, off-center focal subject, rule of thirds framing'." },
-      { q: "Why should I avoid having the AI generate the final text directly?", a: "Diffusion models treat text as visual brushstrokes rather than typographic glyphs, frequently producing misspelled, garbled letters. The professional workflow is: generate pristine background art with AI, then overlay clean vector typography using HTML5 Canvas or FluxWebP Poster Studio." },
+      { q: "Why should I avoid having the AI generate the final text directly?", a: "Diffusion models treat text as visual brushstrokes rather than typographic glyphs, frequently producing misspelled, garbled letters. The professional workflow is: generate pristine background art with AI, then overlay clean vector typography using HTML5 Canvas or FluxWebP Image Editor." },
       { q: "What are the most effective style descriptors for modern posters?", a: "Keywords like 'Swiss International Typographic Style', 'Bauhaus geometric minimalism', 'cinematic 3D glassmorphism', 'editorial photography', and 'risograph print texture' yield far superior results than generic terms like 'cool poster'." }
     ],
     sources: [
@@ -166,7 +166,7 @@ const articles = [
 
 <h2>The 6-Part High-Yield Prompt Formula</h2>
 <p>To produce consistently stunning results, structure your generative prompts using this proven 6-part syntax:</p>
-<pre><code>[Core Subject] + [Art Style / Medium] + [Composition &amp; Negative Space] + 
+<pre><code>[Core Subject] + [Art Style / Medium] + [Composition &amp; Negative Space] +
 [Color Palette &amp; Mood] + [Lighting &amp; Optics] + [Negative Constraints]</code></pre>
 
 <h3>Example Production Prompt:</h3>
@@ -205,8 +205,8 @@ const articles = [
         articleId: 62,
         type: "workflow",
         title: "Two-Stage AI Poster Workflow: Art + Vector Typography",
-        concept: "Flowchart showing Stage 1 (Generate clean art with negative space) and Stage 2 (Overlay crisp vector typography in Poster Studio).",
-        prompt: "Vector production workflow: Stage 1: AI Diffusion engine generates pristine background artwork with negative space in upper third; Stage 2: Transferring canvas to FluxWebP Poster Studio to overlay vector typography, date badges, and QR codes. Clean UI badges.",
+        concept: "Flowchart showing Stage 1 (Generate clean art with negative space) and Stage 2 (Overlay crisp vector typography in Image Editor).",
+        prompt: "Vector production workflow: Stage 1: AI Diffusion engine generates pristine background artwork with negative space in upper third; Stage 2: Transferring canvas to FluxWebP Image Editor to overlay vector typography, date badges, and QR codes. Clean UI badges.",
         altText: "Workflow diagram contrasting AI art generation with vector typography compositing",
         filename: "two-stage-ai-poster-workflow.webp",
         caption: "The professional two-stage workflow: generate pure art with AI, overlay clean vector typography in editor.",
@@ -271,7 +271,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/color-theory-and-palette-selection-for-posters/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Palette Studio", toolUrl: "/poster-studio/", ctaText: "Explore curated color harmonies and apply them to your poster designs" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "What is the 60-30-10 color rule?", a: "The 60-30-10 rule is a timeless interior and graphic design proportion: 60% Dominant Base Color (canvas/background), 30% Secondary Color (sub-headings, visual framing), and 10% High-Contrast Accent Color (call-to-action buttons, key headline words)." },
       { q: "Why should I avoid using pure saturated red and pure blue together?", a: "Placing 100% saturated red directly next to 100% saturated blue causes an optical illusion known as chromostereopsis, where the human eye's lens struggles to focus on both wavelengths simultaneously, creating an uncomfortable vibrating edge." },
@@ -326,7 +326,7 @@ const articles = [
         title: "Applying Curated Palettes in FluxWebP Studio",
         concept: "Vector UI workflow showing 1-click palette swapping instantly recoloring typography, geometric shapes, and gradient scrims.",
         prompt: "Vector tech UI diagram: Poster design preview with floating palette drawer showing curated schemes (Cyberpunk, Warm Sunset, Swiss Minimalist, Earthy Sage). Clicking 'Warm Sunset' instantly updates background scrim, headline color, and button accents with zero lag. Modern clean UI styling.",
-        altText: "Workflow showing one-click color palette application inside FluxWebP Poster Studio",
+        altText: "Workflow showing one-click color palette application inside FluxWebP Image Editor",
         filename: "color-palette-picker-studio-workflow.webp",
         caption: "Swap curated palettes across your poster layers in real-time until the harmony is perfect.",
         placement: "Under Monochromatic Section",
@@ -390,7 +390,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/typography-pairing-rules-sans-serif-display-fonts/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Typography Studio", toolUrl: "/poster-studio/", ctaText: "Experiment with curated font pairing presets in our Poster Studio" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "What is the #1 rule of font pairing?", a: "Contrast is king, but conflict is fatal. Pair typefaces that are distinctly different (e.g. an expressive high-contrast editorial serif headline with an ultra-clean geometric sans-serif body). Never pair two fonts that look almost identical (like Helvetica and Arial)." },
       { q: "How many different fonts should be on a poster?", a: "Stick to a maximum of two font families. You can establish rich hierarchy using different weights (Bold, Medium, Light) and styles (Italic) within those two families." },
@@ -444,7 +444,7 @@ const articles = [
         title: "Typographic Hierarchy Setup in FluxWebP Studio",
         concept: "Vector UI workflow showing selecting H1 Display font, setting -2% tight tracking, choosing H2 Sans, and adding loose +15% tracking on dates.",
         prompt: "Vector software UI diagram: typography editing panel with live sliders for Font Size, Line Height, Tracking (Letter-spacing), and Weight. A poster preview updates in real-time showing tight headline tracking and airy, spaced-out uppercase subheadings. Modern dark mode aesthetic.",
-        altText: "Workflow diagram for configuring typographic hierarchy and tracking in FluxWebP Poster Studio",
+        altText: "Workflow diagram for configuring typographic hierarchy and tracking in FluxWebP Image Editor",
         filename: "typography-hierarchy-tracking-workflow.webp",
         caption: "Fine-tuning weight and letter tracking turns basic words into sculpted graphic design elements.",
         placement: "Under Tracking Section",
@@ -508,7 +508,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/designing-social-media-banners-thumbnails-podcast-covers/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Thumbnail & Banner Studio", toolUrl: "/poster-studio/", ctaText: "Create high-converting YouTube thumbnails and podcast covers with pre-sized templates" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "Why must the bottom-right corner of YouTube thumbnails stay empty?", a: "YouTube overlays the video duration timestamp badge (e.g. '12:45') directly on the bottom-right corner across desktop, mobile, and smart TVs. Placing text or key faces there guarantees they will be covered." },
       { q: "What is the 'Squint Test' in digital graphic design?", a: "Squint your eyes until your screen blurs. If you can still identify the primary subject and read the main 3-word hook, your thumbnail will succeed on small mobile smartphone screens. If it dissolves into a mushy blur, simplify." },
@@ -564,7 +564,7 @@ const articles = [
         prompt: "Vector digital workflow: 1. Video frame grab, 2. AI background removal isolating creator face, 3. Toggling white sticker stroke + drop shadow, 4. Adding 3-word bold display text with yellow highlight box, 5. Instant 1280x720 WebP export. Clean modern aesthetic.",
         altText: "Workflow showing how to create high-converting YouTube thumbnails in FluxWebP Studio",
         filename: "youtube-thumbnail-production-workflow.webp",
-        caption: "Create viral, click-worthy YouTube thumbnails and podcast covers in minutes using Poster Studio.",
+        caption: "Create viral, click-worthy YouTube thumbnails and podcast covers in minutes using Image Editor.",
         placement: "Under Curiosity Hook Section",
         aspectRatio: "16:9",
         status: "ready"
@@ -626,7 +626,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/grid-systems-and-visual-balance-in-digital-posters/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Grid-Based Poster Studio", toolUrl: "/poster-studio/", ctaText: "Design with precision magnetic snap grids and Rule-of-Thirds overlays" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "What is a modular grid in poster design?", a: "A modular grid divides the canvas into both vertical columns and horizontal rows, creating an array of rectangular modules. Elements snap to module boundaries, guaranteeing structural harmony across headlines, photos, and captions." },
       { q: "What is asymmetrical visual balance?", a: "Asymmetrical balance achieves equilibrium between elements of differing visual weights—such as balancing a large, dark photograph on the left with a small, high-contrast, vibrantly colored headline block on the right." },
@@ -680,7 +680,7 @@ const articles = [
         title: "Magnetic Snap-to-Grid in FluxWebP Studio",
         concept: "Vector UI workflow showing user dragging headline and photo card, which effortlessly snap into alignment guides with smart distance indicators.",
         prompt: "Vector software UI diagram: poster canvas showing active magenta smart alignment guides and pixel distance callouts ('32px margin'). Dragging a text layer snaps it magnetically to the column edge with effortless precision. Royal blue modern interface.",
-        altText: "Workflow showing magnetic snap-to-grid alignment tools inside FluxWebP Poster Studio",
+        altText: "Workflow showing magnetic snap-to-grid alignment tools inside FluxWebP Image Editor",
         filename: "snap-to-grid-alignment-workflow.webp",
         caption: "Magnetic snap grids eliminate guesswork, aligning typography and assets with pixel precision.",
         placement: "Under Asymmetrical Balance Section",
@@ -744,7 +744,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/print-vs-digital-poster-design-dpi-cmyk-bleeds/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Print & Digital Exporter", toolUrl: "/poster-studio/", ctaText: "Export in both 300 DPI CMYK PDF for print and 72 DPI WebP for the web" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "Why do bright neon colors look dull in print?", a: "Computer screens emit additive RGB light capable of displaying ultra-vibrant neon greens and electric blues. Physical printers use subtractive CMYK ink absorption (Cyan, Magenta, Yellow, Key/Black), which has a smaller color gamut and cannot physically reproduce neon wavelengths." },
       { q: "What is a bleed margin and why is 3mm mandatory?", a: "Paper cutters slice through thousands of printed sheets at high speed. A 3mm (0.125 inch) bleed extends your background artwork past the cut line, preventing accidental white hairline borders if the blade shifts slightly." },
@@ -823,7 +823,7 @@ const articles = [
         type: "workflow",
         title: "Dual-Export Pipeline in FluxWebP Studio",
         concept: "Flowchart showing one master poster layout exported simultaneously as 300 DPI CMYK PDF for print and 72 DPI WebP for web marketing.",
-        prompt: "Vector production workflow: 1. Master graphic composition in Poster Studio, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme.",
+        prompt: "Vector production workflow: 1. Master graphic composition in Image Editor, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme.",
         altText: "Workflow showing dual export of 300 DPI print-ready PDF and lightweight 72 DPI web WebP file",
         filename: "dual-export-print-pdf-web-webp-workflow.webp",
         caption: "Export production-ready 300 DPI print PDFs and ultra-fast 72 DPI web assets from a single project.",
@@ -888,7 +888,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/multi-layer-canvas-compositing-text-badges-textures/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Layered Poster Studio", toolUrl: "/poster-studio/", ctaText: "Build complex multi-layer designs with real-time blend modes and texture overlays" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "How does the 'Multiply' blend mode work?", a: "Multiply multiplies the color values of the top layer with the bottom layer (Result = Top × Bottom / 255). Pure white becomes completely transparent, making it the perfect mode for applying dark textures, shadows, and ink stains." },
       { q: "How does the 'Screen' blend mode work?", a: "Screen is the exact mathematical inverse of Multiply. Pure black becomes completely transparent, making Screen ideal for applying lens flares, lighting glows, and particle dust over dark backgrounds." },
@@ -944,7 +944,7 @@ const articles = [
         title: "Layer Management & Z-Index Reordering in FluxWebP",
         concept: "Vector UI workflow showing dragging layers in the side panel, changing blend modes, and adjusting opacity sliders.",
         prompt: "Vector software UI diagram: Layer panel showing draggable layer items (Paper Grain, Headline Text, Badge, Base Photo) with eye icons for visibility, padlock icons for locking, and blend mode dropdown set to 'Overlay 15%'. Clean modern software aesthetic.",
-        altText: "Workflow showing layer management and blend mode adjustments inside FluxWebP Poster Studio",
+        altText: "Workflow showing layer management and blend mode adjustments inside FluxWebP Image Editor",
         filename: "layer-management-blend-mode-workflow.webp",
         caption: "Reorder layers, adjust opacities, and assign blend modes with real-time hardware-accelerated feedback.",
         placement: "Under Layer 5 Section",
@@ -1008,7 +1008,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/exporting-vector-sharp-posters-webp-png-pdf/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "High-Res Poster Exporter", toolUrl: "/poster-studio/", ctaText: "Export your posters in 4K WebP, lossless PNG, or print-ready PDF" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "Why do posters designed on a 1080p screen look blurry when exported?", a: "If an editor exports only at screen pixel resolution (1x DPR), you get an asset that lacks density for large monitors or physical print. FluxWebP uses a 2x or 4x render multiplier, re-rendering vector text and shapes at 4K or 8K resolution upon export." },
       { q: "When should I export as PDF instead of WebP?", a: "Export as PDF/X whenever you are sending the file to a physical commercial print shop. PDF preserves text and shapes as mathematical vectors, allowing infinite magnification with zero pixelation." },
@@ -1135,7 +1135,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/creating-cohesive-brand-identity-kits-with-ai-templates/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Brand Kit Studio", toolUrl: "/poster-studio/", ctaText: "Save custom brand kits with locked fonts, colors, and reusable AI templates" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "How do you keep AI art looking consistent across 10 different posters?", a: "Lock three variables in your prompt pipeline: 1. The Art Medium (e.g. 'Matte ceramic 3D clay render'), 2. The Color Palette Tokens (e.g. 'Deep obsidian #0A0A0A and electric violet #8B5CF6'), and 3. The Lighting Model (e.g. 'Soft 45-degree diffused studio spotlight')." },
       { q: "What belongs in a digital brand kit?", a: "A complete digital brand kit includes: primary and secondary logo marks (SVG/PNG), primary and secondary font families, a 5-color hex palette, fixed margin/padding rules, and reusable master poster templates." },

@@ -301,7 +301,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/multi-angle-product-photography-shot-list/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Catalog Studio", toolUrl: "/poster-studio/", ctaText: "Assemble cohesive 5-shot product galleries with uniform styling" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "What is the optimal number of images for an e-commerce listing?", a: "Top-performing listings feature 5 to 7 distinct images. Research across Amazon and Shopify shows conversion rates peak at 6 photos, answering visual questions about size, texture, and real-world usage." },
       { q: "Why is a 'Scale Shot' critical for reducing returns?", a: "Customers are terrible at visualizing dimensions from written text (e.g. '12 x 8 x 4 inches'). Showing the product next to a universally recognized object (like a smartphone, water bottle, or held in a human hand) eliminates surprises and cuts return rates." },
@@ -775,7 +775,7 @@ const articles = [
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/designing-promotional-banners-flash-sale-graphics/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Banner Studio", toolUrl: "/poster-studio/", ctaText: "Create high-converting promotional banners with pre-built flash sale templates" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "What is the single most important element on a flash sale banner?", a: "The offer value proposition (e.g. 'UP TO 50% OFF EVERYTHING') paired with a high-contrast Call to Action (CTA) button. Shoppers must understand the discount instantly." },
       { q: "Why should you avoid rotating hero carousels (sliders)?", a: "Extensive UX research by Baymard Institute proves that auto-rotating carousels destroy conversions. Shoppers perceive them as ads, suffer banner blindness, and the slide they wanted to click rotates away right as they tap it. Use a single commanding static banner instead." },
@@ -830,7 +830,7 @@ const articles = [
         title: "Flash Sale Creative Assembly in FluxWebP Studio",
         concept: "Step-by-step vector workflow showing product cutout drop, adding 40% OFF badge, setting brand colors, and exporting responsive sizes.",
         prompt: "Vector design workflow diagram: 1. Extracted product hero placed on canvas, 2. Adding bold display typography layer 'BLACK FRIDAY', 3. Toggling urgency badge preset ('Ending Tonight'), 4. Exporting responsive desktop 1920px and mobile 800px WebP files. Modern clean UI styling.",
-        altText: "Workflow showing how to assemble seasonal promotional banners in FluxWebP Poster Studio",
+        altText: "Workflow showing how to assemble seasonal promotional banners in FluxWebP Image Editor",
         filename: "flash-sale-banner-assembly-workflow.webp",
         caption: "Create multi-breakpoint flash sale banners in minutes using pre-configured promotional templates.",
         placement: "Under Urgency & Scarcity Section",

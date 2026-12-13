@@ -7,7 +7,7 @@
     <title>My Projects &amp; Saved Designs | FluxWebP Pro</title>
     <meta
       name="description"
-      content="Manage, reopen, duplicate, and export your saved FluxWebP Pro image editor projects (.fluxproj) and AI poster designs (.fluxposter) stored locally on your device."
+      content="Manage, reopen, duplicate, and export your saved FluxWebP Pro image editor projects stored locally on your device."
     />
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href="https://app-webp-converter.vercel.app/projects/" />
@@ -29,7 +29,6 @@
             <ul class="nav-link-list">
               <li><a href="/" class="nav-item">Converter</a></li>
               <li><a href="/editor/" class="nav-item">Image Editor</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
               <li><a href="/projects/" class="nav-item active">My Projects</a></li>
               <li><a href="/help/" class="nav-item">Help</a></li>
             </ul>
@@ -47,13 +46,12 @@
               My Projects &amp; Saved Designs
             </h1>
             <p style="color: var(--text-secondary); font-size: 0.95rem; margin: 0;">
-              All project files (.fluxproj &amp; .fluxposter) are securely persisted in your local browser sandbox.
+              Project files are securely persisted in your local browser sandbox.
             </p>
           </div>
           <div style="display: flex; gap: 10px;">
             <button class="btn btn-sm btn-outline" id="btnImportProject" type="button">Import Project File</button>
-            <input type="file" id="importFileInput" accept=".json,.fluxproj,.fluxposter" class="hidden" style="display:none;" />
-            <a href="/poster-studio/" class="btn btn-sm btn-primary">+ New Poster</a>
+            <input type="file" id="importFileInput" accept=".json,.fluxproj" class="hidden" style="display:none;" />
             <a href="/editor/" class="btn btn-sm btn-primary">+ New Edit</a>
           </div>
         </div>
@@ -66,10 +64,9 @@
           <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-secondary); margin-bottom: 16px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
           <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 8px;">No Saved Projects Yet</h2>
           <p style="color: var(--text-secondary); font-size: 0.95rem; max-width: 480px; margin: 0 auto 24px;">
-            When you create designs in the Image Editor or AI Poster Studio, you can save them locally to resume work at any time.
+            Your Image Editor projects are saved locally so you can resume work at any time.
           </p>
           <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-            <a href="/poster-studio/" class="btn btn-primary">Create in Poster Studio</a>
             <a href="/editor/" class="btn btn-outline">Create in Image Editor</a>
           </div>
         </div>
@@ -89,7 +86,6 @@
             <ul>
               <li><a href="/">Converter</a></li>
               <li><a href="/editor/">Image Editor</a></li>
-              <li><a href="/poster-studio/">Poster Studio</a></li>
               <li><a href="/projects/">My Projects</a></li>
               <li><a href="/privacy/">Privacy Policy</a></li>
             </ul>
@@ -116,6 +112,10 @@
           reader.onload = () => {
             try {
               const parsed = JSON.parse(reader.result);
+              if (parsed.type !== 'fluxproj') {
+                alert('This file is not a supported Image Editor project.');
+                return;
+              }
               const key = 'fluxwebp_project_' + Date.now();
               const title = parsed.doc?.title || file.name.replace(/\.[^.]+$/, '');
               localStorage.setItem(key, JSON.stringify({
@@ -138,7 +138,12 @@
             const k = localStorage.key(i);
             if (k.startsWith('fluxwebp_project_') || k.startsWith('fluxwebp_editor_project_')) {
               try {
-                projects.push(JSON.parse(localStorage.getItem(k)));
+                const project = JSON.parse(localStorage.getItem(k));
+                const projectData = typeof project.json === 'string' ? JSON.parse(project.json) : project.json;
+                projects.push({
+                  ...project,
+                  isEditorProject: k.startsWith('fluxwebp_editor_project_') || projectData?.type === 'fluxproj'
+                });
               } catch (_) {}
             }
           }
@@ -153,21 +158,19 @@
           emptyState.classList.add('hidden');
 
           grid.innerHTML = projects.map(proj => {
-            const isPoster = proj.json?.includes('fluxposter') || proj.title?.includes('Poster');
-            const targetUrl = isPoster ? '/poster-studio/' : '/editor/';
-            const toolBadge = isPoster ? 'AI Poster Studio' : 'Image Editor';
+            const toolBadge = proj.isEditorProject ? 'Image Editor' : 'Archived Project';
 
             return `
               <div class="card p-4" style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,0.04);">
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
-                    <span class="badge ${isPoster ? 'badge-purple' : 'badge-blue'}" style="font-size:0.75rem;">${toolBadge}</span>
+                    <span class="badge badge-blue" style="font-size:0.75rem;">${toolBadge}</span>
                     <span style="font-size:0.75rem;color:var(--text-secondary);">${proj.date || 'Saved'}</span>
                   </div>
                   <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:8px;color:var(--text-main);">${escapeHtml(proj.title || 'Untitled Project')}</h3>
                 </div>
                 <div style="display:flex;gap:8px;margin-top:18px;border-top:1px solid var(--border-color);padding-top:14px;">
-                  <button class="btn btn-sm btn-primary btn-open" data-id="${proj.id}" data-url="${targetUrl}" style="flex:1;">Open</button>
+                  ${proj.isEditorProject ? `<button class="btn btn-sm btn-primary btn-open" data-id="${proj.id}" data-url="/editor/" style="flex:1;">Open</button>` : `<button class="btn btn-sm btn-outline" type="button" disabled title="This project format is not supported in the Image Editor.">Archived</button>`}
                   <button class="btn btn-sm btn-outline btn-export" data-id="${proj.id}" title="Download project JSON">Export</button>
                   <button class="btn btn-sm btn-outline text-red btn-delete" data-id="${proj.id}" title="Delete">🗑</button>
                 </div>

@@ -202,21 +202,6 @@ async function run() {
     }
   }
 
-  // Also test Studio dropdown
-  console.log('\n--- Testing Studio & Tools Dropdown ---');
-  const dropdownTest = await evaluate(`
-    (() => {
-      const btn = document.getElementById('studioMenuBtn');
-      const dropdown = document.getElementById('studioMenuDropdown');
-      btn.click();
-      return {
-        isOpen: dropdown.classList.contains('show'),
-        itemsCount: dropdown.querySelectorAll('.dropdown-item').length
-      };
-    })()
-  `);
-  console.log('Studio dropdown test:', dropdownTest);
-
   ws.close();
   chrome.kill();
   server.close();

@@ -319,8 +319,8 @@ module.exports = [
     "indexingStatus": "Published",
     "reviewStatus": "Approved",
     "toolCta": {
-      "toolName": "Poster Studio & Resizer",
-      "toolUrl": "/poster-studio/",
+      "toolName": "Image Editor & Resizer",
+      "toolUrl": "/editor/",
       "ctaText": "Create perfectly sized social banners and thumbnails with pre-configured templates"
     },
     "faq": [

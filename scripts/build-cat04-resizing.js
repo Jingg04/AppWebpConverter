@@ -243,13 +243,13 @@ Target Width = Target Height * Ratio</code></pre>
 <p>Modern smartphones and MacBooks feature Device Pixel Ratios (DPR) of 2.0 or 3.0. To keep images razor sharp on high-DPI glass, render images at twice their CSS display size. For a 400×400px product card on screen, export an 800×800px WebP file with a moderate compression factor (75-80%).</p>
 
 <h2>Automating Dimensions with srcset</h2>
-<pre><code>&lt;img 
-  src="hero-1200.webp" 
-  srcset="hero-800.webp 800w, hero-1200.webp 1200w, hero-1920.webp 1920w" 
-  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px" 
-  alt="Modern architectural loft interior" 
-  loading="lazy" 
-  width="1200" 
+<pre><code>&lt;img
+  src="hero-1200.webp"
+  srcset="hero-800.webp 800w, hero-1200.webp 1200w, hero-1920.webp 1920w"
+  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
+  alt="Modern architectural loft interior"
+  loading="lazy"
+  width="1200"
   height="675" /&gt;</code></pre>`,
     visualAssets: [
       {
@@ -351,7 +351,7 @@ Target Width = Target Height * Ratio</code></pre>
     canonicalUrl: "https://app-webp-converter.vercel.app/blog/social-media-image-sizes-guide-2026/",
     indexingStatus: "Published",
     reviewStatus: "Approved",
-    toolCta: { toolName: "Poster Studio & Resizer", toolUrl: "/poster-studio/", ctaText: "Create perfectly sized social banners and thumbnails with pre-configured templates" },
+    toolCta: { toolName: "Image Editor", toolUrl: "/editor/", ctaText: "Open the Image Editor to continue editing your image." },
     faq: [
       { q: "What is the recommended Instagram post size in 2026?", a: "Instagram strongly favors vertical 4:5 portraits (1080×1350px) because they occupy significantly more vertical screen real estate in the feed compared to square 1:1 (1080×1080px) or horizontal 1.91:1 (1080×566px)." },
       { q: "What resolution should YouTube thumbnails be?", a: "YouTube thumbnails must be exactly 1280×720px (16:9 aspect ratio) with a minimum width of 640px. The file size must remain strictly under 2MB." },
@@ -888,10 +888,10 @@ Target Width = Target Height * Ratio</code></pre>
 
 <h2>Bulletproofing Against Outlook Bugs</h2>
 <p>To prevent Outlook from blowing your 1200px image across the screen, always specify both the inline CSS width AND the explicit HTML attribute:</p>
-<pre><code>&lt;img 
-  src="https://cdn.example.com/newsletter-hero.jpg" 
-  alt="Summer Product Launch Announcement" 
-  width="600" 
+<pre><code>&lt;img
+  src="https://cdn.example.com/newsletter-hero.jpg"
+  alt="Summer Product Launch Announcement"
+  width="600"
   style="display: block; width: 100%; max-width: 600px; height: auto; border: 0;" /&gt;</code></pre>`,
     visualAssets: [
       {
@@ -1134,18 +1134,18 @@ Target Width = Target Height * Ratio</code></pre>
     bodyHtml: `<p class="article-lead">Before the introduction of <code>srcset</code>, developers had to choose between two unacceptable extremes: serving undersized, blurry images to desktop monitors, or forcing mobile users on 4G to download massive 4K desktop files. The HTML5 <code>srcset</code> and <code>sizes</code> attributes solve this by letting the browser negotiate the perfect asset based on viewport width and display pixel density.</p>
 
 <h2>The Anatomy of srcset and sizes</h2>
-<pre><code>&lt;img 
-  src="hero-800.webp" 
+<pre><code>&lt;img
+  src="hero-800.webp"
   srcset="hero-400.webp 400w,
           hero-800.webp 800w,
           hero-1200.webp 1200w,
-          hero-1920.webp 1920w" 
+          hero-1920.webp 1920w"
   sizes="(max-width: 600px) 100vw,
          (max-width: 1200px) 50vw,
-         1200px" 
-  alt="Modern architectural interior" 
-  width="1200" 
-  height="675" 
+         1200px"
+  alt="Modern architectural interior"
+  width="1200"
+  height="675"
   loading="lazy" /&gt;</code></pre>
 
 <h2>How the Browser Decides</h2>

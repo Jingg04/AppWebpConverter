@@ -20,8 +20,6 @@ function escapeXml(unsafe) {
 const coreUrls = [
   { loc: 'https://app-webp-converter.vercel.app/', lastmod: '2026-11-14', changefreq: 'daily', priority: '1.0' },
   { loc: 'https://app-webp-converter.vercel.app/editor/', lastmod: '2026-11-14', changefreq: 'weekly', priority: '0.95' },
-  { loc: 'https://app-webp-converter.vercel.app/poster-studio/', lastmod: '2026-11-14', changefreq: 'weekly', priority: '0.95' },
-  { loc: 'https://app-webp-converter.vercel.app/ai-poster-generator/', lastmod: '2026-11-14', changefreq: 'weekly', priority: '0.90' },
   { loc: 'https://app-webp-converter.vercel.app/background-remover/', lastmod: '2026-11-14', changefreq: 'weekly', priority: '0.95' },
   { loc: 'https://app-webp-converter.vercel.app/resizer/', lastmod: '2026-11-14', changefreq: 'weekly', priority: '0.90' },
   { loc: 'https://app-webp-converter.vercel.app/projects/', lastmod: '2026-11-14', changefreq: 'weekly', priority: '0.85' },

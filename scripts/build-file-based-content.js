@@ -30,7 +30,7 @@ function createSvgPlaceholder(title, type, index, width = 1200, height = 675) {
     application: { bg1: '#090D16', bg2: '#1C1917', accent: '#F97316', badge: 'REAL-WORLD APPLICATION' }
   };
   const theme = typeColors[type] || typeColors.hero;
-  
+
   // Clean title for XML
   const cleanTitle = title.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
@@ -46,10 +46,10 @@ function createSvgPlaceholder(title, type, index, width = 1200, height = 675) {
       <stop offset="100%" stop-color="#38BDF8"/>
     </linearGradient>
   </defs>
-  
+
   <!-- Canvas Background -->
   <rect width="100%" height="100%" fill="url(#bgGrad)"/>
-  
+
   <!-- Grid Accent Lines -->
   <g stroke="rgba(255, 255, 255, 0.05)" stroke-width="1">
     <line x1="0" y1="135" x2="${width}" y2="135"/>
@@ -126,7 +126,6 @@ articles.forEach(art => {
       { text: 'FluxWebP Converter', url: '/#/' },
       { text: 'Online Image Editor', url: '/editor/' },
       { text: 'AI Background Remover', url: '/background-remover/' },
-      { text: 'AI Poster Studio', url: '/poster-studio/' },
       { text: 'Knowledge Center', url: '/blog/' }
     ],
     externalReferences: [

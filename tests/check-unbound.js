@@ -43,11 +43,6 @@ checkFile(
 );
 
 checkFile(
-  'C:\\Users\\Jing\\.gemini\\antigravity\\scratch\\AppWebpConverter\\poster-studio\\index.html',
-  'C:\\Users\\Jing\\.gemini\\antigravity\\scratch\\AppWebpConverter\\poster-studio\\poster-studio.js'
-);
-
-checkFile(
   'C:\\Users\\Jing\\.gemini\\antigravity\\scratch\\AppWebpConverter\\index.html',
   'C:\\Users\\Jing\\.gemini\\antigravity\\scratch\\AppWebpConverter\\app.js'
 );

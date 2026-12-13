@@ -1011,9 +1011,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Poster Studio & Resizer",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Create perfectly sized social banners and thumbnails with pre-configured templates"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -1321,9 +1321,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 7,
     "toolCta": {
-      "toolName": "Poster & Typography Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Create stunning text overlays with gradient scrims and curated font pairings"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -1817,9 +1817,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 7,
     "toolCta": {
-      "toolName": "Sticker & Poster Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Generate custom die-cut sticker outlines and transparent design assets"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -1879,9 +1879,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "AI Poster Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Design high-converting marketing posters with professional AI layouts"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -1910,9 +1910,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "AI Prompt Generator",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Use our curated prompt builder to generate bespoke event artwork"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -1941,9 +1941,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 7,
     "toolCta": {
-      "toolName": "Palette Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Explore curated color harmonies and apply them to your poster designs"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -1972,9 +1972,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Typography Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Experiment with curated font pairing presets in our Poster Studio"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2003,9 +2003,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Thumbnail & Banner Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Create high-converting YouTube thumbnails and podcast covers with pre-sized templates"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2034,9 +2034,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 7,
     "toolCta": {
-      "toolName": "Grid-Based Poster Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Design with precision magnetic snap grids and Rule-of-Thirds overlays"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2065,9 +2065,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Print & Digital Exporter",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Export in both 300 DPI CMYK PDF for print and 72 DPI WebP for the web"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2096,9 +2096,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Layered Poster Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Build complex multi-layer designs with real-time blend modes and texture overlays"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2127,9 +2127,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 7,
     "toolCta": {
-      "toolName": "High-Res Poster Exporter",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Export your posters in 4K WebP, lossless PNG, or print-ready PDF"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2158,9 +2158,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Brand Kit Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Save custom brand kits with locked fonts, colors, and reusable AI templates"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2561,9 +2561,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Catalog Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Assemble cohesive 5-shot product galleries with uniform styling"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {
@@ -2685,9 +2685,9 @@
     "updatedDate": "2026-11-14",
     "readingTime": 8,
     "toolCta": {
-      "toolName": "Banner Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Create high-converting promotional banners with pre-built flash sale templates"
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
+      "ctaText": "Open the Image Editor to continue editing your image."
     },
     "visualCount": 5,
     "heroVisual": {

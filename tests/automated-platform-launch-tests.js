@@ -35,7 +35,6 @@ console.log('Group 1: Route Integrity & Mandatory HTML Shell Elements');
 const MANDATORY_ROUTES = [
   { path: 'index.html', title: 'FluxWebP Pro' },
   { path: 'editor/index.html', title: 'Image Editor' },
-  { path: 'poster-studio/index.html', title: 'AI Poster Studio' },
   { path: 'background-remover/index.html', title: 'AI Background Remover' },
   { path: 'resizer/index.html', title: 'Image Resizer' },
   { path: 'projects/index.html', title: 'My Projects' },
@@ -93,7 +92,6 @@ const sitemapContent = fs.readFileSync(path.join(ROOT_DIR, 'sitemap.xml'), 'utf8
 const EXPECTED_URLS = [
   'https://app-webp-converter.vercel.app/',
   'https://app-webp-converter.vercel.app/editor/',
-  'https://app-webp-converter.vercel.app/poster-studio/',
   'https://app-webp-converter.vercel.app/background-remover/',
   'https://app-webp-converter.vercel.app/resizer/',
   'https://app-webp-converter.vercel.app/projects/',
@@ -109,7 +107,7 @@ EXPECTED_URLS.forEach(url => {
 });
 
 const swContent = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
-assert(swContent.includes('fluxwebp-shell-v6'), 'Service Worker upgraded to fluxwebp-shell-v6');
+assert(swContent.includes('fluxwebp-shell-v18'), 'Service Worker upgraded to fluxwebp-shell-v18');
 assert(swContent.includes('/background-remover/'), 'SW precaches /background-remover/');
 assert(swContent.includes('/resizer/'), 'SW precaches /resizer/');
 assert(swContent.includes('/projects/'), 'SW precaches /projects/');
@@ -124,16 +122,12 @@ console.log('\nGroup 4: Cross-Tool Handoff Contract Keys');
 
 const appJs = fs.readFileSync(path.join(ROOT_DIR, 'app.js'), 'utf8');
 const editorJs = fs.readFileSync(path.join(ROOT_DIR, 'editor/editor.js'), 'utf8');
-const posterJs = fs.readFileSync(path.join(ROOT_DIR, 'poster-studio/poster-studio.js'), 'utf8');
 const bgRemoverHtml = fs.readFileSync(path.join(ROOT_DIR, 'background-remover/index.html'), 'utf8');
 const resizerHtml = fs.readFileSync(path.join(ROOT_DIR, 'resizer/index.html'), 'utf8');
 const projectsHtml = fs.readFileSync(path.join(ROOT_DIR, 'projects/index.html'), 'utf8');
 
 assert(appJs.includes('openItemInBgRemover'), 'app.js implements openItemInBgRemover');
-assert(appJs.includes('openItemInPosterStudio'), 'app.js implements openItemInPosterStudio');
 assert(appJs.includes('openItemInResizer'), 'app.js implements openItemInResizer');
-assert(bgRemoverHtml.includes('fluxwebp_poster_bg_image'), 'background-remover sends cutout to poster studio');
-assert(posterJs.includes('checkTransferredImage'), 'poster-studio reads transferred images');
 assert(resizerHtml.includes('btnEditInEditor'), 'resizer allows sending resized canvas to editor');
 assert(resizerHtml.includes('btnConvertToWebp'), 'resizer allows sending resized canvas to converter');
 assert(projectsHtml.includes('fluxwebp_project_'), 'projects reads poster and editor projects from localStorage');

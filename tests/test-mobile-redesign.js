@@ -169,7 +169,7 @@ async function runMobileTests() {
     await page.click("#mobileToolsTrigger");
     await page.waitForTimeout(300);
 
-    const isSheetOpen = await page.locator("#mobileStudioSheet.open").count();
+    const isSheetOpen = await page.locator("#mobileToolsSheet.open").count();
     const isBackdropShow = await page.locator("#mobileSheetBackdrop.show").count();
     const sheetToolsCount = await page.locator(".sheet-tools-grid .sheet-tool-card").count();
 
@@ -181,7 +181,7 @@ async function runMobileTests() {
     await page.click("#closeMobileSheetBtn");
     await page.waitForTimeout(300);
 
-    const isSheetClosed = await page.locator("#mobileStudioSheet.open").count();
+    const isSheetClosed = await page.locator("#mobileToolsSheet.open").count();
     assert(isSheetClosed === 0, "Mobile studio bottom sheet closed upon tapping close button");
 
     // Test Mobile Navigation to Formats

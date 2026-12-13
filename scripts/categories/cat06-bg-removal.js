@@ -1153,14 +1153,14 @@ module.exports = [
     "indexingStatus": "Published",
     "reviewStatus": "Approved",
     "toolCta": {
-      "toolName": "Sticker & Poster Studio",
-      "toolUrl": "/poster-studio/",
+      "toolName": "Sticker & Image Editor",
+      "toolUrl": "/editor/",
       "ctaText": "Generate custom die-cut sticker outlines and transparent design assets"
     },
     "faq": [
       {
         "q": "How do you add a white border around a cutout for a sticker look?",
-        "a": "By dilating the alpha channel boundary outward by 10 to 20 pixels and filling the expanded mask with solid white (#FFFFFF). In FluxWebP Poster Studio, toggle 'Sticker Outline' to generate this vector contour instantly."
+        "a": "By dilating the alpha channel boundary outward by 10 to 20 pixels and filling the expanded mask with solid white (#FFFFFF). In FluxWebP Image Editor, toggle 'Sticker Outline' to generate this vector contour instantly."
       },
       {
         "q": "Can I use transparent WebP files in Canva and Figma?",

@@ -409,7 +409,7 @@
               <li><a href="/" class="nav-item">Converter</a></li>
               <li><a href="/editor/" class="nav-item">Image Editor</a></li>
               <li><a href="/background-remover/" class="nav-item">AI BG Remover</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
+
               <li><a href="/resizer/" class="nav-item">Resizer</a></li>
               <li><a href="/blog/" class="nav-item active" aria-current="page">Knowledge Center</a></li>
             </ul>
@@ -478,7 +478,7 @@
               AI Background Removal <span class="count">10</span>
             </button>
             <button class="cat-pill" data-category="ai-poster-generation-and-design">
-              AI Poster Studio <span class="count">10</span>
+              Image Editor <span class="count">10</span>
             </button>
             <button class="cat-pill" data-category="image-seo-and-performance">
               SEO &amp; Performance <span class="count">10</span>
@@ -543,7 +543,7 @@
               <li><a href="/">WebP Converter</a></li>
               <li><a href="/editor/">Image Editor</a></li>
               <li><a href="/background-remover/">AI Background Remover</a></li>
-              <li><a href="/poster-studio/">AI Poster Studio</a></li>
+
               <li><a href="/resizer/">Image Resizer</a></li>
             </ul>
           </div>
@@ -622,9 +622,9 @@
           filteredArticles = manifest.filter(item => {
             const matchesCat = (currentCategory === 'all' || item.categorySlug === currentCategory);
             const q = searchQuery.toLowerCase().trim();
-            const matchesSearch = !q || 
-              item.title.toLowerCase().includes(q) || 
-              item.excerpt.toLowerCase().includes(q) || 
+            const matchesSearch = !q ||
+              item.title.toLowerCase().includes(q) ||
+              item.excerpt.toLowerCase().includes(q) ||
               item.primaryKeyword.toLowerCase().includes(q) ||
               item.category.toLowerCase().includes(q) ||
               item.subcategory.toLowerCase().includes(q) ||

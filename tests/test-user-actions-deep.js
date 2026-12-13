@@ -225,60 +225,6 @@ async function run() {
   console.log('Errors during editor:', errors);
   errors.length = 0;
 
-  // TEST 3: POSTER STUDIO WORKFLOW
-  console.log('\n--- 3. Testing Poster Studio Workflow ---');
-  await send('Page.navigate', { url: `http://localhost:${PORT}/poster-studio/` });
-  await delay(1500);
-
-  const test3 = await send('Runtime.evaluate', {
-    expression: `
-      (async () => {
-        const res = {};
-        const canvas = document.getElementById("posterCanvas");
-        res.canvasPresent = !!canvas;
-
-        // Switch to Templates tab
-        const tmplTab = document.querySelector('.rail-btn[data-tab="templates"]');
-        if (tmplTab) {
-          tmplTab.click();
-          res.templatesTabClicked = true;
-        }
-        await new Promise(r => setTimeout(r, 500));
-
-        // Click first template card
-        const card = document.querySelector('.template-card');
-        if (card) {
-          card.click();
-          res.templateLoaded = true;
-        }
-
-        // Switch to presets tab
-        const presetsTab = document.querySelector('.rail-btn[data-tab="presets"]');
-        if (presetsTab) {
-          presetsTab.click();
-          res.presetsTabClicked = true;
-        }
-
-        // Click Export
-        const exportBtn = document.getElementById("btnExportPoster");
-        if (exportBtn) {
-          exportBtn.click();
-          res.exportClicked = true;
-        }
-        await new Promise(r => setTimeout(r, 500));
-        const modal = document.getElementById("exportPosterModal");
-        res.exportModalVisible = modal ? modal.open || !modal.classList.contains('hidden') : false;
-
-        return res;
-      })()
-    `,
-    awaitPromise: true,
-    returnByValue: true
-  });
-  console.log('Poster Studio test result:', test3.result?.value);
-  console.log('Errors during poster studio:', errors);
-  errors.length = 0;
-
   // TEST 4: AI BACKGROUND REMOVER WORKFLOW
   console.log('\n--- 4. Testing AI Background Remover Workflow ---');
   await send('Page.navigate', { url: `http://localhost:${PORT}/background-remover/` });

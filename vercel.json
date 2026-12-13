@@ -80,6 +80,18 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/poster-studio/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-poster-generator/:path*",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/admin/:path*",

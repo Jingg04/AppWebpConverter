@@ -29,13 +29,13 @@
     "id": "va-43-3",
     "index": 3,
     "type": "workflow",
-    "title": "FluxWebP Poster Studio Typography Pipeline",
+    "title": "FluxWebP Image Editor Typography Pipeline",
     "concept": "Step-by-step vector workflow showing text layer addition, font selection, scrim application, and export.",
     "prompt": "Horizontal vector graphic design workflow: 1. Background image canvas, 2. Text tool adding headline and subhead, 3. Selecting paired Google Fonts (Playfair Display + Inter), 4. Enabling smart scrim slider, 5. High-res WebP export. Clean UI icons with royal blue theme.",
     "aspectRatio": "16:9",
     "filename": "typography-overlay-creation-workflow.webp",
-    "altText": "Workflow diagram for adding professional typography overlays in FluxWebP Poster Studio",
-    "caption": "FluxWebP Poster Studio simplifies font pairing and contrast scrims into a fast, intuitive workflow.",
+    "altText": "Workflow diagram for adding professional typography overlays in FluxWebP Image Editor",
+    "caption": "FluxWebP Image Editor simplifies font pairing and contrast scrims into a fast, intuitive workflow.",
     "placement": "Under Gradient Scrim Section"
   },
   {

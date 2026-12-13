@@ -29,13 +29,13 @@
     "id": "va-61-3",
     "index": 3,
     "type": "workflow",
-    "title": "FluxWebP Poster Studio Design Pipeline",
+    "title": "FluxWebP Image Editor Design Pipeline",
     "concept": "Vector UI workflow showing selecting layout grid, generating AI background art, adding typography hierarchy, and exporting 4K poster.",
     "prompt": "Vector design workflow diagram: 1. Selecting 16:9 or 3:4 canvas grid, 2. Generating AI background with prompt engine, 3. Applying typography pairing (Syne + Inter), 4. Adding QR code and brand logo badge, 5. High-res WebP export. Clean UI icons with royal blue theme.",
     "aspectRatio": "16:9",
     "filename": "poster-creation-studio-workflow.webp",
-    "altText": "Workflow diagram for creating professional marketing posters in FluxWebP Poster Studio",
-    "caption": "FluxWebP Poster Studio combines AI visual generation with structured graphic design templates.",
+    "altText": "Workflow diagram for creating professional marketing posters in FluxWebP Image Editor",
+    "caption": "FluxWebP Image Editor combines AI visual generation with structured graphic design templates.",
     "placement": "Under Hero Hook Section"
   },
   {

@@ -111,49 +111,6 @@ server.listen(8193, async () => {
   });
   console.log('Editor Tool Test:', t2.result.value);
 
-  console.log('--- TEST 3: Poster Studio Product Auto Cutout ---');
-  await send('Page.navigate', { url: 'http://localhost:8193/poster-studio/' });
-  await new Promise(r => setTimeout(r, 1200));
-
-  const t3 = await send('Runtime.evaluate', {
-    expression: `
-      (async () => {
-        const engine = window.FluxPosterStudio?.getEngine();
-        if (!engine) return { error: 'No poster studio engine' };
-
-        // Create sample product photo with white background and red box in center
-        const sampleCanvas = document.createElement('canvas');
-        sampleCanvas.width = 400;
-        sampleCanvas.height = 400;
-        const ctx = sampleCanvas.getContext('2d');
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, 400, 400);
-        ctx.fillStyle = '#2563EB';
-        ctx.fillRect(100, 100, 200, 200);
-
-        const blob = await new Promise(r => sampleCanvas.toBlob(r, 'image/png'));
-        const file = new File([blob], 'product.png', { type: 'image/png' });
-
-        const layer = await engine.loadProductImage(file, true);
-        if (!layer || !layer.imageElement) return { error: 'Failed to load product image' };
-
-        const resCanvas = layer.imageElement;
-        const resCtx = resCanvas.getContext('2d');
-        const corner = resCtx.getImageData(10, 10, 1, 1).data;
-        const center = resCtx.getImageData(200, 200, 1, 1).data;
-
-        return {
-          success: true,
-          cornerAlpha: corner[3],
-          centerAlpha: center[3]
-        };
-      })()
-    `,
-    awaitPromise: true,
-    returnByValue: true
-  });
-  console.log('Poster Studio Test:', t3.result.value);
-
   chrome.kill();
   server.close();
   process.exit(0);

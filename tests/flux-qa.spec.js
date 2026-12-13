@@ -146,7 +146,7 @@ async function runTests() {
       if (!isAvifSupported) {
         assert(isDisabled !== null, 'AVIF pill is disabled when AVIF unsupported');
         assert(titleAttr && titleAttr.includes('Not supported in this browser — will save as WebP'), `Tooltip matches required text, got: "${titleAttr}"`);
-        
+
         // Take screenshot of AVIF disabled state
         await avifPill.screenshot({ path: path.join(ROOT_DIR, 'screenshots', 'avif-disabled-state.png') });
       } else {
@@ -362,7 +362,7 @@ async function runTests() {
       assert(initialCount === 2, `Queue has 2 items before navigating, got ${initialCount}`);
 
       // Visit each tool page in sequence
-      const tools = ['/resizer/', '/editor/', '/background-remover/', '/poster-studio/'];
+      const tools = ['/resizer/', '/editor/', '/background-remover/'];
       for (const tool of tools) {
         await page.goto(`http://localhost:${PORT}${tool}`, { waitUntil: 'networkidle' });
         await page.waitForTimeout(300);
@@ -438,33 +438,6 @@ async function runTests() {
       assert(toastText.includes('not an image') || toastText.includes('unsupported'), `Error toast appeared for .txt rejection: "${toastText}"`);
       const queueCount = await page.evaluate(() => document.querySelectorAll('.queue-item').length);
       assert(queueCount === 0, 'Queue remains empty after rejecting .txt file');
-    });
-
-    // -------------------------------------------------------------
-    // Test 12: P0 - Poster Studio Blank Starting State & Export Download
-    // -------------------------------------------------------------
-    await recordTest('P0: Poster Studio Blank Starting State & Reliable Export', async () => {
-      await page.goto(`http://localhost:${PORT}/poster-studio/`, { waitUntil: 'networkidle' });
-      await page.waitForSelector('#posterCanvas', { timeout: 8000 });
-
-      // Verify starting title is NOT hardcoded AeroGlide sneaker
-      const projectTitle = await page.evaluate(() => {
-        const titleEl = document.getElementById('posterProjectTitle');
-        return titleEl ? titleEl.value || titleEl.textContent : '';
-      });
-      assert(!projectTitle.toLowerCase().includes('aeroglide'), `Default starting state is clean/blank (not AeroGlide template), got: "${projectTitle}"`);
-
-      // Verify export function generates downloadable Blob
-      const exportSuccess = await page.evaluate(async () => {
-        if (!window.posterEngine) return false;
-        try {
-          const blob = await window.posterEngine.exportToBlob('image/png', 1, 0.95);
-          return blob instanceof Blob && blob.size > 0;
-        } catch (_) {
-          return false;
-        }
-      });
-      assert(exportSuccess, 'Poster Engine reliably exports non-empty PNG blob');
     });
 
     // -------------------------------------------------------------

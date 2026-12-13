@@ -28,7 +28,6 @@
             <ul class="nav-link-list">
               <li><a href="/" class="nav-item">Converter</a></li>
               <li><a href="/editor/" class="nav-item">Image Editor</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
               <li><a href="/about/" class="nav-item">About</a></li>
               <li><a href="/help/" class="nav-item">Help Center</a></li>
             </ul>
@@ -50,7 +49,7 @@
 
           <div style="background: rgba(37, 99, 235, 0.08); border-left: 4px solid var(--primary-blue); padding: 16px 20px; border-radius: 6px; margin-bottom: 32px;">
             <p style="margin: 0; font-size: 0.95rem; color: var(--text-main); font-weight: 500;">
-              <strong>Summary:</strong> FluxWebP Pro processes your photos locally inside your browser sandbox by default. We do not store, view, or sell your files. When you explicitly use cloud-based AI generation in the Poster Studio, prompt text and selected reference imagery are transmitted securely to designated AI model inference endpoints.
+              <strong>Summary:</strong> FluxWebP Pro processes your photos locally inside your browser sandbox. We do not store, view, or sell your files.
             </p>
           </div>
 
@@ -59,32 +58,22 @@
             The primary tools in FluxWebP Pro—including the <strong>Universal Image Converter</strong>, <strong>Image Compressor</strong>, <strong>Image Resizer</strong>, <strong>Image Editor</strong>, and the <strong>Fast Saliency Background Remover</strong>—operate 100% on your device. File decoding, raster transformations, WebAssembly operations, and format encoding (WebP, PNG, JPEG, AVIF) occur strictly inside your browser's V8 engine and Web Worker threads. Your source images never touch our servers.
           </p>
 
-          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">2. AI Poster Studio &amp; Cloud Inference Disclosure</h2>
-          <p style="margin-bottom: 16px;">
-            When using the <strong>AI Poster Studio</strong> (`/poster-studio/`), you can generate original creative artwork from text prompts. These generations utilize serverless inference connections:
-          </p>
-          <ul style="margin-left: 24px; margin-bottom: 16px;">
-            <li><strong>FLUX.1 Cloud Engine (Default):</strong> Generates visuals based on your text prompt via public inference endpoints without requiring user accounts or storing personal files.</li>
-            <li><strong>Google Imagen 3 &amp; OpenAI DALL-E 3 (Optional BYOK):</strong> When you configure a private API key, requests are routed directly to Google or OpenAI over encrypted TLS connections.</li>
-            <li><strong>Reference Images:</strong> When you upload a product photo for AI compositing, background segmentation is performed client-side on your device first. Only user-approved generation queries are sent externally.</li>
-          </ul>
-
-          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">3. Metadata Sanitization &amp; EXIF Stripping</h2>
+          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">2. Metadata Sanitization &amp; EXIF Stripping</h2>
           <p style="margin-bottom: 16px;">
             To protect your real-world physical location privacy, FluxWebP Pro strips GPS coordinates (latitude, longitude, altitude) by default from all converted images. In the Advanced Settings drawer, you can customize whether camera EXIF metadata (lens, aperture, shutter speed) is retained or stripped.
           </p>
 
-          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">4. Local Browser Storage (LocalStorage)</h2>
+          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">3. Local Browser Storage (LocalStorage)</h2>
           <p style="margin-bottom: 16px;">
-            FluxWebP Pro stores project drafts (<code>.fluxproj</code> and <code>.fluxposter</code> documents), Brand Kits, and conversion history strictly on your device using HTML5 <code>localStorage</code> and <code>IndexedDB</code>. We do not maintain server-side user accounts or cross-device cloud databases. You can permanently wipe all locally cached data at any time by clicking "Purge All Saved Data" in Settings.
+            FluxWebP Pro stores image editor project drafts and conversion history strictly on your device using HTML5 <code>localStorage</code> and <code>IndexedDB</code>. We do not maintain server-side user accounts or cross-device cloud databases. You can permanently wipe all locally cached data at any time by clicking "Purge All Saved Data" in Settings.
           </p>
 
-          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">5. Cookies and Analytics</h2>
+          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">4. Cookies and Analytics</h2>
           <p style="margin-bottom: 16px;">
             We do not use advertising tracking pixels or commercial tracking cookies. Diagnostic metrics (such as page response latency and error status codes) are collected in aggregated, anonymized form to monitor system uptime.
           </p>
 
-          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">6. User Rights &amp; Contact</h2>
+          <h2 style="font-size: 1.3rem; font-weight: 700; margin: 24px 0 12px 0;">5. User Rights &amp; Contact</h2>
           <p style="margin-bottom: 24px;">
             Because we do not store your files or identifiable account profiles on remote servers, your right to erase, inspect, or retrieve your data is instantaneously exercisable on your machine through your browser settings or our built-in purge utility. For questions, reach out via our <a href="/contact/">Contact Page</a>.
           </p>

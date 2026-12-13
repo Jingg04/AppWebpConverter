@@ -572,7 +572,7 @@
               <li><a href="/" class="nav-item">Converter</a></li>
               <li><a href="/editor/" class="nav-item">Image Editor</a></li>
               <li><a href="/background-remover/" class="nav-item">AI BG Remover</a></li>
-              <li><a href="/poster-studio/" class="nav-item">Poster Studio</a></li>
+
               <li><a href="/resizer/" class="nav-item">Resizer</a></li>
               <li><a href="/blog/" class="nav-item active" aria-current="page">Knowledge Center</a></li>
             </ul>
@@ -675,7 +675,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">infographic</span>
@@ -694,7 +694,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">workflow</span>
@@ -713,7 +713,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">comparison</span>
@@ -732,7 +732,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
         </button>
       </div>
     </div>
-  
+
     <div class="visual-asset-block">
       <div class="va-header">
         <span class="va-type-badge">application</span>
@@ -757,12 +757,10 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
         <!-- Contextual Tool CTA Banner -->
         <div class="context-cta" id="contextCta">
           <div>
-            <h3 style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;" id="ctaToolName">High-Res Poster Exporter</h3>
-            <p style="color: var(--text-secondary); margin: 0;" id="ctaDescription">Export your posters in 4K WebP, lossless PNG, or print-ready PDF</p>
+            <h3 style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;" id="ctaToolName">Image Editor</h3>
+            <p style="color: var(--text-secondary); margin: 0;" id="ctaDescription">Open the Image Editor to continue editing your image.</p>
           </div>
-          <a href="/" class="btn btn-primary" id="ctaBtn" href="/poster-studio/" style="background: #2563EB; color: #FFF; padding: 12px 24px; border-radius: 10px; font-weight: 700; text-decoration: none;">
-            Launch Tool
-          </a>
+          <a href="/editor/" class="btn btn-primary" id="ctaBtn">Open Image Editor</a>
         </div>
 
         <!-- FAQ Accordion -->
@@ -780,7 +778,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
         <p style="margin: 0;">If an editor exports only at screen pixel resolution (1x DPR), you get an asset that lacks density for large monitors or physical print. FluxWebP uses a 2x or 4x render multiplier, re-rendering vector text and shapes at 4K or 8K resolution upon export.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>When should I export as PDF instead of WebP?</span>
@@ -790,7 +788,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
         <p style="margin: 0;">Export as PDF/X whenever you are sending the file to a physical commercial print shop. PDF preserves text and shapes as mathematical vectors, allowing infinite magnification with zero pixelation.</p>
       </div>
     </div>
-  
+
     <div class="faq-item">
       <div class="faq-question">
         <span>Why is WebP better than PNG for sharing posters on the web?</span>
@@ -839,7 +837,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
               <li><a href="/">WebP Converter</a></li>
               <li><a href="/editor/">Image Editor</a></li>
               <li><a href="/background-remover/">AI Background Remover</a></li>
-              <li><a href="/poster-studio/">AI Poster Studio</a></li>
+
               <li><a href="/resizer/">Image Resizer</a></li>
             </ul>
           </div>
@@ -911,7 +909,7 @@ const blob = await exportCanvas.convertToBlob({ type: 'image/webp', quality: 0.9
           document.getElementById('breadcrumbTitle').textContent = a.title;
           document.getElementById('articleCatBadge').textContent = a.category;
           document.getElementById('articleH1').textContent = a.h1 || a.title;
-          
+
           if (a.author) {
             document.getElementById('authorName').textContent = a.author.name;
             document.getElementById('authorRole').textContent = a.author.role || 'Image Processing Specialist';

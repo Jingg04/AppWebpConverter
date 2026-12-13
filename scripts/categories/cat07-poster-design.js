@@ -41,8 +41,8 @@ module.exports = [
     "indexingStatus": "Published",
     "reviewStatus": "Approved",
     "toolCta": {
-      "toolName": "AI Poster Studio",
-      "toolUrl": "/poster-studio/",
+      "toolName": "Image Editor",
+      "toolUrl": "/editor/",
       "ctaText": "Design high-converting marketing posters with professional AI layouts"
     },
     "faq": [
@@ -103,12 +103,12 @@ module.exports = [
         "id": "va-061-3",
         "articleId": 61,
         "type": "workflow",
-        "title": "FluxWebP Poster Studio Design Pipeline",
+        "title": "FluxWebP Image Editor Design Pipeline",
         "concept": "Vector UI workflow showing selecting layout grid, generating AI background art, adding typography hierarchy, and exporting 4K poster.",
         "prompt": "Vector design workflow diagram: 1. Selecting 16:9 or 3:4 canvas grid, 2. Generating AI background with prompt engine, 3. Applying typography pairing (Syne + Inter), 4. Adding QR code and brand logo badge, 5. High-res WebP export. Clean UI icons with royal blue theme.",
-        "altText": "Workflow diagram for creating professional marketing posters in FluxWebP Poster Studio",
+        "altText": "Workflow diagram for creating professional marketing posters in FluxWebP Image Editor",
         "filename": "poster-creation-studio-workflow.webp",
-        "caption": "FluxWebP Poster Studio combines AI visual generation with structured graphic design templates.",
+        "caption": "FluxWebP Image Editor combines AI visual generation with structured graphic design templates.",
         "placement": "Under Hero Hook Section",
         "aspectRatio": "16:9",
         "status": "ready"
@@ -181,7 +181,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "AI Prompt Generator",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Use our curated prompt builder to generate bespoke event artwork"
     },
     "faq": [
@@ -191,7 +191,7 @@ module.exports = [
       },
       {
         "q": "Why should I avoid having the AI generate the final text directly?",
-        "a": "Diffusion models treat text as visual brushstrokes rather than typographic glyphs, frequently producing misspelled, garbled letters. The professional workflow is: generate pristine background art with AI, then overlay clean vector typography using HTML5 Canvas or FluxWebP Poster Studio."
+        "a": "Diffusion models treat text as visual brushstrokes rather than typographic glyphs, frequently producing misspelled, garbled letters. The professional workflow is: generate pristine background art with AI, then overlay clean vector typography using HTML5 Canvas or FluxWebP Image Editor."
       },
       {
         "q": "What are the most effective style descriptors for modern posters?",
@@ -243,8 +243,8 @@ module.exports = [
         "articleId": 62,
         "type": "workflow",
         "title": "Two-Stage AI Poster Workflow: Art + Vector Typography",
-        "concept": "Flowchart showing Stage 1 (Generate clean art with negative space) and Stage 2 (Overlay crisp vector typography in Poster Studio).",
-        "prompt": "Vector production workflow: Stage 1: AI Diffusion engine generates pristine background artwork with negative space in upper third; Stage 2: Transferring canvas to FluxWebP Poster Studio to overlay vector typography, date badges, and QR codes. Clean UI badges.",
+        "concept": "Flowchart showing Stage 1 (Generate clean art with negative space) and Stage 2 (Overlay crisp vector typography in Image Editor).",
+        "prompt": "Vector production workflow: Stage 1: AI Diffusion engine generates pristine background artwork with negative space in upper third; Stage 2: Transferring canvas to FluxWebP Image Editor to overlay vector typography, date badges, and QR codes. Clean UI badges.",
         "altText": "Workflow diagram contrasting AI art generation with vector typography compositing",
         "filename": "two-stage-ai-poster-workflow.webp",
         "caption": "The professional two-stage workflow: generate pure art with AI, overlay clean vector typography in editor.",
@@ -320,7 +320,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Palette Studio",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Explore curated color harmonies and apply them to your poster designs"
     },
     "faq": [
@@ -384,7 +384,7 @@ module.exports = [
         "title": "Applying Curated Palettes in FluxWebP Studio",
         "concept": "Vector UI workflow showing 1-click palette swapping instantly recoloring typography, geometric shapes, and gradient scrims.",
         "prompt": "Vector tech UI diagram: Poster design preview with floating palette drawer showing curated schemes (Cyberpunk, Warm Sunset, Swiss Minimalist, Earthy Sage). Clicking 'Warm Sunset' instantly updates background scrim, headline color, and button accents with zero lag. Modern clean UI styling.",
-        "altText": "Workflow showing one-click color palette application inside FluxWebP Poster Studio",
+        "altText": "Workflow showing one-click color palette application inside FluxWebP Image Editor",
         "filename": "color-palette-picker-studio-workflow.webp",
         "caption": "Swap curated palettes across your poster layers in real-time until the harmony is perfect.",
         "placement": "Under Monochromatic Section",
@@ -459,8 +459,8 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Typography Studio",
-      "toolUrl": "/poster-studio/",
-      "ctaText": "Experiment with curated font pairing presets in our Poster Studio"
+      "toolUrl": "/editor/",
+      "ctaText": "Experiment with curated font pairing presets in our Image Editor"
     },
     "faq": [
       {
@@ -523,7 +523,7 @@ module.exports = [
         "title": "Typographic Hierarchy Setup in FluxWebP Studio",
         "concept": "Vector UI workflow showing selecting H1 Display font, setting -2% tight tracking, choosing H2 Sans, and adding loose +15% tracking on dates.",
         "prompt": "Vector software UI diagram: typography editing panel with live sliders for Font Size, Line Height, Tracking (Letter-spacing), and Weight. A poster preview updates in real-time showing tight headline tracking and airy, spaced-out uppercase subheadings. Modern dark mode aesthetic.",
-        "altText": "Workflow diagram for configuring typographic hierarchy and tracking in FluxWebP Poster Studio",
+        "altText": "Workflow diagram for configuring typographic hierarchy and tracking in FluxWebP Image Editor",
         "filename": "typography-hierarchy-tracking-workflow.webp",
         "caption": "Fine-tuning weight and letter tracking turns basic words into sculpted graphic design elements.",
         "placement": "Under Tracking Section",
@@ -598,7 +598,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Thumbnail & Banner Studio",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Create high-converting YouTube thumbnails and podcast covers with pre-sized templates"
     },
     "faq": [
@@ -664,7 +664,7 @@ module.exports = [
         "prompt": "Vector digital workflow: 1. Video frame grab, 2. AI background removal isolating creator face, 3. Toggling white sticker stroke + drop shadow, 4. Adding 3-word bold display text with yellow highlight box, 5. Instant 1280x720 WebP export. Clean modern aesthetic.",
         "altText": "Workflow showing how to create high-converting YouTube thumbnails in FluxWebP Studio",
         "filename": "youtube-thumbnail-production-workflow.webp",
-        "caption": "Create viral, click-worthy YouTube thumbnails and podcast covers in minutes using Poster Studio.",
+        "caption": "Create viral, click-worthy YouTube thumbnails and podcast covers in minutes using Image Editor.",
         "placement": "Under Curiosity Hook Section",
         "aspectRatio": "16:9",
         "status": "ready"
@@ -736,8 +736,8 @@ module.exports = [
     "indexingStatus": "Published",
     "reviewStatus": "Approved",
     "toolCta": {
-      "toolName": "Grid-Based Poster Studio",
-      "toolUrl": "/poster-studio/",
+      "toolName": "Grid-Based Image Editor",
+      "toolUrl": "/editor/",
       "ctaText": "Design with precision magnetic snap grids and Rule-of-Thirds overlays"
     },
     "faq": [
@@ -801,7 +801,7 @@ module.exports = [
         "title": "Magnetic Snap-to-Grid in FluxWebP Studio",
         "concept": "Vector UI workflow showing user dragging headline and photo card, which effortlessly snap into alignment guides with smart distance indicators.",
         "prompt": "Vector software UI diagram: poster canvas showing active magenta smart alignment guides and pixel distance callouts ('32px margin'). Dragging a text layer snaps it magnetically to the column edge with effortless precision. Royal blue modern interface.",
-        "altText": "Workflow showing magnetic snap-to-grid alignment tools inside FluxWebP Poster Studio",
+        "altText": "Workflow showing magnetic snap-to-grid alignment tools inside FluxWebP Image Editor",
         "filename": "snap-to-grid-alignment-workflow.webp",
         "caption": "Magnetic snap grids eliminate guesswork, aligning typography and assets with pixel precision.",
         "placement": "Under Asymmetrical Balance Section",
@@ -876,7 +876,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Print & Digital Exporter",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Export in both 300 DPI CMYK PDF for print and 72 DPI WebP for the web"
     },
     "faq": [
@@ -939,7 +939,7 @@ module.exports = [
         "type": "workflow",
         "title": "Dual-Export Pipeline in FluxWebP Studio",
         "concept": "Flowchart showing one master poster layout exported simultaneously as 300 DPI CMYK PDF for print and 72 DPI WebP for web marketing.",
-        "prompt": "Vector production workflow: 1. Master graphic composition in Poster Studio, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme.",
+        "prompt": "Vector production workflow: 1. Master graphic composition in Image Editor, 2. Forking export: Path A compiles 300 DPI vector PDF with embedded fonts and bleeds; Path B compresses into lightweight 85KB sRGB WebP file for social feeds. Clean UI icons with blue and green theme.",
         "altText": "Workflow showing dual export of 300 DPI print-ready PDF and lightweight 72 DPI web WebP file",
         "filename": "dual-export-print-pdf-web-webp-workflow.webp",
         "caption": "Export production-ready 300 DPI print PDFs and ultra-fast 72 DPI web assets from a single project.",
@@ -1014,8 +1014,8 @@ module.exports = [
     "indexingStatus": "Published",
     "reviewStatus": "Approved",
     "toolCta": {
-      "toolName": "Layered Poster Studio",
-      "toolUrl": "/poster-studio/",
+      "toolName": "Layered Image Editor",
+      "toolUrl": "/editor/",
       "ctaText": "Build complex multi-layer designs with real-time blend modes and texture overlays"
     },
     "faq": [
@@ -1079,7 +1079,7 @@ module.exports = [
         "title": "Layer Management & Z-Index Reordering in FluxWebP",
         "concept": "Vector UI workflow showing dragging layers in the side panel, changing blend modes, and adjusting opacity sliders.",
         "prompt": "Vector software UI diagram: Layer panel showing draggable layer items (Paper Grain, Headline Text, Badge, Base Photo) with eye icons for visibility, padlock icons for locking, and blend mode dropdown set to 'Overlay 15%'. Clean modern software aesthetic.",
-        "altText": "Workflow showing layer management and blend mode adjustments inside FluxWebP Poster Studio",
+        "altText": "Workflow showing layer management and blend mode adjustments inside FluxWebP Image Editor",
         "filename": "layer-management-blend-mode-workflow.webp",
         "caption": "Reorder layers, adjust opacities, and assign blend modes with real-time hardware-accelerated feedback.",
         "placement": "Under Layer 5 Section",
@@ -1154,7 +1154,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "High-Res Poster Exporter",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Export your posters in 4K WebP, lossless PNG, or print-ready PDF"
     },
     "faq": [
@@ -1293,7 +1293,7 @@ module.exports = [
     "reviewStatus": "Approved",
     "toolCta": {
       "toolName": "Brand Kit Studio",
-      "toolUrl": "/poster-studio/",
+      "toolUrl": "/editor/",
       "ctaText": "Save custom brand kits with locked fonts, colors, and reusable AI templates"
     },
     "faq": [
