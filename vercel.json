@@ -82,7 +82,7 @@
   ],
   "redirects": [
     {
-      "source": "/editor",
+      "source": "/editor/",
       "destination": "/",
       "permanent": true
     },
