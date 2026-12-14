@@ -4090,7 +4090,7 @@
               this._lastPreviewDrawMs = nowMs;
               const sourceWidth = Math.max(1, Number(progressInfo.previewCanvas.width) || 320);
               const sourceHeight = Math.max(1, Number(progressInfo.previewCanvas.height) || 180);
-              const previewScale = Math.min(1, 320 / sourceWidth, 320 / sourceHeight);
+              const previewScale = Math.min(1, 960 / sourceWidth, 540 / sourceHeight);
               const previewWidth = Math.max(1, Math.round(sourceWidth * previewScale));
               const previewHeight = Math.max(1, Math.round(sourceHeight * previewScale));
               if (d.progressCanvas.width !== previewWidth || d.progressCanvas.height !== previewHeight) {
