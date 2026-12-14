@@ -115,6 +115,84 @@
   --max-width: 1280px;
 }
 
+/* A focused converter picker: clear descriptions on phones and two balanced cards on wide screens. */
+.mobile-bottom-sheet .converter-tools-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px;
+  max-height: calc(85dvh - 120px);
+}
+
+.mobile-bottom-sheet .converter-tool-card {
+  min-height: 104px;
+  padding: 16px 18px;
+  gap: 16px;
+  border-radius: 20px;
+  text-align: left;
+  background: linear-gradient(135deg, var(--bg-subtle), var(--bg-surface));
+}
+
+.mobile-bottom-sheet .converter-tool-card .sheet-tool-icon {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+}
+
+.mobile-bottom-sheet .converter-tool-card .sheet-tool-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.mobile-bottom-sheet .converter-tool-card .sheet-tool-title {
+  justify-content: flex-start;
+  font-size: 0.96rem;
+  text-align: left;
+}
+
+.mobile-bottom-sheet .converter-tool-card .sheet-tool-desc {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.mobile-bottom-sheet .converter-tool-card::after {
+  content: "Open →";
+  flex: 0 0 auto;
+  color: var(--primary-blue);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mobile-bottom-sheet .converter-tool-card:focus-visible {
+  outline: 3px solid var(--primary-blue);
+  outline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .mobile-bottom-sheet .converter-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .mobile-bottom-sheet .converter-tools-grid .converter-tool-card {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+  }
+
+  .mobile-bottom-sheet .converter-tools-grid .converter-tool-card .sheet-tool-title {
+    justify-content: flex-start;
+    font-size: 0.92rem;
+  }
+
+  .mobile-bottom-sheet .converter-tools-grid .converter-tool-card .sheet-tool-desc {
+    display: block;
+    font-size: 0.76rem;
+  }
+}
+
 /* ======================================================== */
 /* 02. DARK THEME TOKENS                                    */
 /* ======================================================== */

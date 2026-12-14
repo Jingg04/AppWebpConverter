@@ -96,16 +96,27 @@ async function runTests() {
   assert(typeof transcoderModule.HANDBRAKE_PRESETS === "object", "HANDBRAKE_PRESETS object exists");
   assert(Array.isArray(transcoderModule.HANDBRAKE_PRESET_CATEGORIES), "HANDBRAKE_PRESET_CATEGORIES array exists");
   assert(transcoderModule.HANDBRAKE_PRESET_CATEGORIES.length === 5, `Has 5 preset categories (found ${transcoderModule.HANDBRAKE_PRESET_CATEGORIES.length})`);
-  assert(Object.keys(transcoderModule.HANDBRAKE_PRESETS).length === 22, `Has 22 presets including 4K presets (found ${Object.keys(transcoderModule.HANDBRAKE_PRESETS).length})`);
+  assert(Object.keys(transcoderModule.HANDBRAKE_PRESETS).length === 24, `Has 24 presets including 8K and 120 FPS presets (found ${Object.keys(transcoderModule.HANDBRAKE_PRESETS).length})`);
 
   // Verify preset keys
   const presets = transcoderModule.HANDBRAKE_PRESETS;
   assert(presets["hb-4k-hq"] && presets["hb-4k-hq"].resolution === "4k" && presets["hb-4k-hq"].width === 3840 && presets["hb-4k-hq"].height === 2160, "hb-4k-hq preset configured for 4K MP4 (3840x2160)");
   assert(presets["hb-4k-60fps"] && presets["hb-4k-60fps"].resolution === "4k" && presets["hb-4k-60fps"].fps === 60, "hb-4k-60fps preset configured for 4K 60fps MP4");
+  assert(presets["hb-8k-hq"] && presets["hb-8k-hq"].resolution === "8k" && presets["hb-8k-hq"].width === 7680 && presets["hb-8k-hq"].height === 4320, "8K preset configured for 7680x4320 output");
+  assert(presets["hb-120fps"] && presets["hb-120fps"].fps === 120, "120 FPS preset configured for high-frame-rate WebM output");
   assert(presets["web-4k"] && presets["web-4k"].resolution === "4k" && presets["web-4k"].codec === "vp9" && presets["web-4k"].width === 3840, "web-4k preset configured for 4K VP9 WebM");
   assert(presets["web-1080p"] && presets["web-1080p"].codec === "vp9", "web-1080p preset configured for VP9");
   assert(presets["web-720p"] && presets["web-720p"].resolution === "720p", "web-720p preset configured for 720p");
   assert(presets["discord-25mb"] && presets["discord-25mb"].targetSizeMB === 24.0, "discord-25mb preset configured for 24MB target");
+
+  const dims8k = transcoderModule.resolveOutputDimensions({ width: 1920, height: 1080 }, { resolution: "8k", maintainAspect: true });
+  assert(dims8k.width === 7680 && dims8k.height === 4320, `8K resolution resolves to 7680x4320 (got ${dims8k.width}x${dims8k.height})`);
+  const plan8k120 = transcoderModule.calculateCompressionPlan({
+    qualityMode: "crf", crf: 24, width: 7680, height: 4320, fps: 120,
+    codec: "av1", audioCodec: "opus", audioBitrateKbps: 192
+  }, 10);
+  assert(plan8k120.width === 7680 && plan8k120.height === 4320 && plan8k120.fps === 120, `8K 120 FPS plan preserves requested dimensions and cadence (got ${plan8k120.width}x${plan8k120.height} @ ${plan8k120.fps})`);
+  assert(plan8k120.videoBitrateBps > 0 && plan8k120.videoBitrateBps <= 250000000, `8K 120 FPS bitrate remains within the 250 Mbps encoder limit (${plan8k120.videoBitrateBps} bps)`);
 
   // Verify Authentic HandBrake Core Presets (extracted from official HandBrake hb.dll)
   assert(presets["hb-fast-1080p"] && presets["hb-fast-1080p"].crf === 22, "HandBrake Fast 1080p30 preset configured (RF 22)");
@@ -214,7 +225,12 @@ async function runTests() {
 
     // Verify All Presets are rendered by default
     const presetPillCount = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(presetPillCount === 22, `HandBrake presets bar rendered all ${presetPillCount} preset pills`);
+    assert(presetPillCount === 24, `HandBrake presets bar rendered all ${presetPillCount} preset pills`);
+    assert(await page.locator("#hbResolutionSelect option[value='8k']").count() === 1, "Resolution options include 8K UHD");
+    assert(await page.locator("#hbFpsSelect option[value='120']").count() === 1, "Frame-rate options include 120 FPS");
+    assert(await page.locator("#hbEncodingModeSelect option[value='memory-saver']").count() === 1, "Conversion mode includes long-video Memory Saver");
+    const menuOptions = await page.locator("#mobileToolsSheet .converter-tool-card").count();
+    assert(menuOptions === 2, `Converter menu exposes only image and video converters (got ${menuOptions} options)`);
 
     // Test Category Filtering: Click ⚡ 1–2GB Compressor
     await page.click("#hbPresetCategories button[data-category='100mb']");
@@ -238,7 +254,7 @@ async function runTests() {
     await page.click("#hbPresetCategories button[data-category='all']");
     await page.waitForTimeout(100);
     const countAll = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(countAll === 22, `All Presets restores full list of 22 presets (got ${countAll})`);
+    assert(countAll === 24, `All Presets restores full list of 24 presets (got ${countAll})`);
 
     // Verify Dropzone and Load Sample Video button exist
     const dropzoneExists = await page.locator("#hbDropzone").count();
@@ -549,6 +565,37 @@ async function runTests() {
     });
     assert(res4k60Mp4.err === null && res4k60Mp4.w === 3840 && res4k60Mp4.h === 2160 && res4k60Mp4.dur > 0.5, `4K 60FPS MP4 transcode produces 3840x2160 video (w=${res4k60Mp4.w}, h=${res4k60Mp4.h}, dur=${res4k60Mp4.dur})`);
 
+    // Exercise the chunked browser-storage route used for long clips.
+    await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
+    await page.evaluate(() => {
+      for (const [id, value] of [["hbResolutionSelect", "720p"], ["hbFpsSelect", "30"], ["hbEncodingModeSelect", "memory-saver"]]) {
+        const select = document.getElementById(id);
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    await page.click("#hbBtnStartTranscode");
+    await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 45000 });
+    const memorySaverResult = await page.evaluate(async () => {
+      const player = document.getElementById("hbOutputVideoPlayer");
+      await new Promise((resolve) => {
+        if (player.readyState >= 2 || player.error) return resolve();
+        player.onloadeddata = resolve;
+        setTimeout(resolve, 5000);
+      });
+      await player.play();
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      player.pause();
+      return {
+        error: player.error?.message || null,
+        width: player.videoWidth,
+        height: player.videoHeight,
+        time: player.currentTime,
+        type: document.getElementById("hbOutputDownload")?.getAttribute("download") || ""
+      };
+    });
+    assert(memorySaverResult.error === null && memorySaverResult.width === 1280 && memorySaverResult.height === 720 && memorySaverResult.time > 0.05, `Memory Saver chunked output plays at 1280x720 (w=${memorySaverResult.width}, h=${memorySaverResult.height}, t=${memorySaverResult.time.toFixed(2)}s)`);
+
     // Test 2.4d: Dropping a >50MB 4K video onto #/converter routes to #/video instead of hitting 50MB image error
     console.log("\n--- Phase 5d: #/converter Large (>50MB) 4K Video Drop Routing ---");
     page.on("dialog", (dlg) => dlg.dismiss().catch(() => {}));
@@ -575,11 +622,13 @@ async function runTests() {
     assert(standaloneTitle.includes("HandBrake Web"), `Standalone page loaded with title: ${standaloneTitle}`);
 
     const standalonePresetsCount = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(standalonePresetsCount === 22, `Standalone page rendered all ${standalonePresetsCount} presets`);
+    assert(standalonePresetsCount === 24, `Standalone page rendered all ${standalonePresetsCount} presets`);
 
     const standaloneHas4k = await page.locator("#hbResolutionSelect option[value='4k']").count();
+    const standaloneHas8k = await page.locator("#hbResolutionSelect option[value='8k']").count();
+    const standaloneHas120fps = await page.locator("#hbFpsSelect option[value='120']").count();
     const standaloneHasAudioSelect = await page.locator("#hbAudioCodecSelect").count();
-    assert(standaloneHas4k === 1 && standaloneHasAudioSelect === 1, "Standalone page has 4k resolution option and valid Audio tab panel");
+    assert(standaloneHas4k === 1 && standaloneHas8k === 1 && standaloneHas120fps === 1 && standaloneHasAudioSelect === 1, "Standalone page has 4K/8K, 120 FPS options, and valid Audio tab panel");
 
     const standaloneCatCount = await page.locator("#hbPresetCategories .hb-cat-pill").count();
     assert(standaloneCatCount === 5, `Standalone page rendered ${standaloneCatCount} category tabs`);

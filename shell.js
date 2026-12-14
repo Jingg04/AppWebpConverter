@@ -169,11 +169,11 @@
           </div>
           <span class="mobile-nav-label">History</span>
         </a>
-        <button type="button" class="mobile-nav-item mobile-tools-trigger${activeKey === "tools" ? " active" : ""}" id="mobileToolsTrigger" aria-label="Tools &amp; More" aria-expanded="false" aria-controls="mobileToolsSheet">
+        <button type="button" class="mobile-nav-item mobile-tools-trigger${activeKey === "tools" ? " active" : ""}" id="mobileToolsTrigger" aria-label="Converters" aria-expanded="false" aria-controls="mobileToolsSheet">
           <div class="mobile-nav-icon-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
           </div>
-          <span class="mobile-nav-label">Tools</span>
+          <span class="mobile-nav-label">Convert</span>
         </button>
       `;
       document.body.appendChild(nav);
@@ -200,80 +200,22 @@
         <div class="sheet-drag-handle-bar"><div class="sheet-drag-handle"></div></div>
         <div class="sheet-header">
           <div class="sheet-title-group">
-            <h2 id="mobileSheetTitle" class="sheet-title">Tools &amp; More</h2>
-            <p class="sheet-sub">Client-side creative &amp; multimedia suite</p>
+            <h2 id="mobileSheetTitle" class="sheet-title">Converters</h2>
+            <p class="sheet-sub">Convert images and video in your browser</p>
           </div>
-          <button type="button" class="icon-btn sheet-close-btn" id="closeMobileSheetBtn" aria-label="Close tools menu">
+          <button type="button" class="icon-btn sheet-close-btn" id="closeMobileSheetBtn" aria-label="Close converters menu">
             <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
-        <div class="sheet-tools-grid">
-          <a href="/video-transcoder/" class="sheet-tool-card">
+        <div class="sheet-tools-grid converter-tools-grid">
+          <a href="/#/converter" class="sheet-tool-card converter-tool-card">
+            <div class="sheet-tool-icon icon-blue"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg></div>
+            <div class="sheet-tool-info"><div class="sheet-tool-title">Image Converter <span class="badge badge-blue badge-xs">WebP/AVIF</span></div><div class="sheet-tool-desc">Convert and compress image files</div></div>
+          </a>
+          <a href="/video-transcoder/" class="sheet-tool-card converter-tool-card">
             <div class="sheet-tool-icon icon-orange"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">HandBrake Video <span class="badge badge-orange badge-xs">MP4/WebM</span></div>
-              <div class="sheet-tool-desc">1–2GB to under 100MB video compressor</div>
-            </div>
+            <div class="sheet-tool-info"><div class="sheet-tool-title">Video Converter <span class="badge badge-orange badge-xs">MP4/WebM</span></div><div class="sheet-tool-desc">Convert short and long video files</div></div>
           </a>
-          <a href="/editor/" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-blue"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">Image Editor <span class="badge badge-blue badge-xs">PRO</span></div>
-              <div class="sheet-tool-desc">Full raster editor, filters &amp; crop</div>
-            </div>
-          </a>
-          <a href="/background-remover/" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-purple"><svg viewBox="0 0 24 24"><path d="M12 2L9.5 7.5 4 10l5.5 2.5L12 18l2.5-5.5L20 10l-5.5-2.5L12 2z"></path></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">AI Background Remover</div>
-              <div class="sheet-tool-desc">Instant transparent cutout PNG</div>
-            </div>
-          </a>
-          <a href="/resizer/" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-amber"><svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">Batch Resizer</div>
-              <div class="sheet-tool-desc">Dimensions &amp; aspect-ratio presets</div>
-            </div>
-          </a>
-          <a href="/projects/" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-slate"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">Saved Projects</div>
-              <div class="sheet-tool-desc">Local IndexedDB drafts &amp; sessions</div>
-            </div>
-          </a>
-          <a href="/#/api" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-sky"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">Developer JavaScript SDK</div>
-              <div class="sheet-tool-desc">Integrate on-device conversion API</div>
-            </div>
-          </a>
-          <a href="/blog/" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-indigo"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">Guides &amp; Knowledge Base</div>
-              <div class="sheet-tool-desc">Codec tutorials &amp; Core Web Vitals</div>
-            </div>
-          </a>
-          <a href="/#/trust" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-rose"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">Trust &amp; Privacy Center</div>
-              <div class="sheet-tool-desc">100% On-device security verification</div>
-            </div>
-          </a>
-          <a href="/help/" class="sheet-tool-card">
-            <div class="sheet-tool-icon icon-teal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-            <div class="sheet-tool-info">
-              <div class="sheet-tool-title">Help &amp; Documentation</div>
-              <div class="sheet-tool-desc">Keyboard shortcuts, formats, guides</div>
-            </div>
-          </a>
-        </div>
-        <div class="sheet-footer">
-          <a href="/" class="btn btn-primary btn-full">Open Universal Converter</a>
         </div>
       `;
       document.body.appendChild(sheet);

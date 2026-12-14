@@ -3,7 +3,7 @@
  * Strategy: Network-First with Offline Cache Fallback for dynamic updates.
  * Bypasses in-memory Blobs, API requests, and user conversion files.
  */
-const CACHE_NAME = "fluxwebp-shell-v18";
+const CACHE_NAME = "fluxwebp-shell-v19";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -18,10 +18,6 @@ const CORE_ASSETS = [
   "/screenshot-desktop.png",
   "/video-transcoder/",
   "/video-transcoder/index.html",
-  "/editor/",
-  "/editor/index.html",
-  "/editor/editor.css",
-  "/editor/editor.js",
   "/editor/bg-remover.js",
   "/background-remover/",
   "/background-remover/index.html",

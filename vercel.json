@@ -82,6 +82,16 @@
   ],
   "redirects": [
     {
+      "source": "/editor",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/editor/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/poster-studio/:path*",
       "destination": "/",
       "permanent": true
