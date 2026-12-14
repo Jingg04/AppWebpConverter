@@ -265,7 +265,7 @@
       name: "8K UHD (AV1 WebM)",
       category: "web",
       badge: "8K UHD",
-      description: "7680×4320 AV1 WebM at 30 FPS. Requires a browser and device with a supported 8K encoder.",
+      description: "7680×4320 AV1 WebM at 30 FPS. Tries supported hardware and software encoders; software may be much slower.",
       format: "webm",
       codec: "av1",
       resolution: "8k",
@@ -285,7 +285,7 @@
       name: "1080p120 High Frame Rate (AV1)",
       category: "web",
       badge: "120 FPS",
-      description: "Smooth 1920×1080 AV1 WebM at 120 FPS. High frame rates depend on browser encoder support and source footage cadence.",
+      description: "1920×1080 AV1 WebM at 120 FPS. Tries supported hardware and software encoders; lower-rate source frames are duplicated.",
       format: "webm",
       codec: "av1",
       resolution: "1080p",
@@ -2364,6 +2364,38 @@
         return { supported: true, result, wcConfigs };
       };
 
+      const resetDecodeVideo = async () => {
+        this._cleanupDecodeVideo(decodeVideo);
+        activeDecode = await this._createIsolatedDecodeVideo(startTime);
+        decodeVideo = activeDecode.decodeVideo;
+        hasAudioTrack = activeDecode.hasAudioTrack;
+      };
+
+      const runWithSoftwareRetry = async () => {
+        let pass = null;
+        let primaryError = null;
+        try {
+          pass = await runWebCodecsPass(false);
+        } catch (err) {
+          if (this.isAborted) throw err;
+          primaryError = err;
+          console.warn("WebCodecs primary encoder failed; trying software encoding:", err);
+        }
+
+        if (pass?.supported) return pass;
+        if (primaryError) await resetDecodeVideo();
+
+        try {
+          pass = await runWebCodecsPass(true);
+          if (pass.supported) return pass;
+        } catch (err) {
+          if (this.isAborted) throw err;
+          console.warn("WebCodecs software encoder failed:", err);
+          await resetDecodeVideo();
+        }
+        return { supported: false, result: null, wcConfigs: null };
+      };
+
       const chooseSupportedFallback = async () => {
         const requestedWidth = outWidth;
         const requestedHeight = outHeight;
@@ -2412,7 +2444,7 @@
               recorderFallback = candidate;
             }
 
-            const candidateConfig = await selectWebCodecsConfig({
+            const candidateArgs = {
               format: requestedFormat,
               codec: requestedCodec,
               width: candidate.width,
@@ -2424,6 +2456,10 @@
               audioBps: candidate.plan.audioBitrateBps,
               audioSampleRate: 48000,
               audioChannels: 2
+            };
+            const candidateConfig = await selectWebCodecsConfig(candidateArgs) || await selectWebCodecsConfig({
+              ...candidateArgs,
+              forceSoftware: true
             });
             if (candidateConfig) return candidate;
           }
@@ -2441,55 +2477,24 @@
         };
       };
 
-      try {
-        let primaryPass = await runWebCodecsPass(false);
-        if (!primaryPass.supported && (outWidth * outHeight > 3840 * 2160 || targetFps > 60)) {
-          const requestedLabel = `${outWidth}×${outHeight} at ${targetFps} FPS`;
-          const fallback = await chooseSupportedFallback();
-          plan = fallback.plan;
-          outWidth = plan.width;
-          outHeight = plan.height;
-          targetFps = plan.fps;
-          options.resolution = fallback.resolution;
-          options.width = outWidth;
-          options.height = outHeight;
-          options.fps = targetFps;
-          options.compatibilityNotice = `This browser could not encode ${requestedLabel}. Converted at ${outWidth}×${outHeight} and ${targetFps} FPS instead.`;
-          primaryPass = await runWebCodecsPass(false);
-        }
-        if (primaryPass.supported) {
-          usedWebCodecs = true;
-          finalResult = primaryPass.result;
-        }
-      } catch (wcErr) {
-        if (this.isAborted) {
-          this._cleanupDecodeVideo(decodeVideo);
-          throw wcErr;
-        }
-        if (outWidth * outHeight > 3840 * 2160 || targetFps > 60) {
-          this._cleanupDecodeVideo(decodeVideo);
-          throw new Error(`This browser or device could not configure an encoder for ${outWidth}×${outHeight} at ${targetFps} FPS. Try WebM with AV1 or VP9, or lower the resolution or frame rate.`);
-        }
-        console.warn("WebCodecs primary path error; retrying software WebCodecs before fallback:", wcErr);
-        usedWebCodecs = false;
-        this._cleanupDecodeVideo(decodeVideo);
-        activeDecode = await this._createIsolatedDecodeVideo(startTime);
-        decodeVideo = activeDecode.decodeVideo;
-        hasAudioTrack = activeDecode.hasAudioTrack;
-        try {
-          const swPass = await runWebCodecsPass(true);
-          if (swPass.supported) {
-            usedWebCodecs = true;
-            finalResult = swPass.result;
-          }
-        } catch (swErr) {
-          if (this.isAborted) {
-            this._cleanupDecodeVideo(decodeVideo);
-            throw swErr;
-          }
-          console.warn("WebCodecs software retry failed; falling back to MediaRecorder:", swErr);
-          usedWebCodecs = false;
-        }
+      let primaryPass = await runWithSoftwareRetry();
+      if (!primaryPass.supported && (outWidth * outHeight > 3840 * 2160 || targetFps > 60)) {
+        const requestedLabel = `${outWidth}×${outHeight} at ${targetFps} FPS`;
+        const fallback = await chooseSupportedFallback();
+        plan = fallback.plan;
+        outWidth = plan.width;
+        outHeight = plan.height;
+        targetFps = plan.fps;
+        options.resolution = fallback.resolution;
+        options.width = outWidth;
+        options.height = outHeight;
+        options.fps = targetFps;
+        options.compatibilityNotice = `This browser could not encode ${requestedLabel} with its available hardware or software encoders. Converted at ${outWidth}×${outHeight} and ${targetFps} FPS instead.`;
+        primaryPass = await runWithSoftwareRetry();
+      }
+      if (primaryPass.supported) {
+        usedWebCodecs = true;
+        finalResult = primaryPass.result;
       }
 
       if (!usedWebCodecs) {
@@ -3638,11 +3643,11 @@
       const resolution = d.resolutionSelect?.value || "1080p";
       if (d.fpsSupportHint) {
         if (resolution === "8k" && selectedFps >= 120) {
-          d.fpsSupportHint.textContent = "8K at 120 FPS is an extreme workload; this browser must expose a matching encoder before conversion can start.";
+          d.fpsSupportHint.textContent = "8K at 120 FPS is an extreme workload. The converter tries hardware, then software; if neither supports it, Auto uses the highest supported profile.";
         } else if (resolution === "8k") {
-          d.fpsSupportHint.textContent = "8K encoding is device-dependent. WebM with AV1 or VP9 is the best option when supported.";
+          d.fpsSupportHint.textContent = "8K is device-dependent. The converter tries hardware and software AV1/VP9 encoders; software may take much longer.";
         } else if (selectedFps >= 120) {
-          d.fpsSupportHint.textContent = "120 FPS is checked against your browser encoder. Frames are duplicated when the source has a lower frame rate.";
+          d.fpsSupportHint.textContent = "120 FPS is checked against hardware and software encoders. Frames are duplicated when the source has a lower frame rate.";
         } else {
           d.fpsSupportHint.textContent = "The browser checks encoder support for high-resolution settings before conversion.";
         }

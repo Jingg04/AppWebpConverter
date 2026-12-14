@@ -608,8 +608,10 @@ async function runTests() {
     await page.selectOption("#hbPresetSelect", "mp4-100mb");
     await page.evaluate(() => {
       const encoder = window.VideoEncoder;
+      window.__softwareEncoderAttempts = 0;
       window.__originalVideoEncoderIsConfigSupported = encoder.isConfigSupported;
       encoder.isConfigSupported = async (config) => {
+        if (config.hardwareAcceleration === "prefer-software") window.__softwareEncoderAttempts++;
         if (config.width * config.height > 3840 * 2160 || config.framerate > 60) return { supported: false };
         return window.__originalVideoEncoderIsConfigSupported.call(encoder, config);
       };
@@ -631,7 +633,8 @@ async function runTests() {
       resolution: document.getElementById("hbResolutionSelect")?.value,
       fps: document.getElementById("hbFpsSelect")?.value,
       notice: document.getElementById("hbCompatibilityNotice")?.textContent,
-      error: document.getElementById("hbTranscodeError")?.textContent
+      error: document.getElementById("hbTranscodeError")?.textContent,
+      softwareEncoderAttempts: window.__softwareEncoderAttempts
     }));
     await page.evaluate(() => {
       const encoder = window.VideoEncoder;
@@ -641,6 +644,7 @@ async function runTests() {
       }
     });
     assert(compatibilityFallback.width === 3840 && compatibilityFallback.height === 2160 && compatibilityFallback.resolution === "4k" && compatibilityFallback.fps === "60", `Unsupported 8K/120 request falls back to 4K/60 (got ${compatibilityFallback.width}x${compatibilityFallback.height} @ ${compatibilityFallback.fps})`);
+    assert(compatibilityFallback.softwareEncoderAttempts > 0, "8K/120 conversion tries software encoders before lowering the profile");
     assert(compatibilityFallback.notice.includes("could not encode") && compatibilityFallback.error === "", "Compatibility fallback explains the adjusted output without an error dialog");
 
     // Exercise the chunked browser-storage route used for long clips.
