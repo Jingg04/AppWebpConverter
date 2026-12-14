@@ -180,6 +180,17 @@ async function runTests() {
   const plan4k60 = transcoderModule.calculateCompressionPlan({ qualityMode: "crf", crf: 21, width: 3840, height: 2160, fps: 60, codec: "h264" }, 60);
   assert(plan4k60.videoBitrateBps >= 28000000, `4K60 CRF 21 allocates >= 28 Mbps (${Math.round(plan4k60.videoBitrateBps / 1000)} kbps)`);
 
+  const compact4k60UsesTimestampedMode = transcoderModule.shouldUseAutoLongVideoMode({
+    encodingMode: "auto", isAudioOnly: false, clipDuration: 300,
+    estimatedOutputBytes: 95 * 1024 * 1024, width: 3840, height: 2160, fps: 60, qualityMode: "target-size"
+  });
+  assert(compact4k60UsesTimestampedMode === false, "5-minute 4K60 target-size output avoids real-time capture mode");
+  const oversized4k60UsesMemorySaver = transcoderModule.shouldUseAutoLongVideoMode({
+    encodingMode: "auto", isAudioOnly: false, clipDuration: 300,
+    estimatedOutputBytes: 700 * 1024 * 1024, width: 3840, height: 2160, fps: 60, qualityMode: "crf"
+  });
+  assert(oversized4k60UsesMemorySaver === true, "Large long-form 4K60 output keeps bounded-memory mode");
+
   // 2. Playwright Browser Tests
   console.log("\n--- Phase 2: In-Browser Navigation & Transcoder UI Tests ---");
   const server = await startServer();
@@ -534,14 +545,63 @@ async function runTests() {
     const res4k60Mp4 = await page.evaluate(async () => {
       const v2 = document.getElementById("hbOutputVideoPlayer");
       await new Promise((r) => { if (v2.readyState >= 2 || v2.error) return r(); setTimeout(r, 4000); v2.onloadeddata = r; });
+      const lastResult = window.FluxVideoTranscoder?.getInstance()?.engine?.lastResult;
+      const outputBlob = lastResult?.blob;
+      const timestamps = { frameCount: 0, frameDelta: 0, timelineKind: "" };
+      if (outputBlob) {
+        const buffer = await outputBlob.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const view = new DataView(buffer);
+        const text = new TextDecoder("latin1").decode(bytes);
+        // Regular MP4 stores sample timing in stts; MediaRecorder often emits
+        // fragmented MP4 with an empty stts and per-fragment trun sample counts.
+        let sttsType = text.indexOf("stts");
+        while (sttsType >= 4 && timestamps.frameCount === 0) {
+          const boxStart = sttsType - 4;
+          if (sttsType + 12 < buffer.byteLength) {
+            const entryCount = view.getUint32(boxStart + 12);
+            for (let i = 0; i < entryCount; i++) {
+              const runOffset = boxStart + 16 + i * 8;
+              if (runOffset + 8 > buffer.byteLength) break;
+              timestamps.frameCount += view.getUint32(runOffset);
+              if (timestamps.frameDelta === 0) timestamps.frameDelta = view.getUint32(runOffset + 4);
+            }
+            if (timestamps.frameCount > 0) timestamps.timelineKind = "stts";
+          }
+          sttsType = text.indexOf("stts", sttsType + 4);
+        }
+        if (timestamps.frameCount === 0) {
+          // In fragmented MP4, pair each traf's trun with its tfhd track id.
+          const trafPositions = [];
+          for (let pos = text.indexOf("traf"); pos >= 4; pos = text.indexOf("traf", pos + 4)) trafPositions.push(pos);
+          for (let i = 0; i < trafPositions.length; i++) {
+            const start = trafPositions[i] + 4;
+            const end = trafPositions[i + 1] || text.length;
+            const tfhd = text.indexOf("tfhd", start);
+            if (tfhd < 4 || tfhd >= end || tfhd + 12 > buffer.byteLength || view.getUint32(tfhd + 8) !== 1) continue;
+            for (let trun = text.indexOf("trun", tfhd + 4); trun >= 4 && trun < end; trun = text.indexOf("trun", trun + 4)) {
+              if (trun + 12 <= buffer.byteLength) timestamps.frameCount += view.getUint32(trun + 8);
+            }
+          }
+          if (timestamps.frameCount > 0) timestamps.timelineKind = "fragmented";
+        }
+      }
       return {
         err: v2.error?.message || null,
         w: v2.videoWidth,
         h: v2.videoHeight,
-        dur: v2.duration
+        dur: v2.duration,
+        format: lastResult?.format || "",
+        ...timestamps
       };
     });
     assert(res4k60Mp4.err === null && res4k60Mp4.w === 3840 && res4k60Mp4.h === 2160 && res4k60Mp4.dur > 0.5, `4K 60FPS MP4 transcode produces 3840x2160 video (w=${res4k60Mp4.w}, h=${res4k60Mp4.h}, dur=${res4k60Mp4.dur})`);
+    const cadenceIsValid = res4k60Mp4.format === "mp4" && (
+      res4k60Mp4.timelineKind === "fragmented"
+        ? res4k60Mp4.frameCount > 0
+        : res4k60Mp4.frameCount >= Math.floor(res4k60Mp4.dur * 58) && res4k60Mp4.frameDelta >= 16600 && res4k60Mp4.frameDelta <= 16700
+    );
+    assert(cadenceIsValid, `4K60 output contains a frame timeline (${res4k60Mp4.timelineKind}, ${res4k60Mp4.frameCount} sample frames)`);
 
     // If a browser rejects 8K/120 FPS, choose the best supported lower profile and explain the change.
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
@@ -586,7 +646,7 @@ async function runTests() {
     // Exercise the chunked browser-storage route used for long clips.
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
     await page.evaluate(() => {
-      for (const [id, value] of [["hbResolutionSelect", "720p"], ["hbFpsSelect", "30"], ["hbEncodingModeSelect", "memory-saver"]]) {
+      for (const [id, value] of [["hbResolutionSelect", "4k"], ["hbFpsSelect", "60"], ["hbEncodingModeSelect", "memory-saver"]]) {
         const select = document.getElementById(id);
         select.value = value;
         select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -612,7 +672,7 @@ async function runTests() {
         type: document.getElementById("hbOutputDownload")?.getAttribute("download") || ""
       };
     });
-    assert(memorySaverResult.error === null && memorySaverResult.width === 1280 && memorySaverResult.height === 720 && memorySaverResult.time > 0.05, `Memory Saver chunked output plays at 1280x720 (w=${memorySaverResult.width}, h=${memorySaverResult.height}, t=${memorySaverResult.time.toFixed(2)}s)`);
+    assert(memorySaverResult.error === null && memorySaverResult.width === 3840 && memorySaverResult.height === 2160 && memorySaverResult.time > 0.05, `Memory Saver chunked output plays at 4K60 (w=${memorySaverResult.width}, h=${memorySaverResult.height}, t=${memorySaverResult.time.toFixed(2)}s)`);
 
     // Test 2.4d: Dropping a >50MB 4K video onto #/converter routes to #/video instead of hitting 50MB image error
     console.log("\n--- Phase 5d: #/converter Large (>50MB) 4K Video Drop Routing ---");

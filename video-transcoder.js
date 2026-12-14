@@ -1678,6 +1678,14 @@
     return Math.ceil((totalBps * Math.max(0, Number(duration) || 0) / 8) * 1.12);
   }
 
+  function shouldUseAutoLongVideoMode({ encodingMode, isAudioOnly, clipDuration, estimatedOutputBytes, width, height, fps, qualityMode }) {
+    const compactTargetOutput = qualityMode === "target-size" && estimatedOutputBytes <= 128 * 1024 * 1024;
+    return encodingMode === "auto" && !isAudioOnly &&
+      (clipDuration >= 300 || estimatedOutputBytes >= 512 * 1024 * 1024) &&
+      Math.max(width, height) <= 4096 && fps <= 60 &&
+      !compactTargetOutput;
+  }
+
   function calculateTargetBitrate(settings, clipDuration) {
     return calculateCompressionPlan(settings, clipDuration).videoBitrateBps;
   }
@@ -2284,9 +2292,18 @@
         clipDuration,
         options.qualityMode === "target-size" ? options.targetSizeMB : 0
       );
-      const autoLongVideoMode = encodingMode === "auto" && !isAudioOnly &&
-        (clipDuration >= 300 || estimatedOutputBytes >= 512 * 1024 * 1024) &&
-        Math.max(outWidth, outHeight) <= 4096 && targetFps <= 60;
+      // Keep bounded target-size exports on CFR WebCodecs; this avoids real-time
+      // capture drops on long 4K60 clips while limiting muxer memory to the target.
+      const autoLongVideoMode = shouldUseAutoLongVideoMode({
+        encodingMode,
+        isAudioOnly,
+        clipDuration,
+        estimatedOutputBytes,
+        width: outWidth,
+        height: outHeight,
+        fps: targetFps,
+        qualityMode: options.qualityMode
+      });
 
       if (encodingMode === "memory-saver" || autoLongVideoMode) {
         try {
@@ -2733,7 +2750,7 @@
       let nextVideoTsUs = 0;
       const clipDurationUs = Math.round(clipDuration * 1_000_000);
       const pixelCount = plan.width * plan.height;
-      const maxEncodeQueue = pixelCount >= 7680 * 4320 ? 2 : pixelCount >= 3840 * 2160 || plan.fps >= 120 ? 3 : plan.fps >= 60 ? 6 : 10;
+      const maxEncodeQueue = pixelCount >= 7680 * 4320 ? 2 : pixelCount >= 3840 * 2160 ? (plan.fps >= 120 ? 3 : 8) : plan.fps >= 120 ? 4 : plan.fps >= 60 ? 8 : 12;
       const resumeEncodeQueue = Math.max(1, Math.floor(maxEncodeQueue / 2));
       const estimatedTotalFrames = Math.max(1, Math.ceil(clipDuration * plan.fps));
       const transcodeStartTime = performance.now();
@@ -2753,6 +2770,8 @@
       let finished = false;
       let watchdogTimer = null;
       let fallbackFrameTimer = null;
+      let rvfcId = null;
+      const hasVideoFrameCallback = typeof decodeVideo.requestVideoFrameCallback === "function";
 
       const completionPromise = new Promise((resolve, reject) => {
         const finalizeAll = async () => {
@@ -2761,6 +2780,9 @@
           audioStop = true;
           if (watchdogTimer) clearInterval(watchdogTimer);
           if (fallbackFrameTimer) clearInterval(fallbackFrameTimer);
+          if (rvfcId !== null && decodeVideo.cancelVideoFrameCallback) {
+            try { decodeVideo.cancelVideoFrameCallback(rvfcId); } catch (_) { }
+          }
           try { decodeVideo.pause(); } catch (_) { }
 
           if (audioReader) {
@@ -2827,14 +2849,17 @@
           }
         };
 
-        const captureStep = () => {
+        const captureStep = (frameMediaTime = null) => {
           if (finished) return;
           if (this.isAborted || encoderFatalError) {
             finalizeAll();
             return;
           }
 
-          const currentPos = decodeVideo.currentTime;
+          // requestVideoFrameCallback provides the decoded frame's presentation time.
+          // Use it for encoder timestamps instead of the coarser playback clock so
+          // source cadence does not inherit currentTime polling jitter.
+          const currentPos = Number.isFinite(frameMediaTime) ? frameMediaTime : decodeVideo.currentTime;
           const isAtEnd = currentPos >= endTime - 0.015 || decodeVideo.ended;
           const mediaTimeUs = Math.min(clipDurationUs, Math.max(0, Math.round((currentPos - startTime) * 1_000_000)));
           const availableThroughUs = isAtEnd ? clipDurationUs : mediaTimeUs;
@@ -2890,6 +2915,16 @@
 
         decodeVideo.onended = () => captureStep();
 
+        const requestDecodedFrame = () => {
+          if (finished || !hasVideoFrameCallback) return;
+          rvfcId = decodeVideo.requestVideoFrameCallback((_now, metadata) => {
+            rvfcId = null;
+            if (finished) return;
+            captureStep(metadata?.mediaTime);
+            requestDecodedFrame();
+          });
+        };
+
         // Watchdog handles both end-of-clip and near-end stall protection
         let lastObservedTime = startTime;
         let stallTicks = 0;
@@ -2916,16 +2951,20 @@
         // Time-based sampling keeps the target output frame cadence and fills duplicated frames
         // when the source cadence is lower than the requested FPS.
         fallbackFrameTimer = setInterval(() => {
-          if (!finished) captureStep();
-        }, Math.max(4, Math.floor(1000 / plan.fps)));
+          if (!finished && (!hasVideoFrameCallback || isBackpressured || decodeVideo.ended || decodeVideo.currentTime >= endTime - 0.015)) captureStep();
+        }, Math.max(8, Math.floor(1000 / plan.fps)));
 
+        requestDecodedFrame();
         decodeVideo.play().then(() => {
-          if (!finished) captureStep();
+          if (!finished && !hasVideoFrameCallback) captureStep();
         }).catch((err) => {
           if (!finished) {
             finished = true;
             clearInterval(watchdogTimer);
             clearInterval(fallbackFrameTimer);
+            if (rvfcId !== null && decodeVideo.cancelVideoFrameCallback) {
+              try { decodeVideo.cancelVideoFrameCallback(rvfcId); } catch (_) { }
+            }
             reject(new Error("Playback failed: " + err.message));
           }
         });
@@ -3011,22 +3050,13 @@
       }
 
       let stream = new MediaStream();
-      let canvasVideoTrack = null;
       if (canvas) {
         try {
-          const manualCanvasStream = canvas.captureStream(0);
-          const manualTrack = manualCanvasStream.getVideoTracks()[0];
-          if (manualTrack && typeof manualTrack.requestFrame === "function") {
-            stream = manualCanvasStream;
-            canvasVideoTrack = manualTrack;
-          } else {
-            manualCanvasStream.getTracks().forEach((track) => track.stop());
-            stream = canvas.captureStream(plan.fps);
-            canvasVideoTrack = stream.getVideoTracks()[0] || null;
-          }
+          // Let the browser's capture clock handle output pacing. Source drawing
+          // remains tied to decoded-frame callbacks to avoid interval drift.
+          stream = canvas.captureStream(plan.fps);
         } catch (_) {
           stream = canvas.captureStream(plan.fps);
-          canvasVideoTrack = stream.getVideoTracks()[0] || null;
         }
       }
       if (audioDest && wantAudio) {
@@ -3057,6 +3087,8 @@
       let frameTicker = null;
       let watchdog = null;
       let finished = false;
+      let rvfcId = null;
+      const hasVideoFrameCallback = typeof decodeVideo.requestVideoFrameCallback === "function";
       const discardSpool = async () => {
         if (!spool) return;
         try { await spool.writable.abort(); } catch (_) { }
@@ -3068,6 +3100,9 @@
           finished = true;
           if (watchdog) clearInterval(watchdog);
           if (frameTicker) clearInterval(frameTicker);
+          if (rvfcId !== null && decodeVideo.cancelVideoFrameCallback) {
+            try { decodeVideo.cancelVideoFrameCallback(rvfcId); } catch (_) { }
+          }
           if (canvas) {
             canvas.width = 0;
             canvas.height = 0;
@@ -3147,6 +3182,9 @@
         finished = true;
         if (watchdog) clearInterval(watchdog);
         if (frameTicker) clearInterval(frameTicker);
+        if (rvfcId !== null && decodeVideo.cancelVideoFrameCallback) {
+          try { decodeVideo.cancelVideoFrameCallback(rvfcId); } catch (_) { }
+        }
         try { decodeVideo.pause(); } catch (_) { }
         if (recorder.state === "recording") recorder.stop();
       };
@@ -3166,12 +3204,7 @@
           stopRecording();
           return;
         }
-        if (ctx && canvas) {
-          drawTransformedFrame(ctx, decodeVideo, meta.width, meta.height, plan.width, plan.height, options);
-          if (canvasVideoTrack && typeof canvasVideoTrack.requestFrame === "function") {
-            try { canvasVideoTrack.requestFrame(); } catch (_) { }
-          }
-        }
+        if (!hasVideoFrameCallback && ctx && canvas) drawTransformedFrame(ctx, decodeVideo, meta.width, meta.height, plan.width, plan.height, options);
         encodedFrames++;
         const elapsedSec = (performance.now() - transcodeStartTime) / 1000;
         const progress = Math.min(0.99, Math.max(0, (currentPos - startTime) / clipDuration));
@@ -3195,6 +3228,18 @@
       frameTicker = setInterval(() => {
         if (!finished) renderFrame();
       }, Math.max(4, Math.floor(1000 / plan.fps)));
+
+      const requestSourceFrame = () => {
+        if (finished || !hasVideoFrameCallback) return;
+        rvfcId = decodeVideo.requestVideoFrameCallback(() => {
+          rvfcId = null;
+          if (!finished && recorder.state === "recording" && ctx && canvas) {
+            drawTransformedFrame(ctx, decodeVideo, meta.width, meta.height, plan.width, plan.height, options);
+          }
+          requestSourceFrame();
+        });
+      };
+      requestSourceFrame();
 
       try {
         await decodeVideo.play();
@@ -3575,7 +3620,7 @@
       if (plan.videoBitrateBps >= 2500000) {
         note += " Full high-fidelity clarity preserved with zero visible quality loss.";
       } else if (plan.videoBitrateBps >= 1200000) {
-        note += " Crisp visuals with anti-blocking bitrate allocation.";
+        note += " Tight size targets reduce detail; use a larger target or Constant Quality for sharper 4K/8K video.";
       } else {
         note += " Adaptive resolution & framerate scaling active to keep frames sharp inside target size.";
       }
@@ -4274,6 +4319,7 @@
     fixWebmDuration,
     calculateCompressionPlan,
     calculateTargetBitrate,
+    shouldUseAutoLongVideoMode,
     formatBytes,
     formatTime,
     isAcceptedVideo,

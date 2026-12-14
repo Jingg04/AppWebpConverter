@@ -1856,7 +1856,7 @@ console.log(result);
                     <div class="hb-crf-wrap hidden" id="hbTargetSizeWrap">
                       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                         <label class="hb-control-label" for="hbTargetSizeInput" style="margin-bottom:0;">Target Output File Size (Megabytes)</label>
-                        <span style="font-size: 0.75rem; color: var(--success-green); font-weight: 700;">Zero Visual Loss Algorithm</span>
+                        <span style="font-size: 0.75rem; color: var(--success-green); font-weight: 700;">Quality Depends on Target Size</span>
                       </div>
                       <div class="hb-quick-targets" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                         <button type="button" class="hb-quick-target-btn" data-target-mb="95" style="padding: 6px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); cursor: pointer;">
@@ -1874,7 +1874,7 @@ console.log(result);
                       </div>
                       <input type="number" id="hbTargetSizeInput" class="form-select" value="95" min="1" max="1000" step="0.5" />
                       <div id="hbTargetQualityNotice" style="margin-top: 10px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; color: var(--text-main);">
-                        <strong>Smart Bitrate Allocation:</strong> Automatically calculates exact bitrate and applies perceptual anti-blocking scaling to guarantee the file fits strictly under target size while preserving full visual clarity.
+                        <strong>Smart Bitrate Allocation:</strong> Keeps output under the selected size target. Smaller targets lower video bitrate and can soften detail, especially at 4K/8K or high frame rates.
                       </div>
                     </div>
                   </div>
