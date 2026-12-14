@@ -4895,6 +4895,53 @@ body.modal-open {
   border-color: transparent;
 }
 
+.hb-preset-dropdown {
+  display: grid;
+  gap: 8px;
+}
+
+.hb-preset-dropdown-label {
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.hb-preset-select {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 650;
+}
+
+.hb-preset-description {
+  min-height: 1.35em;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.hb-inline-error,
+.hb-compatibility-notice {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.hb-inline-error {
+  color: #991B1B;
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+}
+
+.hb-compatibility-notice {
+  color: #1E40AF;
+  border: 1px solid #BFDBFE;
+  background: #EFF6FF;
+}
+
 /* Transcoder Dropzone */
 .hb-dropzone {
   border: 2px dashed var(--border);

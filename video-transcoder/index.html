@@ -121,11 +121,10 @@
             </button>
           </div>
         </div>
-        <div class="hb-category-tabs" id="hbPresetCategories" role="tablist" aria-label="Preset Categories">
-          <!-- Dynamically populated category filter pills -->
-        </div>
-        <div class="hb-presets-scroll" id="hbPresetsList" role="radiogroup" aria-label="HandBrake Presets">
-          <!-- Dynamically populated by video-transcoder.js -->
+        <div class="hb-preset-dropdown">
+          <label class="hb-preset-dropdown-label" for="hbPresetSelect">Choose an encoding preset</label>
+          <select class="form-select hb-preset-select" id="hbPresetSelect" aria-describedby="hbPresetDescription"></select>
+          <p class="hb-preset-description" id="hbPresetDescription" aria-live="polite"></p>
         </div>
 
       <div class="hb-workspace">
@@ -574,6 +573,7 @@
             <span>Capture Frame as WebP</span>
           </button>
         </div>
+        <p class="hb-inline-error hidden" id="hbTranscodeError" role="alert" aria-live="assertive"></p>
 
     <div class="hb-progress-bar-wrap">
       <div class="hb-progress-bar" id="hbProgressBar"></div>
@@ -595,6 +595,7 @@
 
   <!-- Comparison & Result Stage (Hidden until transcoding complete) -->
   <div class="hb-comparison-stage hidden" id="hbResultStage">
+    <p class="hb-compatibility-notice hidden" id="hbCompatibilityNotice" role="status" aria-live="polite"></p>
     <div class="hb-comparison-header">
       <div>
         <h3 id="hbComparisonTitle" style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main);">

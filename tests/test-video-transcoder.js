@@ -219,42 +219,20 @@ async function runTests() {
     const isVideoViewActive = await page.locator("#view-video.app-view.active").count();
     assert(isVideoViewActive === 1, "#view-video app-view became active on navigation click");
 
-    // Verify Category Tabs are rendered
-    const catPillCount = await page.locator("#hbPresetCategories .hb-cat-pill").count();
-    assert(catPillCount === 5, `Preset category tabs rendered 5 pills (got ${catPillCount})`);
-
-    // Verify All Presets are rendered by default
-    const presetPillCount = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(presetPillCount === 24, `HandBrake presets bar rendered all ${presetPillCount} preset pills`);
+    // Presets are grouped in a native dropdown instead of horizontal pill carousels.
+    const presetOptionCount = await page.locator("#hbPresetSelect option").count();
+    const presetGroupCount = await page.locator("#hbPresetSelect optgroup").count();
+    assert(presetOptionCount === 24, `Preset dropdown contains all ${presetOptionCount} presets`);
+    assert(presetGroupCount === 4, `Preset dropdown groups choices into ${presetGroupCount} categories`);
     assert(await page.locator("#hbResolutionSelect option[value='8k']").count() === 1, "Resolution options include 8K UHD");
     assert(await page.locator("#hbFpsSelect option[value='120']").count() === 1, "Frame-rate options include 120 FPS");
     assert(await page.locator("#hbEncodingModeSelect option[value='memory-saver']").count() === 1, "Conversion mode includes long-video Memory Saver");
     const menuOptions = await page.locator("#mobileToolsSheet .converter-tool-card").count();
     assert(menuOptions === 2, `Converter menu exposes only image and video converters (got ${menuOptions} options)`);
 
-    // Test Category Filtering: Click ⚡ 1–2GB Compressor
-    await page.click("#hbPresetCategories button[data-category='100mb']");
-    await page.waitForTimeout(100);
-    const count100mb = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(count100mb === 3, `1–2GB Compressor category displays 3 presets (got ${count100mb})`);
-
-    // Test Category Filtering: Click General (HandBrake Core)
-    await page.click("#hbPresetCategories button[data-category='general']");
-    await page.waitForTimeout(100);
-    const countGeneral = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(countGeneral === 6, `General HandBrake Core category displays 6 presets (got ${countGeneral})`);
-
-    // Test Category Filtering: Click Devices
-    await page.click("#hbPresetCategories button[data-category='devices']");
-    await page.waitForTimeout(100);
-    const countDevices = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(countDevices === 2, `Devices category displays 2 presets (got ${countDevices})`);
-
-    // Return to All Presets
-    await page.click("#hbPresetCategories button[data-category='all']");
-    await page.waitForTimeout(100);
-    const countAll = await page.locator("#hbPresetsList .hb-preset-pill").count();
-    assert(countAll === 24, `All Presets restores full list of 24 presets (got ${countAll})`);
+    await page.selectOption("#hbPresetSelect", "hb-8k-hq");
+    assert(await page.locator("#hbPresetSelect").inputValue() === "hb-8k-hq", "Selecting a grouped 8K preset updates the dropdown selection");
+    await page.selectOption("#hbPresetSelect", "web-1080p");
 
     // Verify Dropzone and Load Sample Video button exist
     const dropzoneExists = await page.locator("#hbDropzone").count();
@@ -264,7 +242,7 @@ async function runTests() {
 
     // Test 2.2: Preset Switching & MP4 1-2GB -> Under 100MB Controls
     console.log("\n--- Phase 3: Presets & MP4 Compressor Controls Verification ---");
-    await page.click("#hbPresetsList button[data-preset-id='discord-25mb']");
+    await page.selectOption("#hbPresetSelect", "discord-25mb");
     await page.waitForTimeout(100);
 
     // Check that target size radio is selected
@@ -275,7 +253,7 @@ async function runTests() {
     assert(isTargetSizeChecked === true, "Selecting 'discord-25mb' preset activates target-size mode");
 
     // Select MP4 1–2GB to Under 100MB preset
-    await page.click("#hbPresetsList button[data-preset-id='mp4-100mb']");
+    await page.selectOption("#hbPresetSelect", "mp4-100mb");
     await page.waitForTimeout(100);
 
     const mp4FormatState = await page.evaluate(() => {
@@ -341,7 +319,7 @@ async function runTests() {
     // Test 2.4: Execute End-to-End MP4 Transcode
     console.log("\n--- Phase 5: End-to-End MP4 Compression Transcode ---");
     // Select MP4 preset
-    await page.click("#hbPresetsList button[data-preset-id='mp4-100mb']");
+    await page.selectOption("#hbPresetSelect", "mp4-100mb");
     await page.waitForTimeout(200);
 
     // Set trim end to 2 seconds for fast automated testing
@@ -442,7 +420,7 @@ async function runTests() {
     // Test 2.4b: Second consecutive transcode on same video to low target size (0.5MB) - must not hang!
     console.log("\n--- Phase 5b: Consecutive Re-Transcode (Low Size MP4 & WebM) ---");
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
-    await page.click("#hbPresetsList button[data-preset-id='mp4-25mb']");
+    await page.selectOption("#hbPresetSelect", "mp4-25mb");
     await page.click("button.hb-tab-btn[data-tab='video']");
     await page.fill("#hbTargetSizeInput", "0.5");
     await page.click("#hbBtnStartTranscode");
@@ -460,7 +438,7 @@ async function runTests() {
 
     // 3rd consecutive transcode on same video to WebM
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
-    await page.click("#hbPresetsList button[data-preset-id='mobile-480p']");
+    await page.selectOption("#hbPresetSelect", "mobile-480p");
     await page.click("#hbBtnStartTranscode");
     await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 25000 });
     const webmRes = await page.evaluate(async () => {
@@ -494,7 +472,7 @@ async function runTests() {
 
     // 4K MP4 (H.264 / AAC) End-to-End Transcode
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
-    await page.click("#hbPresetsList button[data-preset-id='hb-4k-hq']");
+    await page.selectOption("#hbPresetSelect", "hb-4k-hq");
     await page.evaluate(() => {
       const trimEnd = document.getElementById("hbTrimSliderEnd");
       if (trimEnd) {
@@ -526,7 +504,7 @@ async function runTests() {
 
     // 4K WebM (VP9 / Opus) End-to-End Transcode
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
-    await page.click("#hbPresetsList button[data-preset-id='web-4k']");
+    await page.selectOption("#hbPresetSelect", "web-4k");
     await page.click("#hbBtnStartTranscode");
     await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 45000 });
     const res4kWebm = await page.evaluate(async () => {
@@ -550,7 +528,7 @@ async function runTests() {
 
     // 4K 60FPS MP4 (H.264 Level 5.2 / AAC) End-to-End Transcode
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
-    await page.click("#hbPresetsList button[data-preset-id='hb-4k-60fps']");
+    await page.selectOption("#hbPresetSelect", "hb-4k-60fps");
     await page.click("#hbBtnStartTranscode");
     await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 45000 });
     const res4k60Mp4 = await page.evaluate(async () => {
@@ -564,6 +542,46 @@ async function runTests() {
       };
     });
     assert(res4k60Mp4.err === null && res4k60Mp4.w === 3840 && res4k60Mp4.h === 2160 && res4k60Mp4.dur > 0.5, `4K 60FPS MP4 transcode produces 3840x2160 video (w=${res4k60Mp4.w}, h=${res4k60Mp4.h}, dur=${res4k60Mp4.dur})`);
+
+    // If a browser rejects 8K/120 FPS, choose the best supported lower profile and explain the change.
+    await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
+    await page.selectOption("#hbPresetSelect", "mp4-100mb");
+    await page.evaluate(() => {
+      const encoder = window.VideoEncoder;
+      window.__originalVideoEncoderIsConfigSupported = encoder.isConfigSupported;
+      encoder.isConfigSupported = async (config) => {
+        if (config.width * config.height > 3840 * 2160 || config.framerate > 60) return { supported: false };
+        return window.__originalVideoEncoderIsConfigSupported.call(encoder, config);
+      };
+      const resolution = document.getElementById("hbResolutionSelect");
+      resolution.value = "8k";
+      resolution.dispatchEvent(new Event("change", { bubbles: true }));
+      const fps = document.getElementById("hbFpsSelect");
+      fps.value = "120";
+      fps.dispatchEvent(new Event("change", { bubbles: true }));
+      const quality = document.querySelector("input[name='hbQualityMode'][value='crf']");
+      quality.checked = true;
+      quality.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await page.click("#hbBtnStartTranscode");
+    await page.waitForSelector("#hbResultStage:not(.hidden)", { timeout: 45000 });
+    const compatibilityFallback = await page.evaluate(() => ({
+      width: document.getElementById("hbOutputVideoPlayer")?.videoWidth,
+      height: document.getElementById("hbOutputVideoPlayer")?.videoHeight,
+      resolution: document.getElementById("hbResolutionSelect")?.value,
+      fps: document.getElementById("hbFpsSelect")?.value,
+      notice: document.getElementById("hbCompatibilityNotice")?.textContent,
+      error: document.getElementById("hbTranscodeError")?.textContent
+    }));
+    await page.evaluate(() => {
+      const encoder = window.VideoEncoder;
+      if (window.__originalVideoEncoderIsConfigSupported) {
+        encoder.isConfigSupported = window.__originalVideoEncoderIsConfigSupported;
+        delete window.__originalVideoEncoderIsConfigSupported;
+      }
+    });
+    assert(compatibilityFallback.width === 3840 && compatibilityFallback.height === 2160 && compatibilityFallback.resolution === "4k" && compatibilityFallback.fps === "60", `Unsupported 8K/120 request falls back to 4K/60 (got ${compatibilityFallback.width}x${compatibilityFallback.height} @ ${compatibilityFallback.fps})`);
+    assert(compatibilityFallback.notice.includes("could not encode") && compatibilityFallback.error === "", "Compatibility fallback explains the adjusted output without an error dialog");
 
     // Exercise the chunked browser-storage route used for long clips.
     await page.evaluate(() => document.getElementById("hbResultStage").classList.add("hidden"));
@@ -621,7 +639,7 @@ async function runTests() {
     const standaloneTitle = await page.title();
     assert(standaloneTitle.includes("HandBrake Web"), `Standalone page loaded with title: ${standaloneTitle}`);
 
-    const standalonePresetsCount = await page.locator("#hbPresetsList .hb-preset-pill").count();
+    const standalonePresetsCount = await page.locator("#hbPresetSelect option").count();
     assert(standalonePresetsCount === 24, `Standalone page rendered all ${standalonePresetsCount} presets`);
 
     const standaloneHas4k = await page.locator("#hbResolutionSelect option[value='4k']").count();
@@ -630,8 +648,8 @@ async function runTests() {
     const standaloneHasAudioSelect = await page.locator("#hbAudioCodecSelect").count();
     assert(standaloneHas4k === 1 && standaloneHas8k === 1 && standaloneHas120fps === 1 && standaloneHasAudioSelect === 1, "Standalone page has 4K/8K, 120 FPS options, and valid Audio tab panel");
 
-    const standaloneCatCount = await page.locator("#hbPresetCategories .hb-cat-pill").count();
-    assert(standaloneCatCount === 5, `Standalone page rendered ${standaloneCatCount} category tabs`);
+    const standaloneCatCount = await page.locator("#hbPresetSelect optgroup").count();
+    assert(standaloneCatCount === 4, `Standalone page groups preset choices into ${standaloneCatCount} dropdown categories`);
 
     // Verify mobile viewport shows fixed Start CTA once a video is loaded
     await page.setViewportSize({ width: 390, height: 844 });

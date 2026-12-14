@@ -2257,10 +2257,10 @@
       let outWidth = resolvedDims.width;
       let outHeight = resolvedDims.height;
 
-      const plan = calculateCompressionPlan({ ...options, width: outWidth, height: outHeight, sourceBitrateBps: meta.bitrateBps }, clipDuration);
+      let plan = calculateCompressionPlan({ ...options, width: outWidth, height: outHeight, sourceBitrateBps: meta.bitrateBps }, clipDuration);
       outWidth = plan.width;
       outHeight = plan.height;
-      const targetFps = plan.fps;
+      let targetFps = plan.fps;
       const requestedFormat = options.format || (options.codec === "h264" ? "mp4" : "webm");
       const requestedCodec = options.codec || (requestedFormat === "mp4" ? "h264" : "vp9");
 
@@ -2347,8 +2347,99 @@
         return { supported: true, result, wcConfigs };
       };
 
+      const chooseSupportedFallback = async () => {
+        const requestedWidth = outWidth;
+        const requestedHeight = outHeight;
+        const requestedFps = targetFps;
+        const requestedArea = requestedWidth * requestedHeight;
+        const resolutionOptions = [
+          { resolution: options.resolution || "source", width: requestedWidth, height: requestedHeight },
+          { resolution: "4k", width: 3840, height: 2160 },
+          { resolution: "1440p", width: 2560, height: 1440 },
+          { resolution: "1080p", width: 1920, height: 1080 },
+          { resolution: "720p", width: 1280, height: 720 },
+          { resolution: "480p", width: 854, height: 480 }
+        ].filter((entry, index, all) => {
+          const area = entry.width * entry.height;
+          return area <= requestedArea && all.findIndex((item) => item.width * item.height === area) === index;
+        });
+        const fpsOptions = [...new Set([requestedFps, 60, 30, 24, 15])].filter((fps) => fps <= requestedFps);
+        let recorderFallback = null;
+
+        for (const resolution of resolutionOptions) {
+          const dimensions = resolveOutputDimensions(meta, {
+            resolution: resolution.resolution,
+            width: resolution.width,
+            height: resolution.height,
+            maintainAspect: options.maintainAspect,
+            rotation: options.rotation
+          });
+          for (const fps of fpsOptions) {
+            if (dimensions.width === requestedWidth && dimensions.height === requestedHeight && fps === requestedFps) continue;
+            const candidatePlan = calculateCompressionPlan({
+              ...options,
+              width: dimensions.width,
+              height: dimensions.height,
+              fps,
+              sourceBitrateBps: meta.bitrateBps
+            }, clipDuration);
+            const candidate = {
+              ...resolution,
+              plan: candidatePlan,
+              width: candidatePlan.width,
+              height: candidatePlan.height,
+              fps: candidatePlan.fps
+            };
+
+            if (candidate.width * candidate.height <= 3840 * 2160 && candidate.fps <= 60 && !recorderFallback) {
+              recorderFallback = candidate;
+            }
+
+            const candidateConfig = await selectWebCodecsConfig({
+              format: requestedFormat,
+              codec: requestedCodec,
+              width: candidate.width,
+              height: candidate.height,
+              videoBps: candidate.plan.videoBitrateBps,
+              fps: candidate.fps,
+              bitrateMode: options.qualityMode === "crf" ? "variable" : "constant",
+              wantAudio,
+              audioBps: candidate.plan.audioBitrateBps,
+              audioSampleRate: 48000,
+              audioChannels: 2
+            });
+            if (candidateConfig) return candidate;
+          }
+        }
+
+        return recorderFallback || {
+          resolution: "1080p",
+          width: 1920,
+          height: 1080,
+          fps: 30,
+          plan: calculateCompressionPlan({
+            ...options, resolution: "1080p", width: 1920, height: 1080, fps: 30,
+            sourceBitrateBps: meta.bitrateBps
+          }, clipDuration)
+        };
+      };
+
       try {
-        const primaryPass = await runWebCodecsPass(false);
+        let primaryPass = await runWebCodecsPass(false);
+        if (!primaryPass.supported && (outWidth * outHeight > 3840 * 2160 || targetFps > 60)) {
+          const requestedLabel = `${outWidth}×${outHeight} at ${targetFps} FPS`;
+          const fallback = await chooseSupportedFallback();
+          plan = fallback.plan;
+          outWidth = plan.width;
+          outHeight = plan.height;
+          targetFps = plan.fps;
+          options.resolution = fallback.resolution;
+          options.width = outWidth;
+          options.height = outHeight;
+          options.fps = targetFps;
+          options.compatibilityNotice = `This browser could not encode ${requestedLabel}. Converted at ${outWidth}×${outHeight} and ${targetFps} FPS instead.`;
+          primaryPass = await runWebCodecsPass(false);
+        }
         if (primaryPass.supported) {
           usedWebCodecs = true;
           finalResult = primaryPass.result;
@@ -3144,8 +3235,11 @@
         startTime,
         width: outWidth,
         height: outHeight,
+        resolution: options.resolution || "source",
+        fps: Number(options.fps) || 30,
         format: actualFormat,
         codec: actualCodec,
+        compatibilityNotice: options.compatibilityNotice || "",
         audioLabel: hasAudioOutput ? (actualFormat === "mp4" ? (mimeType.includes("opus") ? "OPUS" : "AAC") : "OPUS") : "MUTED",
         mimeType,
         stats: {
@@ -3208,7 +3302,6 @@
     constructor() {
       this.engine = new VideoTranscoderEngine();
       this.currentPresetId = "web-1080p";
-      this.currentCategory = "all";
       this.settings = { ...HANDBRAKE_PRESETS["web-1080p"] };
       this.sourceFile = null;
       this.queue = [];
@@ -3225,10 +3318,8 @@
       this.container = containerElement || document.getElementById("view-video");
       if (!this.container) return;
 
-      this.currentCategory = "all";
       this.cacheDom();
-      this.renderCategories();
-      this.renderPresets(this.currentCategory);
+      this.renderPresets();
       this.bindEvents();
       this.applyPreset(this.currentPresetId, { isAuto: true });
     }
@@ -3248,8 +3339,8 @@
         sourceBitrate: c.querySelector("#hbSourceBitrate"),
         sourceContainer: c.querySelector("#hbSourceContainer"),
 
-        presetCategories: c.querySelector("#hbPresetCategories"),
-        presetsList: c.querySelector("#hbPresetsList"),
+        presetSelect: c.querySelector("#hbPresetSelect"),
+        presetDescription: c.querySelector("#hbPresetDescription"),
 
         tabBtns: c.querySelectorAll(".hb-tab-btn"),
         tabPanels: c.querySelectorAll(".hb-tab-panel"),
@@ -3307,6 +3398,8 @@
         progressCanvas: c.querySelector("#hbProgressCanvas"),
 
         resultStage: c.querySelector("#hbResultStage"),
+        compatibilityNotice: c.querySelector("#hbCompatibilityNotice"),
+        transcodeError: c.querySelector("#hbTranscodeError"),
         comparisonTitle: c.querySelector("#hbComparisonTitle"),
         comparisonSubtitle: c.querySelector("#hbComparisonSubtitle"),
         outputPlayerTag: c.querySelector("#hbOutputPlayerTag"),
@@ -3336,51 +3429,27 @@
       };
     }
 
-    renderCategories() {
-      if (!this.dom.presetCategories) return;
-      this.dom.presetCategories.innerHTML = "";
-      HANDBRAKE_PRESET_CATEGORIES.forEach((cat) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `hb-cat-pill ${cat.id === this.currentCategory ? "active" : ""}`;
-        btn.dataset.category = cat.id;
-        btn.textContent = cat.label;
-        btn.addEventListener("click", () => {
-          this.currentCategory = cat.id;
-          if (this.dom.presetCategories) {
-            this.dom.presetCategories.querySelectorAll(".hb-cat-pill").forEach((b) => {
-              b.classList.toggle("active", b.dataset.category === cat.id);
-            });
-          }
-          this.renderPresets(cat.id);
+    renderPresets() {
+      const select = this.dom.presetSelect;
+      if (!select) return;
+      select.innerHTML = "";
+
+      HANDBRAKE_PRESET_CATEGORIES.filter((category) => category.id !== "all").forEach((category) => {
+        const group = document.createElement("optgroup");
+        group.label = category.label;
+        Object.values(HANDBRAKE_PRESETS).filter((preset) => preset.category === category.id).forEach((preset) => {
+          const option = document.createElement("option");
+          option.value = preset.id;
+          option.textContent = preset.badge ? `${preset.name} — ${preset.badge}` : preset.name;
+          option.title = preset.description;
+          group.appendChild(option);
         });
-        this.dom.presetCategories.appendChild(btn);
-      });
-    }
-
-    renderPresets(category = this.currentCategory || "all") {
-      if (!this.dom.presetsList) return;
-      this.dom.presetsList.innerHTML = "";
-
-      const presets = Object.values(HANDBRAKE_PRESETS).filter((p) => {
-        if (!category || category === "all") return true;
-        return p.category === category;
+        if (group.children.length) select.appendChild(group);
       });
 
-      presets.forEach((p) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `hb-preset-pill ${p.id === this.currentPresetId ? "active" : ""}`;
-        btn.dataset.presetId = p.id;
-        btn.dataset.category = p.category;
-        btn.innerHTML = `
-          <span class="hb-preset-name">${p.name}</span>
-          ${p.badge ? `<span class="hb-preset-badge">${p.badge}</span>` : ""}
-        `;
-        btn.title = p.description;
-        btn.addEventListener("click", () => this.applyPreset(p.id));
-        this.dom.presetsList.appendChild(btn);
-      });
+      select.value = this.currentPresetId;
+      const selectedPreset = HANDBRAKE_PRESETS[this.currentPresetId];
+      if (this.dom.presetDescription) this.dom.presetDescription.textContent = selectedPreset?.description || "Choose a preset to set its recommended output options.";
     }
 
     applyPreset(presetId, { isAuto = false } = {}) {
@@ -3392,11 +3461,8 @@
       this.currentPresetId = presetId;
       this.settings = { ...preset };
 
-      if (this.dom.presetsList) {
-        this.dom.presetsList.querySelectorAll(".hb-preset-pill").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.presetId === presetId);
-        });
-      }
+      if (this.dom.presetSelect) this.dom.presetSelect.value = presetId;
+      if (this.dom.presetDescription) this.dom.presetDescription.textContent = preset.description;
 
       if (preset.format) {
         if (this.dom.formatSelect) this.dom.formatSelect.value = preset.format;
@@ -3592,6 +3658,7 @@
     bindEvents() {
       const d = this.dom;
 
+      d.presetSelect?.addEventListener("change", (event) => this.applyPreset(event.target.value));
       d.btnChooseVideo?.addEventListener("click", () => d.fileInput?.click());
       d.fileInput?.addEventListener("change", (e) => {
         if (e.target.files && e.target.files.length > 0) {
@@ -3923,6 +3990,10 @@
       if (this.isTranscoding || !this.engine.sourceVideo) return;
       this.isTranscoding = true;
       const d = this.dom;
+      if (d.transcodeError) {
+        d.transcodeError.textContent = "";
+        d.transcodeError.classList.add("hidden");
+      }
 
       const selectedQualityMode = Array.from(d.qualityModeRadios).find((r) => r.checked)?.value || "crf";
       const options = {
@@ -3987,8 +4058,9 @@
       } catch (err) {
         console.error("TRANSCODE ERROR DETAILS:", err.name, err.message, err.stack);
         if (d.progressOverlay) d.progressOverlay.classList.add("hidden");
-        if (!this.engine.isAborted) {
-          alert("Transcoding error: " + err.message);
+        if (!this.engine.isAborted && d.transcodeError) {
+          d.transcodeError.textContent = `Conversion could not start: ${err.message}`;
+          d.transcodeError.classList.remove("hidden");
         }
       } finally {
         this.isTranscoding = false;
@@ -4016,6 +4088,18 @@
       }
       if (d.comparisonSubtitle) {
         d.comparisonSubtitle.textContent = `Inspect original source video vs. optimized ${fmtUpper} output side-by-side with synchronized playback`;
+      }
+      if (d.compatibilityNotice) {
+        d.compatibilityNotice.textContent = result.compatibilityNotice || "";
+        d.compatibilityNotice.classList.toggle("hidden", !result.compatibilityNotice);
+      }
+      if (result.compatibilityNotice) {
+        if (d.resolutionSelect) d.resolutionSelect.value = result.resolution || "custom";
+        if (d.widthInput) d.widthInput.value = result.width;
+        if (d.heightInput) d.heightInput.value = result.height;
+        if (d.fpsSelect) d.fpsSelect.value = String(result.fps || 30);
+        this.updateTargetQualityNotice();
+        this.updateEncodingHints();
       }
       if (d.outputPlayerTag) {
         d.outputPlayerTag.textContent =
