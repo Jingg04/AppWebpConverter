@@ -5529,6 +5529,27 @@ body.modal-open {
   color: var(--text-secondary);
 }
 
+.hb-progress-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.hb-progress-preview-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(320px, 100%);
+  max-height: min(40vh, 320px);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #000;
+  object-fit: contain;
+}
+
 /* Comparison Stage */
 .hb-comparison-stage {
   background: var(--bg-surface);

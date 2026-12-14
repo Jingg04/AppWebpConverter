@@ -4088,12 +4088,17 @@
             const nowMs = performance.now();
             if (nowMs - this._lastPreviewDrawMs >= 100 || progressInfo.currentFrame <= 2) {
               this._lastPreviewDrawMs = nowMs;
-              if (d.progressCanvas.width !== 320) {
-                d.progressCanvas.width = 320;
-                d.progressCanvas.height = 180;
+              const sourceWidth = Math.max(1, Number(progressInfo.previewCanvas.width) || 320);
+              const sourceHeight = Math.max(1, Number(progressInfo.previewCanvas.height) || 180);
+              const previewScale = Math.min(1, 320 / sourceWidth, 320 / sourceHeight);
+              const previewWidth = Math.max(1, Math.round(sourceWidth * previewScale));
+              const previewHeight = Math.max(1, Math.round(sourceHeight * previewScale));
+              if (d.progressCanvas.width !== previewWidth || d.progressCanvas.height !== previewHeight) {
+                d.progressCanvas.width = previewWidth;
+                d.progressCanvas.height = previewHeight;
               }
               const pCtx = d.progressCanvas.getContext("2d");
-              pCtx.drawImage(progressInfo.previewCanvas, 0, 0, 320, 180);
+              pCtx.drawImage(progressInfo.previewCanvas, 0, 0, previewWidth, previewHeight);
             }
           }
         });
