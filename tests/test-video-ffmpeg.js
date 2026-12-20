@@ -15,8 +15,10 @@ const root = path.resolve(__dirname, "..");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "flux-video-test-"));
 const source = path.join(temp, "source.mp4");
 const alternate = path.join(temp, "source.avi");
+const delayedAudio = path.join(temp, "delayed.mp4");
 const run = (command, args) => execFileSync(command, args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 const inspect = (file) => JSON.parse(run("ffprobe", ["-v", "error", "-show_streams", "-show_format", "-of", "json", file]));
+const decode = (file) => run("ffmpeg", ["-v", "error", "-xerror", "-i", file, "-f", "null", "-"]);
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".wasm": "application/wasm", ".mjs": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".mp4": "video/mp4" };
 
@@ -33,6 +35,8 @@ async function main() {
     "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", "2",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-y", source]);
   run("ffmpeg", ["-v", "error", "-i", source, "-c:v", "mpeg4", "-c:a", "libmp3lame", "-y", alternate]);
+  run("ffmpeg", ["-v", "error", "-i", source, "-itsoffset", "0.5", "-i", source,
+    "-map", "0:v:0", "-map", "1:a:0", "-c", "copy", "-y", delayedAudio]);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const browser = await playwright.chromium.launch({
     executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -59,6 +63,10 @@ async function main() {
     assert.equal(mp4Info.streams.find((s) => s.codec_type === "audio").codec_name, "aac");
     assert.equal(mp4Info.streams[0].width, 320);
     assert.equal(mp4Info.streams[0].avg_frame_rate, "24/1");
+    decode(mp4);
+    const mp4Encoder = await page.evaluate(() => window.FluxVideoTranscoder.getInstance().engine.lastResult.encoder);
+    if (process.env.REQUIRE_WEBCODECS === "1") assert.equal(mp4Encoder, "WebCodecs");
+    console.log(`MP4 encoder: ${mp4Encoder}`);
     await page.locator("button.hb-tab-btn[data-tab='range']").click();
     await page.locator("#hbTrimStartInput").fill("00:00.5");
     await page.locator("#hbTrimStartInput").blur();
@@ -67,29 +75,56 @@ async function main() {
     await page.locator("#hbTrimStartInput").blur();
 
     async function convert(options, filename) {
-      const bytes = await page.evaluate(async (options) => {
+      const resultData = await page.evaluate(async (options) => {
         const engine = window.FluxVideoTranscoder.getInstance().engine;
         let result;
         try { result = await engine.transcode(options); }
         catch (error) { throw new Error(error.message + "\\n" + (error.details || "")); }
         const bytes = Array.from(new Uint8Array(await result.blob.arrayBuffer()));
         URL.revokeObjectURL(result.url);
-        return bytes;
+        return { bytes, encoder: result.encoder };
       }, options);
       const out = path.join(temp, filename);
-      fs.writeFileSync(out, Buffer.from(bytes));
-      return { file: out, info: inspect(out) };
+      fs.writeFileSync(out, Buffer.from(resultData.bytes));
+      decode(out);
+      return { file: out, info: inspect(out), encoder: resultData.encoder };
     }
     const base = { resolution: "source", fps: "source", qualityMode: "crf", crf: 22,
       audioBitrateKbps: 128, audioCodec: "aac", volume: 1, fit: "contain" };
+    const trimmedMp4 = await convert({ ...base, format: "mp4", codec: "h264", startTime: 0.5,
+      endTime: 1.5, rotation: 90, volume: 0.4 }, "trimmed.mp4");
+    assert.equal(trimmedMp4.info.streams.find((s) => s.codec_type === "video").width, 180);
+    assert.equal(trimmedMp4.info.streams.find((s) => s.codec_type === "audio").codec_name, "aac");
+    assert.ok(Math.abs(Number(trimmedMp4.info.format.duration) - 1) < 0.15);
+    const fixedFps = await convert({ ...base, format: "mp4", codec: "h264", fps: 12 }, "fixed-fps.mp4");
+    assert.equal(fixedFps.info.streams.find((s) => s.codec_type === "video").avg_frame_rate, "12/1");
     const webm = await convert({ ...base, format: "webm", codec: "vp9", audioCodec: "opus",
       startTime: 0.5, endTime: 1.5, rotation: 90 }, "trimmed.webm");
+    if (process.env.REQUIRE_WEBCODECS === "1") assert.equal(webm.encoder, "WebCodecs");
+    console.log(`VP9 encoder: ${webm.encoder}`);
     const video = webm.info.streams.find((s) => s.codec_type === "video");
     assert.equal(video.codec_name, "vp9");
     assert.equal(video.width, 180);
     assert.equal(video.height, 320);
     assert.equal(webm.info.streams.find((s) => s.codec_type === "audio").codec_name, "opus");
     assert.ok(Math.abs(Number(webm.info.format.duration) - 1) < 0.15);
+
+    await page.evaluate(() => {
+      const engine = window.FluxVideoTranscoder.getInstance().engine;
+      engine.savedWebCodecsMethod = engine._transcodeWebCodecsFromFrames;
+      engine._transcodeWebCodecsFromFrames = async () => { throw new Error("Encoder unavailable"); };
+    });
+    try {
+      const fallback = await convert({ ...base, format: "mp4", codec: "h264" }, "fallback.mp4");
+      assert.equal(fallback.encoder, "FFmpeg");
+      assert.equal(fallback.info.streams.find((s) => s.codec_type === "video").codec_name, "h264");
+    } finally {
+      await page.evaluate(() => {
+        const engine = window.FluxVideoTranscoder.getInstance().engine;
+        engine._transcodeWebCodecsFromFrames = engine.savedWebCodecsMethod;
+        delete engine.savedWebCodecsMethod;
+      });
+    }
 
     const target = await convert({ ...base, format: "mp4", codec: "h264", qualityMode: "target-size",
       targetSizeMB: 0.04 }, "target.mp4");
@@ -133,6 +168,12 @@ async function main() {
     const avi = await convert({ ...base, format: "mp4", codec: "h264" }, "from-avi.mp4");
     assert.equal(avi.info.streams.find((s) => s.codec_type === "video").codec_name, "h264");
     assert.equal(avi.info.streams.find((s) => s.codec_type === "audio").codec_name, "aac");
+    await page.locator("#hbFileInput").setInputFiles(delayedAudio);
+    await page.waitForFunction(() => window.FluxVideoTranscoder.getInstance().engine.metadata?.name === "delayed.mp4",
+      null, { timeout: 90000 });
+    const delayed = await convert({ ...base, format: "mp4", codec: "h264" }, "delayed-output.mp4");
+    assert.equal(delayed.encoder, "FFmpeg");
+    assert.ok(Number(delayed.info.streams.find((s) => s.codec_type === "audio").start_time) > 0.35);
     assert.deepEqual(dialogs, []);
     console.log("Video FFmpeg integration tests passed.");
   } finally {

@@ -1529,7 +1529,7 @@ console.log(result);
                 <span class="badge badge-orange">100% Private On-Device</span>
               </div>
               <p class="view-description">
-                Transcode video files (MP4, MOV, MKV, AVI, WebM) up to 4K UHD (3840×2160) to optimized MP4 or WebM directly inside your browser. Features HandBrake-grade presets, Constant Quality (CRF/RF) rate control, H.264/VP9/VP8/AV1 video codecs, AAC/Opus audio, resolution scaling, and clip trimming with zero server uploads.
+                Transcode video files (MP4, MOV, MKV, AVI, WebM) up to 4K UHD (3840×2160) to optimized MP4 or WebM directly inside your browser. Features HandBrake-style presets, RF-based quality controls, H.264/VP9/VP8/AV1 video codecs, AAC/Opus audio, resolution scaling, and clip trimming with zero server uploads.
               </p>
             </div>
             <div class="view-header-actions">
@@ -1799,7 +1799,7 @@ console.log(result);
                       <option value="quality">Higher compression quality (slower)</option>
                       <option value="memory-saver">Faster encoding</option>
                     </select>
-                    <span class="hb-control-hint" id="hbEncodingModeHint">FFmpeg processes files locally. Large videos can take time and need substantial memory.</span>
+                    <span class="hb-control-hint" id="hbEncodingModeHint">Auto tries WebCodecs for faster encoding, with a software fallback.</span>
                   </div>
 
                   <div class="hb-control-group" style="grid-column: 1 / -1;">
@@ -1808,8 +1808,8 @@ console.log(result);
                       <label class="hb-rate-card">
                         <input type="radio" name="hbQualityMode" value="crf" checked />
                         <div class="hb-rate-card-content">
-                          <span class="hb-rate-title">Constant Quality (CRF)</span>
-                          <span class="hb-rate-desc">HandBrake RF slider 15–38</span>
+                          <span class="hb-rate-title">Quality (RF scale)</span>
+                          <span class="hb-rate-desc">Fast modes estimate bitrate from RF</span>
                         </div>
                       </label>
                       <label class="hb-rate-card">
@@ -1832,7 +1832,7 @@ console.log(result);
                     <div class="hb-crf-wrap" id="hbCrfWrap">
                       <div class="hb-crf-readout">
                         <div>
-                          <span style="font-weight: 700; color: var(--text-main);">Constant Quality: </span>
+                          <span style="font-weight: 700; color: var(--text-main);">Quality: </span>
                           <span class="hb-crf-num" id="hbCrfValue">24</span>
                           <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 4px;">RF</span>
                         </div>

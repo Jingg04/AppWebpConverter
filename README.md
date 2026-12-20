@@ -84,8 +84,11 @@ FluxWebP Pro requires **no build step**. The video engines are bundled locally a
 ### Video conversion
 
 The video workspace probes files locally and encodes from their timestamps.
-MP4 uses FFmpeg with H.264/AAC. WebM uses Muxen with VP9 or VP8 and Opus.
-AV1 uses WebCodecs when the browser supports the selected configuration.
+Auto and Faster modes try WebCodecs for H.264/AAC MP4 and VP9/VP8/Opus WebM.
+The browser may use hardware acceleration when available. If the browser cannot
+encode the requested settings, MP4 falls back to FFmpeg and WebM to Muxen.
+The faster modes estimate a bitrate from the RF slider. Higher compression
+quality uses the software encoder's quality setting. AV1 requires WebCodecs.
 The default keeps the source dimensions and frame timing. Choose a preset or
 change the controls to override them.
 

@@ -1933,7 +1933,7 @@
   }
 
   // --- WebCodecs Codec Config Selector ---
-  async function selectWebCodecsConfig({ format, codec, width, height, videoBps, fps, bitrateMode, wantAudio, audioBps, audioSampleRate, audioChannels, forceSoftware = false }) {
+  async function selectWebCodecsConfig({ format, codec, width, height, videoBps, fps, bitrateMode, wantAudio, audioBps, audioSampleRate, audioChannels, forceSoftware = false, fast = false }) {
     if (typeof VideoEncoder === "undefined" || (wantAudio && typeof AudioEncoder === "undefined")) {
       return null;
     }
@@ -2011,7 +2011,7 @@
               bitrate: videoBps,
               framerate: fps,
               bitrateMode: bm,
-              latencyMode: highLoad ? "realtime" : "quality",
+              latencyMode: highLoad || fast ? "realtime" : "quality",
               hardwareAcceleration: hw
             };
             if (c.startsWith("avc1")) {
@@ -2078,8 +2078,7 @@
       const controller = new AbortController();
       this.fileAbortController = controller;
       try {
-        const { probe } = await FileVideo.runJob(file, { type: "probe" }, { signal: controller.signal });
-        const meta = FileVideo.readMetadata(probe, file);
+        const meta = await FileVideo.probeFile(file, controller.signal);
         if (controller.signal.aborted) throw new Error("Video loading was canceled.");
         this.sourceUrl = URL.createObjectURL(file);
         const video = document.createElement("video");
@@ -2175,8 +2174,12 @@
       const started = performance.now();
       const targetBytes = settings.qualityMode === "target-size" && Number(settings.targetSizeMB) > 0
         ? Math.floor(Number(settings.targetSizeMB) * 1024 * 1024) : 0;
+      let lastProgressAt = 0;
       const report = (event = {}) => {
-        const elapsed = (performance.now() - started) / 1000;
+        const now = performance.now();
+        if (event.type === "progress" && now - lastProgressAt < 100) return;
+        if (event.type === "progress") lastProgressAt = now;
+        const elapsed = (now - started) / 1000;
         const passCount = event.passCount || (targetBytes && !plan.isAudioOnly ? 2 : 1);
         const passIndex = event.passIndex || 0;
         const seconds = Math.max(0, Math.min(duration, (Number(event.time) || 0) / 1000000));
@@ -2187,31 +2190,53 @@
           currentFrame: Math.round(seconds * plan.fps),
           totalFrames: Math.max(1, Math.ceil(duration * plan.fps)),
           fps: plan.isAudioOnly ? "Audio" : plan.fps,
-          speed: passCount > 1 ? `Pass ${passIndex + 1} of ${passCount}` : "FFmpeg",
+          speed: passCount > 1 ? `Pass ${passIndex + 1} of ${passCount}` : event.encoder || (format === "webm" ? "WebM" : "FFmpeg"),
           elapsedSeconds: elapsed,
           remainingSeconds: progress > 1 ? Math.max(0, elapsed * (100 / progress - 1)) : 0,
-          status: event.type === "ready" ? "Preparing FFmpeg encoder" : "Encoding"
+          status: event.type === "fallback" ? "Fast encoder unavailable. Switching to software encoding." :
+            event.type === "size-fallback" ? "Size target exceeded. Switching to software encoding." :
+            event.type === "ready" ? "Preparing encoder" : "Encoding"
         });
       };
       try {
         report({ type: "ready" });
         let output;
         let job;
+        let useFastCodecs = !plan.isAudioOnly && settings.encodingMode !== "quality" &&
+          (format === "mp4" || ["vp8", "vp9"].includes(settings.codec));
+        // The MP4 muxer starts each track at zero. Preserve delayed tracks with FFmpeg.
+        if (format === "mp4" && !plan.muteAudio && meta.audioIndex !== null &&
+            Math.abs(meta.videoStartTime - meta.audioStartTime) > 0.05) useFastCodecs = false;
         for (let attempt = 0; attempt < 3; attempt++) {
           if (format === "webm" && settings.codec === "av1") {
-            job = await this._transcodeAv1FromFrames(meta, plan, settings, startTime, duration,
-              { signal: controller.signal, onProgress: report });
-            output = job.bytes;
-          } else if (format === "webm") {
-            job = await FileVideo.runWebmJob(this.sourceFile, meta, plan, settings, startTime, duration,
+            job = await this._transcodeWebCodecsFromFrames("av1", meta, plan, settings, startTime, duration,
               { signal: controller.signal, onProgress: report });
             output = job.bytes;
           } else {
-            job = FileVideo.buildEncodePasses(meta, plan, settings, startTime, duration);
-            const response = await FileVideo.runJob(this.sourceFile, {
-              type: "encode", extension: job.extension, passes: job.passes
-            }, { signal: controller.signal, onProgress: report });
-            output = response.bytes;
+            if (useFastCodecs) {
+              try {
+                job = await this._transcodeWebCodecsFromFrames(format === "mp4" ? "h264" : settings.codec,
+                  meta, plan, settings, startTime, duration,
+                  { signal: controller.signal, onProgress: report });
+                output = job.bytes;
+              } catch (error) {
+                if (controller.signal.aborted) throw error;
+                useFastCodecs = false;
+                report({ type: "fallback" });
+              }
+            }
+            if (!useFastCodecs && format === "webm") {
+              job = await FileVideo.runWebmJob(this.sourceFile, meta, plan, settings, startTime, duration,
+                { signal: controller.signal, onProgress: report });
+              output = job.bytes;
+            } else if (!useFastCodecs) {
+              job = FileVideo.buildEncodePasses(meta, plan, settings, startTime, duration);
+              const response = await FileVideo.runJob(this.sourceFile, {
+                type: "encode", extension: job.extension, passes: job.passes
+              }, { signal: controller.signal, onProgress: report });
+              output = response.bytes;
+              job.encoder = "FFmpeg";
+            }
           }
           if (!targetBytes || output.byteLength <= targetBytes) break;
           if (attempt === 2 || plan.isAudioOnly) {
@@ -2219,6 +2244,10 @@
           }
           const ratio = Math.max(0.5, Math.min(0.95, targetBytes / output.byteLength * 0.96));
           plan.videoBitrateBps = Math.max(35000, Math.floor(plan.videoBitrateBps * ratio));
+          if (attempt === 1 && useFastCodecs) {
+            useFastCodecs = false;
+            report({ type: "size-fallback" });
+          }
         }
         const mimeType = job.extension === "m4a" ? "audio/mp4" :
           plan.isAudioOnly ? "audio/webm" : `video/${format}`;
@@ -2235,32 +2264,38 @@
           startTime, mimeType
         });
         if (job.extension === "m4a") result.filename = result.filename.replace(/\.mp4$/, ".m4a");
+        result.encoder = job.encoder || (format === "webm" ? "Muxen" : "WebCodecs");
         return result;
       } finally {
         if (this.fileAbortController === controller) this.fileAbortController = null;
       }
     }
 
-    async _transcodeAv1FromFrames(meta, plan, options, start, duration, { signal, onProgress }) {
+    async _transcodeWebCodecsFromFrames(codec, meta, plan, options, start, duration, { signal, onProgress }) {
+      const isMp4 = codec === "h264";
       const withAudio = !plan.muteAudio && meta.audioIndex !== null && meta.audioIndex !== undefined;
       const configs = await selectWebCodecsConfig({
-        format: "webm", codec: "av1", width: plan.width, height: plan.height,
-        videoBps: plan.videoBitrateBps, fps: plan.fps,
+        format: isMp4 ? "mp4" : "webm", codec, width: plan.width, height: plan.height,
+        videoBps: options.qualityMode === "crf" && codec !== "av1"
+          ? Math.min(250000000, Math.round(plan.videoBitrateBps * (codec === "h264" ? 1.5 : 2.5)))
+          : plan.videoBitrateBps,
+        fps: plan.fps,
         bitrateMode: options.qualityMode === "crf" ? "variable" : "constant",
         wantAudio: withAudio, audioBps: plan.audioBitrateBps,
-        audioSampleRate: 48000, audioChannels: 2
+        audioSampleRate: 48000, audioChannels: 2, fast: options.encodingMode === "memory-saver"
       });
-      if (!configs?.videoConfig || (withAudio && !configs.audioConfig)) {
-        throw new Error("This browser cannot encode AV1 with the selected settings. Choose VP9 or MP4.");
+      const codecMatches = configs?.videoConfig && (codec === "vp9"
+        ? configs.videoConfig.codec.startsWith("vp09") : codec === "vp8"
+          ? configs.videoConfig.codec === "vp8" : true);
+      if (!codecMatches || (withAudio && !configs.audioConfig)) {
+        throw new Error(`This browser cannot encode ${codec.toUpperCase()} with the selected settings.`);
       }
       const muxen = await FileVideo.getMuxen();
-      const muxer = new WebmMuxer({ width: plan.width, height: plan.height, videoCodec: "av1" });
-      const canvas = document.createElement("canvas");
-      canvas.width = plan.width;
-      canvas.height = plan.height;
-      const ctx = canvas.getContext("2d", { alpha: false });
-      if (!ctx) throw new Error("The browser could not create a video canvas.");
-      ctx.imageSmoothingQuality = "high";
+      const muxer = isMp4
+        ? new FastStartMp4Muxer({ width: plan.width, height: plan.height, fps: plan.fps })
+        : new WebmMuxer({ width: plan.width, height: plan.height, videoCodec: codec });
+      let canvas;
+      let ctx;
       let fatal = null;
       let videoEncoder;
       let audioEncoder;
@@ -2275,7 +2310,7 @@
         if (fatal) throw fatal;
       };
       const progress = (seconds) => onProgress({
-        type: "progress", time: seconds * 1000000, passIndex: 0, passCount: 1
+        type: "progress", time: seconds * 1000000, passIndex: 0, passCount: 1, encoder: "WebCodecs"
       });
       try {
         videoEncoder = new VideoEncoder({
@@ -2292,12 +2327,26 @@
           const timestamp = Math.max(0, Math.round((frame.time - start) * 1000000));
           const frameDuration = Math.max(1, Math.round((frame.duration || 1 / plan.fps) * 1000000));
           const decoded = new VideoFrame(frame.data, {
-            format: "RGBA", codedWidth: frame.width, codedHeight: frame.height, timestamp
+            format: "RGBA", codedWidth: frame.width, codedHeight: frame.height, timestamp, duration: frameDuration
           });
-          try {
-            drawTransformedFrame(ctx, decoded, frame.width, frame.height, plan.width, plan.height, options);
-          } finally { decoded.close(); }
-          const encoded = new VideoFrame(canvas, { timestamp, duration: frameDuration });
+          const rotation = ((Number(options.rotation) || 0) % 360 + 360) % 360;
+          const needsTransform = frame.width !== plan.width || frame.height !== plan.height ||
+            rotation !== 0 || options.flipH || options.flipV;
+          let encoded = decoded;
+          if (needsTransform) {
+            try {
+              if (!canvas) {
+                canvas = document.createElement("canvas");
+                canvas.width = plan.width;
+                canvas.height = plan.height;
+                ctx = canvas.getContext("2d", { alpha: false });
+                if (!ctx) throw new Error("The browser could not create a video canvas.");
+                ctx.imageSmoothingQuality = "high";
+              }
+              drawTransformedFrame(ctx, decoded, frame.width, frame.height, plan.width, plan.height, options);
+              encoded = new VideoFrame(canvas, { timestamp, duration: frameDuration });
+            } finally { decoded.close(); }
+          }
           try { videoEncoder.encode(encoded, { keyFrame: frames % Math.max(1, Math.round(plan.fps * 2)) === 0 }); }
           finally { encoded.close(); }
           frames++;
@@ -2306,6 +2355,9 @@
         if (!frames) throw new Error("The selected range contains no video frames.");
         await videoEncoder.flush();
         if (fatal) throw fatal;
+        if ((isMp4 ? muxer.videoSamples : muxer.videoChunks).length !== frames) {
+          throw new Error("The browser encoder dropped video frames.");
+        }
         if (withAudio) {
           audioEncoder = new AudioEncoder({
             output: (chunk, info) => muxer.addAudioChunk(chunk, info),
@@ -2330,15 +2382,20 @@
           }
           await audioEncoder.flush();
           if (fatal) throw fatal;
-          if (!muxer.audioChunks.length) throw new Error("The audio track could not be encoded.");
+          if (!(isMp4 ? muxer.audioSamples : muxer.audioChunks).length) {
+            throw new Error("The audio track could not be encoded.");
+          }
         }
         const blob = muxer.finalize();
-        return { bytes: new Uint8Array(await blob.arrayBuffer()), extension: "webm", codec: "av1", withAudio };
+        return { bytes: new Uint8Array(await blob.arrayBuffer()), extension: isMp4 ? "mp4" : "webm",
+          codec, withAudio, encoder: "WebCodecs" };
       } finally {
         if (videoEncoder && videoEncoder.state !== "closed") videoEncoder.close();
         if (audioEncoder && audioEncoder.state !== "closed") audioEncoder.close();
-        canvas.width = 0;
-        canvas.height = 0;
+        if (canvas) {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
       }
     }
 
@@ -2745,10 +2802,10 @@
       if (!d.encodingModeHint) return;
       const mode = d.encodingModeSelect?.value || "auto";
       d.encodingModeHint.textContent = mode === "quality"
-        ? "Uses a slower FFmpeg encoder preset for better compression efficiency."
+        ? "Uses software encoding for direct quality control and better compression efficiency."
         : mode === "memory-saver"
-          ? "Uses a faster, lower-overhead preset. Large outputs still need browser memory."
-          : "Uses FFmpeg locally with a balanced encoder preset. Large videos can take time and need substantial memory.";
+          ? "Prioritizes speed using WebCodecs when available."
+          : "Tries WebCodecs for faster encoding, with a software fallback. The RF slider estimates bitrate in fast modes.";
     }
 
     updateCrfDisplay(crf) {
@@ -3170,7 +3227,9 @@
           if (d.progressBar) d.progressBar.style.width = `${progressInfo.progress}%`;
           if (d.progressPercent) d.progressPercent.textContent = `${progressInfo.progress}%`;
           if (d.progressStatus) {
-            d.progressStatus.textContent = `Encoding frame ${progressInfo.currentFrame} / ${progressInfo.totalFrames} (${progressInfo.speed})`;
+            d.progressStatus.textContent = progressInfo.status?.includes("Switching to software encoding.")
+              ? progressInfo.status
+              : `Encoding frame ${progressInfo.currentFrame} / ${progressInfo.totalFrames} (${progressInfo.speed})`;
           }
           if (d.progressFps) d.progressFps.textContent = typeof progressInfo.fps === "string" && progressInfo.fps === "Audio" ? "Audio" : `${progressInfo.fps} FPS`;
           if (d.progressElapsed) d.progressElapsed.textContent = `Elapsed: ${formatTimeShort(progressInfo.elapsedSeconds)}`;
@@ -3229,7 +3288,8 @@
         d.comparisonTitle.textContent = `Transcoded ${fmtUpper} Comparison Stage`;
       }
       if (d.comparisonSubtitle) {
-        d.comparisonSubtitle.textContent = `Inspect original source video vs. optimized ${fmtUpper} output side-by-side with synchronized playback`;
+        d.comparisonSubtitle.textContent = `Inspect the source and ${fmtUpper} output side by side with synchronized playback.` +
+          (result.encoder ? ` Processed with ${result.encoder}.` : "");
       }
       if (d.compatibilityNotice) {
         const notices = [result.compatibilityNotice];
