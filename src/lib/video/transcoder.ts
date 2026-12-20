@@ -24,8 +24,29 @@ interface FluxFfmpegAdapter {
     fps: number;
     videoIndex: number;
     audioIndex: number | null;
+    videoStartTime?: number;
+    audioStartTime?: number;
     sampleAspectRatio: number;
   };
+  probeFile?(
+    file: File,
+    signal?: AbortSignal
+  ): Promise<{
+    name: string;
+    extension: string;
+    size: number;
+    duration: number;
+    width: number;
+    height: number;
+    bitrateBps: number;
+    bitrateKbps: number;
+    fps: number;
+    videoIndex: number;
+    audioIndex: number | null;
+    videoStartTime?: number;
+    audioStartTime?: number;
+    sampleAspectRatio: number;
+  }>;
   buildEncodePasses(
     meta: Record<string, unknown>,
     plan: Record<string, unknown>,
@@ -270,19 +291,17 @@ export class VideoTranscoderEngine {
     const controller = new AbortController();
     this.abortController = controller;
 
-    // 1. Primary: real FFmpeg WASM ffprobe (reads MKV/MOV/AVI/MP4/WebM via WORKERFS without loading whole file into RAM)
+    // 1. Primary: Muxen / FFmpeg WASM probe (reads MKV/MOV/AVI/MP4/WebM locally without loading full file into RAM)
     const adapter = await loadFfmpegAdapter();
     if (adapter) {
       try {
-        const { probe } = await adapter.runJob(file, { type: "probe" }, { signal: controller.signal });
-        const rawMeta = adapter.readMetadata(probe, file);
-        const streams = Array.isArray((probe as { streams?: unknown[] })?.streams)
-          ? ((probe as { streams: Array<{ codec_type?: string; codec_name?: string }> }).streams)
-          : [];
-        const vStream = streams.find((s) => s.codec_type === "video");
-        const codecLabel = vStream?.codec_name
-          ? `${vStream.codec_name.toUpperCase()} / ${rawMeta.extension.toUpperCase()}`
-          : `${rawMeta.extension.toUpperCase()}`;
+        const rawMeta = adapter.probeFile
+          ? await adapter.probeFile(file, controller.signal)
+          : adapter.readMetadata(
+              (await adapter.runJob(file, { type: "probe" }, { signal: controller.signal })).probe,
+              file
+            );
+        const codecLabel = `${rawMeta.extension.toUpperCase()} Video`;
 
         this.metadata = {
           ...rawMeta,

@@ -35,8 +35,39 @@
       fps: rate(video.avg_frame_rate) || rate(video.r_frame_rate) || 30,
       videoIndex: video.index,
       audioIndex: audio ? audio.index : null,
+      videoStartTime: Number(video.start_time) || 0,
+      audioStartTime: audio ? Number(audio.start_time) || 0 : 0,
       sampleAspectRatio: sar
     };
+  }
+
+  function readMuxenMetadata(probe, file) {
+    const streams = (probe.streams || []).map((stream) => ({
+      index: stream.index,
+      codec_type: stream.type,
+      width: stream.width,
+      height: stream.height,
+      duration: stream.duration,
+      start_time: stream.startTime,
+      avg_frame_rate: stream.averageFrameRate || stream.frameRate,
+      sample_aspect_ratio: stream.sampleAspectRatio,
+      side_data_list: [{ rotation: stream.rotation || 0 }],
+      disposition: { default: stream.default, attached_pic: stream.attachedPicture }
+    }));
+    return readMetadata({ streams, format: {
+      duration: probe.format?.duration || probe.duration, bit_rate: probe.format?.bitRate
+    } }, file);
+  }
+
+  async function probeFile(file, signal) {
+    try {
+      const muxen = await getMuxen();
+      return readMuxenMetadata(await muxen.probe(file, { signal }), file);
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      const { probe } = await runJob(file, { type: "probe" }, { signal });
+      return readMetadata(probe, file);
+    }
   }
 
   function videoFilters(plan, options, meta) {
@@ -208,5 +239,5 @@
     return { bytes: result.data, extension: "webm", codec: plan.isAudioOnly ? "audio-only" : video.codec, withAudio };
   }
 
-  return { readMetadata, videoFilters, buildEncodePasses, runJob, runWebmJob, getMuxen };
+  return { readMetadata, readMuxenMetadata, probeFile, videoFilters, buildEncodePasses, runJob, runWebmJob, getMuxen };
 });
