@@ -577,7 +577,15 @@ export function VideoStudio() {
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#10B981]" aria-hidden="true" />
                 <div>
                   <div className="text-sm font-semibold text-[#F8FAFC]">
-                    Compression Complete ({result.engineUsed === "webcodecs" ? "WebCodecs" : "MediaRecorder"})
+                    Compression Complete (
+                    {result.engineUsed === "ffmpeg-wasm"
+                      ? "FFmpeg WASM"
+                      : result.engineUsed === "muxen-wasm"
+                      ? "Muxen VP9 WASM"
+                      : result.engineUsed === "webcodecs"
+                      ? "WebCodecs"
+                      : "MediaRecorder"}
+                    )
                   </div>
                   <div className="mt-0.5 font-mono text-xs text-[#CBD5E1]">
                     {formatBytes(result.originalSize)} → {formatBytes(result.outputSize)}{" "}

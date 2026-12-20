@@ -103,6 +103,10 @@ export interface VideoMetadata {
   codecLabel: string;
   bitrateBps: number;
   bitrateKbps: number;
+  videoIndex?: number;
+  audioIndex?: number | null;
+  sampleAspectRatio?: number;
+  previewAvailable?: boolean;
 }
 
 export interface VideoTranscodeOptions {
@@ -144,6 +148,6 @@ export interface VideoTranscodeResult {
   savedBytes: number;
   savedPercent: number;
   duration: number;
-  engineUsed: "webcodecs" | "mediarecorder";
+  engineUsed: "ffmpeg-wasm" | "muxen-wasm" | "webcodecs" | "mediarecorder";
   fallbackNote?: string;
 }
