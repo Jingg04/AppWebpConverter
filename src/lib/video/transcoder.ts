@@ -1,7 +1,8 @@
-import { calculateCompressionPlan } from "@/lib/video/presets";
+import { calculateCompressionPlan, resolveCodecLevels, resolveNumericFps } from "@/lib/video/presets";
 import { FastStartMp4Muxer, WebmMuxer, fixWebmDuration } from "@/lib/video/muxers";
 import { getBaseName, sanitizeFilename } from "@/lib/utils";
 import type {
+  VideoCapabilityReport,
   VideoMetadata,
   VideoTranscodeOptions,
   VideoTranscodeProgress,
@@ -27,6 +28,7 @@ interface FluxFfmpegAdapter {
     videoStartTime?: number;
     audioStartTime?: number;
     sampleAspectRatio: number;
+    videoCodec?: string;
   };
   probeFile?(
     file: File,
@@ -46,6 +48,7 @@ interface FluxFfmpegAdapter {
     videoStartTime?: number;
     audioStartTime?: number;
     sampleAspectRatio: number;
+    videoCodec?: string;
   }>;
   buildEncodePasses(
     meta: Record<string, unknown>,
@@ -116,34 +119,56 @@ function loadFfmpegAdapter(): Promise<FluxFfmpegAdapter | null> {
   return ffmpegScriptPromise;
 }
 
-function drawFrame(
+function drawTransformedFrame(
   ctx: CanvasRenderingContext2D,
   video: HTMLVideoElement,
   srcWidth: number,
   srcHeight: number,
   outWidth: number,
-  outHeight: number
+  outHeight: number,
+  options: Pick<VideoTranscodeOptions, "rotation" | "flipH" | "flipV" | "fit">
 ) {
+  ctx.save();
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, outWidth, outHeight);
-  const srcAspect = srcWidth / Math.max(1, srcHeight);
+
+  const rot = options.rotation || 0;
+  const isQuarter = rot === 90 || rot === 270;
+  const effW = isQuarter ? srcHeight : srcWidth;
+  const effH = isQuarter ? srcWidth : srcHeight;
+  const srcAspect = effW / Math.max(1, effH);
   const dstAspect = outWidth / Math.max(1, outHeight);
-  let dx = 0;
-  let dy = 0;
-  let dw = outWidth;
-  let dh = outHeight;
-  if (Math.abs(srcAspect - dstAspect) > 0.01) {
+
+  let drawW = outWidth;
+  let drawH = outHeight;
+  if (options.fit === "cover") {
     if (srcAspect > dstAspect) {
-      dw = outWidth;
-      dh = outWidth / srcAspect;
-      dy = (outHeight - dh) / 2;
+      drawH = outHeight;
+      drawW = outHeight * srcAspect;
     } else {
-      dh = outHeight;
-      dw = outHeight * srcAspect;
-      dx = (outWidth - dw) / 2;
+      drawW = outWidth;
+      drawH = outWidth / srcAspect;
+    }
+  } else if (Math.abs(srcAspect - dstAspect) > 0.01) {
+    if (srcAspect > dstAspect) {
+      drawW = outWidth;
+      drawH = outWidth / srcAspect;
+    } else {
+      drawH = outHeight;
+      drawW = outHeight * srcAspect;
     }
   }
-  ctx.drawImage(video, dx, dy, dw, dh);
+
+  const unrotW = isQuarter ? drawH : drawW;
+  const unrotH = isQuarter ? drawW : drawH;
+
+  ctx.translate(outWidth / 2, outHeight / 2);
+  if (rot !== 0) ctx.rotate((rot * Math.PI) / 180);
+  if (options.flipH || options.flipV) {
+    ctx.scale(options.flipH ? -1 : 1, options.flipV ? -1 : 1);
+  }
+  ctx.drawImage(video, -unrotW / 2, -unrotH / 2, unrotW, unrotH);
+  ctx.restore();
 }
 
 function getBestMediaRecorderMime(format: "webm" | "mp4", codec: string): string {
@@ -156,18 +181,160 @@ function getBestMediaRecorderMime(format: "webm" | "mp4", codec: string): string
     }
   }
   const webmCandidates =
-    codec === "vp9"
-      ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp9", "video/webm;codecs=vp8,opus", "video/webm"]
-      : ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"];
+    codec === "av1"
+      ? ["video/webm;codecs=av01.0.12M.08,opus", "video/webm;codecs=vp9,opus", "video/webm"]
+      : ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp9", "video/webm;codecs=vp8,opus", "video/webm"];
   for (const m of webmCandidates) {
     if (MediaRecorder.isTypeSupported(m)) return m;
   }
   return "video/webm";
 }
 
+function buildCodecCandidates(format: "webm" | "mp4", codec: "vp9" | "h264" | "h265" | "av1", width: number, height: number, fps: number): string[] {
+  const levels = resolveCodecLevels(width, height, fps);
+  if (codec === "h265") {
+    return [
+      levels.hevcCodec,
+      levels.hevcCodec.replace("hvc1", "hev1"),
+      "hvc1.1.6.L183.B0",
+      "hvc1.1.6.L180.B0",
+      "hvc1.1.6.L156.B0",
+      "hvc1.1.6.L153.B0",
+    ];
+  }
+  if (codec === "av1") {
+    return [
+      levels.av1Codec,
+      "av01.0.17M.08",
+      "av01.0.13M.08",
+      "av01.0.12M.08",
+      "av01.0.08M.08",
+    ];
+  }
+  if (format === "mp4" || codec === "h264") {
+    return [
+      levels.h264Codec,
+      "avc1.64003E",
+      "avc1.64003D",
+      "avc1.64003C",
+      "avc1.640034",
+      "avc1.640033",
+      "avc1.64002A",
+      "avc1.640028",
+      "avc1.4D401F",
+    ];
+  }
+  return [
+    levels.vp9Codec,
+    "vp09.00.62.08",
+    "vp09.00.61.08",
+    "vp09.00.60.08",
+    "vp09.00.52.08",
+    "vp09.00.51.08",
+    "vp09.00.50.08",
+    "vp09.00.41.08",
+    "vp09.00.31.08",
+    "vp8",
+  ];
+}
+
+export async function probeVideoCapabilities(
+  width: number,
+  height: number,
+  fps: number,
+  codec: "vp9" | "h264" | "h265" | "av1"
+): Promise<VideoCapabilityReport> {
+  const levels = resolveCodecLevels(width, height, fps);
+  const format: "webm" | "mp4" = codec === "vp9" || codec === "av1" ? "webm" : "mp4";
+  const is8k = Math.max(width, height) > 4096;
+  const isHfr = fps >= 100;
+  const wasmCapable = typeof Worker !== "undefined" && typeof WebAssembly !== "undefined";
+
+  let webCodecsHardware = false;
+  let webCodecsSoftware = false;
+
+  if (typeof window !== "undefined" && typeof VideoEncoder !== "undefined") {
+    const candidates = Array.from(new Set(buildCodecCandidates(format, codec, width, height, fps))).slice(0, 4);
+    const bitrate = Math.min(200_000_000, Math.max(6_000_000, Math.round((width * height * fps) / 20)));
+
+    for (const c of candidates) {
+      try {
+        const hw = await VideoEncoder.isConfigSupported({
+          codec: c,
+          width,
+          height,
+          bitrate,
+          framerate: fps,
+          hardwareAcceleration: "prefer-hardware",
+          ...(c.startsWith("avc1") ? { avc: { format: "avc" } } : {}),
+        });
+        if (hw?.supported) {
+          webCodecsHardware = true;
+          break;
+        }
+      } catch {
+        // Continue checking
+      }
+    }
+
+    if (!webCodecsHardware) {
+      for (const c of candidates) {
+        try {
+          const sw = await VideoEncoder.isConfigSupported({
+            codec: c,
+            width,
+            height,
+            bitrate,
+            framerate: fps,
+            hardwareAcceleration: "prefer-software",
+            ...(c.startsWith("avc1") ? { avc: { format: "avc" } } : {}),
+          });
+          if (sw?.supported) {
+            webCodecsSoftware = true;
+            break;
+          }
+        } catch {
+          // Continue checking
+        }
+      }
+    }
+  }
+
+  let summary = wasmCapable
+    ? `WASM Frame-Exact Ready (${width}×${height} @ ${fps}fps)`
+    : "Browser MediaRecorder fallback only";
+  let warning: string | undefined;
+
+  if (webCodecsHardware) {
+    summary = `GPU Hardware WebCodecs Ready • ${width}×${height} @ ${fps}fps`;
+  } else if (codec === "h265") {
+    warning = "This browser does not expose hardware H.265 WebCodecs encoding; MP4 H.264 L" + levels.h264 + " will be used in WASM (or copy the HandBrakeCLI command for native x265).";
+  } else if (codec === "av1" && !webCodecsSoftware) {
+    warning = "AV1 encoding is unavailable in this browser; switch to WebM VP9 or copy the HandBrakeCLI command for native SVT-AV1.";
+  }
+
+  if (is8k && !webCodecsHardware) {
+    warning = `8K (${width}×${height} @ ${fps}fps) runs deterministically in single-threaded WASM CPU — short clips work well, but long 8K60/120 exports are much faster using the exported HandBrakeCLI command or Preset JSON on desktop HandBrake 1.11.`;
+  } else if (isHfr && !webCodecsHardware) {
+    warning = `${fps} FPS High Frame Rate uses deterministic frame-exact WASM processing (zero dropped frames, slower than native multi-core HandBrake).`;
+  }
+
+  return {
+    h264Level: levels.h264,
+    vp9Level: levels.vp9,
+    hevcLevel: levels.hevc,
+    av1Level: levels.av1,
+    webCodecsHardware,
+    webCodecsSoftware,
+    wasmCapable,
+    summary,
+    warning,
+  };
+}
+
 async function selectWebCodecsConfig(params: {
   format: "webm" | "mp4";
-  codec: "vp9" | "h264" | "h265";
+  codec: "vp9" | "h264" | "h265" | "av1";
   width: number;
   height: number;
   videoBps: number;
@@ -175,24 +342,23 @@ async function selectWebCodecsConfig(params: {
   bitrateMode: "constant" | "variable";
   wantAudio: boolean;
   audioBps: number;
+  channels: number;
 }): Promise<{
   videoConfig: VideoEncoderConfig;
   audioConfig: AudioEncoderConfig | null;
   effectiveFormat: "webm" | "mp4";
   effectiveCodec: string;
+  level: string;
   fallbackNote?: string;
 } | null> {
   if (typeof VideoEncoder === "undefined" || (params.wantAudio && typeof AudioEncoder === "undefined")) {
     return null;
   }
 
-  const candidates =
-    params.codec === "h265"
-      ? ["hvc1.1.6.L153.B0", "hev1.1.6.L153.B0", "hvc1.1.6.L120.B0"]
-      : params.format === "mp4" || params.codec === "h264"
-      ? ["avc1.640033", "avc1.640028", "avc1.4D4028", "avc1.42E01F"]
-      : ["vp09.00.50.08", "vp09.00.41.08", "vp09.00.31.08", "vp09.00.10.08", "vp8"];
-
+  const levels = resolveCodecLevels(params.width, params.height, params.fps);
+  const candidates = Array.from(
+    new Set(buildCodecCandidates(params.format, params.codec, params.width, params.height, params.fps))
+  );
   const hwModes: HardwareAcceleration[] = ["prefer-hardware", "no-preference", "prefer-software"];
   const bmModes: VideoEncoderBitrateMode[] =
     params.bitrateMode === "constant" ? ["constant", "variable"] : ["variable", "constant"];
@@ -233,7 +399,7 @@ async function selectWebCodecsConfig(params: {
       const sup = await AudioEncoder.isConfigSupported({
         codec: aCodec,
         sampleRate: 48000,
-        numberOfChannels: 2,
+        numberOfChannels: params.channels,
         bitrate: Math.max(24000, params.audioBps || 128000),
       });
       if (sup?.supported) audioConfig = sup.config || null;
@@ -247,11 +413,22 @@ async function selectWebCodecsConfig(params: {
     ? "h264"
     : videoConfig.codec.startsWith("hvc1") || videoConfig.codec.startsWith("hev1")
     ? "h265"
+    : videoConfig.codec.startsWith("av01")
+    ? "av1"
     : videoConfig.codec.startsWith("vp8")
     ? "vp8"
     : "vp9";
 
-  return { videoConfig, audioConfig, effectiveFormat: params.format, effectiveCodec };
+  const level =
+    effectiveCodec === "h264"
+      ? levels.h264
+      : effectiveCodec === "h265"
+      ? levels.hevc
+      : effectiveCodec === "av1"
+      ? levels.av1
+      : levels.vp9;
+
+  return { videoConfig, audioConfig, effectiveFormat: params.format, effectiveCodec, level };
 }
 
 function toBlobPart(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
@@ -291,7 +468,7 @@ export class VideoTranscoderEngine {
     const controller = new AbortController();
     this.abortController = controller;
 
-    // 1. Primary: Muxen / FFmpeg WASM probe (reads MKV/MOV/AVI/MP4/WebM locally without loading full file into RAM)
+    // 1. Primary: Muxen / FFmpeg WASM probe (handles 4K/8K, 60/120fps, MKV/MOV/AVI/MP4/WebM via WORKERFS)
     const adapter = await loadFfmpegAdapter();
     if (adapter) {
       try {
@@ -301,11 +478,13 @@ export class VideoTranscoderEngine {
               (await adapter.runJob(file, { type: "probe" }, { signal: controller.signal })).probe,
               file
             );
-        const codecLabel = `${rawMeta.extension.toUpperCase()} Video`;
+        const codecLabel = rawMeta.videoCodec
+          ? `${rawMeta.videoCodec} / ${rawMeta.extension.toUpperCase()}`
+          : `${rawMeta.extension.toUpperCase()} Video`;
 
         this.metadata = {
           ...rawMeta,
-          fps: Math.round(rawMeta.fps * 100) / 100 || 30,
+          fps: Math.round(rawMeta.fps * 1000) / 1000 || 30,
           codecLabel,
           previewAvailable: true,
         };
@@ -404,17 +583,22 @@ export class VideoTranscoderEngine {
       srcWidth: meta.width,
       srcHeight: meta.height,
       sourceBitrateBps: meta.bitrateBps,
+      sourceFps: meta.fps,
       duration: clipDuration,
       resolution: options.resolution,
-      fps: options.fps,
+      fpsOption: options.fpsOption,
       qualityMode: options.qualityMode,
       targetSizeMB: options.targetSizeMB,
       crf: options.crf,
+      bitrateMbps: options.bitrateMbps,
+      adaptiveScale: options.adaptiveScale,
+      rotation: options.rotation,
       audioBitrateOption: options.audioBitrateOption,
       codec: options.codec,
     });
 
-    const totalFrames = Math.max(1, Math.round(clipDuration * plan.fps));
+    const resolvedFps = resolveNumericFps(options.fpsOption, meta.fps);
+    const totalFrames = Math.max(1, Math.round(clipDuration * resolvedFps));
     const startWall = performance.now();
 
     onProgress({
@@ -426,10 +610,59 @@ export class VideoTranscoderEngine {
       speed: "0x",
       elapsedSeconds: 0,
       remainingSeconds: clipDuration,
-      stage: "Loading WebAssembly encoder…",
+      stage: `Initializing ${plan.width}×${plan.height} @ ${plan.fps}fps pipeline…`,
     });
 
-    // 1. Primary REAL WASM Engine (Muxen for WebM VP9/VP8, FFmpeg 2-pass libx264 for MP4 H.264)
+    // Helper for WebCodecs pass (used when explicitly requested, for AV1, or for HW HEVC)
+    const tryWebCodecsPath = async (): Promise<VideoTranscodeResult | null> => {
+      const decoder = await this.createDecoderVideo(startTime);
+      const wantAudio = !plan.muteAudio && decoder.hasAudio;
+      try {
+        const wc = await selectWebCodecsConfig({
+          format: options.format,
+          codec: options.codec,
+          width: plan.width,
+          height: plan.height,
+          videoBps: plan.videoBitrateBps,
+          fps: plan.fps,
+          bitrateMode: options.qualityMode === "crf" ? "variable" : "constant",
+          wantAudio,
+          audioBps: plan.audioBitrateBps,
+          channels: options.audioChannels === "mono" ? 1 : 2,
+        });
+        if (!wc) return null;
+        // Skip H.265 into FastStartMp4Muxer (which expects avcC); only mux H.264/VP9/VP8/AV1 cleanly
+        if (wc.effectiveCodec === "h265") return null;
+        return await this.runWebCodecs(
+          decoder.el,
+          meta,
+          plan,
+          options,
+          wc,
+          startTime,
+          endTime,
+          clipDuration,
+          onProgress
+        );
+      } finally {
+        this.cleanupVideo(decoder.el);
+      }
+    };
+
+    // Route WebCodecs first if user explicitly selected GPU mode or requested AV1
+    if (options.enginePreference === "webcodecs" || options.codec === "av1") {
+      try {
+        const wcRes = await tryWebCodecsPath();
+        if (wcRes) return wcRes;
+      } catch (err) {
+        if (this.aborted) throw err;
+      }
+      if (options.codec === "av1") {
+        throw new Error("AV1 encoding is unavailable in this browser. Switch to WebM VP9 or use the exported HandBrakeCLI command.");
+      }
+    }
+
+    // Primary Frame-Exact Deterministic WASM Engine (Muxen VP9 + FFmpeg libx264/libvpx-vp9 up to L6.2 8K120!)
     const adapter = await loadFfmpegAdapter();
     if (adapter && meta.videoIndex !== undefined) {
       const adapterMeta: Record<string, unknown> = {
@@ -458,12 +691,20 @@ export class VideoTranscoderEngine {
       const adapterOpts: Record<string, unknown> = {
         format: options.codec === "h265" ? "mp4" : options.format,
         codec: options.codec === "h265" ? "h264" : options.codec,
-        fps: options.resolution === "original" ? "source" : plan.fps,
+        fps: options.fpsOption === "source" ? "source" : options.fpsOption,
+        fpsMode: options.fpsMode,
         qualityMode: options.qualityMode,
         crf: options.crf,
-        volume: 1,
-        encodingMode: "balanced",
-        fit: "contain",
+        encoderPreset: options.encoderPreset,
+        level: options.codec === "h264" || options.codec === "h265" ? plan.levels.h264 : undefined,
+        fit: options.fit,
+        rotation: options.rotation,
+        flipH: options.flipH,
+        flipV: options.flipV,
+        deinterlace: options.deinterlace,
+        denoise: options.denoise,
+        audioChannels: options.audioChannels,
+        volume: options.audioVolume,
       };
 
       const mapProgress = (stagePrefix: string) => (data: {
@@ -499,125 +740,109 @@ export class VideoTranscoderEngine {
           currentFrame: Math.round(rawFraction * totalFrames),
           totalFrames,
           fps: elapsed > 0 ? ((rawFraction * totalFrames) / elapsed).toFixed(1) : "0",
-          speed: speedVal > 0 ? `${speedVal.toFixed(1)}x` : "—",
+          speed: speedVal > 0 ? `${speedVal.toFixed(2)}x` : "—",
           elapsedSeconds: elapsed,
           remainingSeconds: overall > 5 ? Math.max(0, (elapsed / overall) * (100 - overall)) : clipDuration,
           stage: passCount > 1 ? `${stagePrefix} (Pass ${passIdx + 1}/${passCount})…` : `${stagePrefix}…`,
         });
       };
 
-      // Try Muxen single-threaded WebM VP9 first for WebM target
       if (options.format === "webm") {
-        try {
-          const webmRes = await adapter.runWebmJob(
-            file,
-            adapterMeta,
-            adapterPlan,
-            adapterOpts,
-            startTime,
-            clipDuration,
-            { signal: controller.signal, onProgress: mapProgress("Encoding WebM VP9 (Muxen WASM)") }
-          );
-          const blob = new Blob([toBlobPart(webmRes.bytes)], { type: "video/webm" });
-          return this.buildResult({
-            blob,
-            meta,
-            format: "webm",
-            codec: webmRes.codec || "vp9",
-            width: plan.width,
-            height: plan.height,
-            duration: clipDuration,
-            engineUsed: "muxen-wasm",
-          });
-        } catch (muxenErr) {
-          if (controller.signal.aborted) throw muxenErr;
-          // Fallback to FFmpeg WASM libvpx-vp9
+        // Prefer FFmpeg WASM directly for explicit CFR 60/120fps & 8K tile tuning; Muxen for default fast WebM
+        const useDirectFfmpeg =
+          options.fpsMode === "cfr" && (resolvedFps >= 60 || plan.width >= 3840 || options.qualityMode === "target-size");
+
+        if (!useDirectFfmpeg) {
           try {
-            const jobSpec = adapter.buildEncodePasses(adapterMeta, adapterPlan, adapterOpts, startTime, clipDuration);
-            const encoded = await adapter.runJob(
+            const webmRes = await adapter.runWebmJob(
               file,
-              { type: "encode", extension: jobSpec.extension, passes: jobSpec.passes },
-              { signal: controller.signal, onProgress: mapProgress("Encoding WebM VP9 (FFmpeg WASM)") }
+              adapterMeta,
+              adapterPlan,
+              adapterOpts,
+              startTime,
+              clipDuration,
+              { signal: controller.signal, onProgress: mapProgress(`WebM VP9 L${plan.levels.vp9} (Muxen WASM)`) }
             );
-            if (!encoded.bytes?.byteLength) throw new Error("FFmpeg produced an empty WebM output.");
-            const blob = new Blob([toBlobPart(encoded.bytes)], { type: "video/webm" });
             return this.buildResult({
-              blob,
+              blob: new Blob([toBlobPart(webmRes.bytes)], { type: "video/webm" }),
               meta,
               format: "webm",
-              codec: jobSpec.codec || "vp9",
+              codec: webmRes.codec || "vp9",
+              level: plan.levels.vp9,
               width: plan.width,
               height: plan.height,
+              fps: plan.fps,
               duration: clipDuration,
-              engineUsed: "ffmpeg-wasm",
+              engineUsed: "muxen-wasm",
             });
-          } catch (ffErr) {
-            if (controller.signal.aborted) throw ffErr;
-            // Fall through to WebCodecs / MediaRecorder
+          } catch (muxenErr) {
+            if (controller.signal.aborted) throw muxenErr;
           }
         }
+
+        try {
+          const jobSpec = adapter.buildEncodePasses(adapterMeta, adapterPlan, adapterOpts, startTime, clipDuration);
+          const encoded = await adapter.runJob(
+            file,
+            { type: "encode", extension: jobSpec.extension, passes: jobSpec.passes },
+            { signal: controller.signal, onProgress: mapProgress(`WebM VP9 L${plan.levels.vp9} (FFmpeg WASM)`) }
+          );
+          if (!encoded.bytes?.byteLength) throw new Error("FFmpeg produced an empty WebM output.");
+          return this.buildResult({
+            blob: new Blob([toBlobPart(encoded.bytes)], { type: "video/webm" }),
+            meta,
+            format: "webm",
+            codec: jobSpec.codec || "vp9",
+            level: plan.levels.vp9,
+            width: plan.width,
+            height: plan.height,
+            fps: plan.fps,
+            duration: clipDuration,
+            engineUsed: "ffmpeg-wasm",
+          });
+        } catch (ffErr) {
+          if (controller.signal.aborted) throw ffErr;
+        }
       } else {
-        // MP4 H.264 (or H.265 -> H.264 MP4 fallback via FFmpeg WASM libx264 + AAC + faststart)
         const fallbackNote =
           options.codec === "h265"
-            ? "Single-threaded FFmpeg WASM encodes H.264 MP4 for universal playback (HEVC/H.265 encoder unavailable in WASM core)."
+            ? `Encoded H.264 MP4 L${plan.levels.h264} in WASM (for native HEVC x265, use the exported HandBrakeCLI command).`
             : undefined;
         try {
           const jobSpec = adapter.buildEncodePasses(adapterMeta, adapterPlan, adapterOpts, startTime, clipDuration);
           const encoded = await adapter.runJob(
             file,
             { type: "encode", extension: jobSpec.extension, passes: jobSpec.passes },
-            { signal: controller.signal, onProgress: mapProgress("Encoding MP4 H.264 (FFmpeg WASM)") }
+            { signal: controller.signal, onProgress: mapProgress(`MP4 H.264 L${plan.levels.h264} (FFmpeg WASM)`) }
           );
           if (!encoded.bytes?.byteLength) throw new Error("FFmpeg produced an empty MP4 output.");
-          const blob = new Blob([toBlobPart(encoded.bytes)], { type: "video/mp4" });
           return this.buildResult({
-            blob,
+            blob: new Blob([toBlobPart(encoded.bytes)], { type: "video/mp4" }),
             meta,
             format: "mp4",
             codec: "h264",
+            level: plan.levels.h264,
             width: plan.width,
             height: plan.height,
+            fps: plan.fps,
             duration: clipDuration,
             engineUsed: "ffmpeg-wasm",
             fallbackNote,
           });
         } catch (ffErr) {
           if (controller.signal.aborted) throw ffErr;
-          // Fall through to WebCodecs / MediaRecorder
         }
       }
     }
 
-    // 2. Fallback: WebCodecs / MediaRecorder browser pipeline
-    const decoder = await this.createDecoderVideo(startTime);
-    const wantAudio = !plan.muteAudio && decoder.hasAudio;
-
+    // Fallback: WebCodecs -> MediaRecorder
     try {
-      const wc = await selectWebCodecsConfig({
-        format: options.format,
-        codec: options.codec,
-        width: plan.width,
-        height: plan.height,
-        videoBps: plan.videoBitrateBps,
-        fps: plan.fps,
-        bitrateMode: options.qualityMode === "crf" ? "variable" : "constant",
-        wantAudio,
-        audioBps: plan.audioBitrateBps,
-      });
-      if (wc && wc.effectiveCodec !== "h265") {
-        const res = await this.runWebCodecs(decoder.el, meta, plan, wc, startTime, endTime, clipDuration, onProgress);
-        this.cleanupVideo(decoder.el);
-        return res;
-      }
+      const wcRes = await tryWebCodecsPath();
+      if (wcRes) return wcRes;
     } catch (err) {
-      if (this.aborted) {
-        this.cleanupVideo(decoder.el);
-        throw err;
-      }
+      if (this.aborted) throw err;
     }
 
-    this.cleanupVideo(decoder.el);
     const fresh = await this.createDecoderVideo(startTime);
     try {
       return await this.runMediaRecorder(
@@ -662,7 +887,7 @@ export class VideoTranscoderEngine {
         "error",
         () => {
           clearTimeout(timer);
-          reject(new Error("Failed to open video for fallback transcoding."));
+          reject(new Error("Failed to open video for browser fallback."));
         },
         { once: true }
       );
@@ -701,6 +926,7 @@ export class VideoTranscoderEngine {
     video: HTMLVideoElement,
     meta: VideoMetadata,
     plan: ReturnType<typeof calculateCompressionPlan>,
+    options: VideoTranscodeOptions,
     wc: NonNullable<Awaited<ReturnType<typeof selectWebCodecsConfig>>>,
     startTime: number,
     endTime: number,
@@ -709,8 +935,19 @@ export class VideoTranscoderEngine {
   ): Promise<VideoTranscodeResult> {
     const muxer =
       wc.effectiveFormat === "mp4"
-        ? new FastStartMp4Muxer({ width: plan.width, height: plan.height, fps: plan.fps, audioBitrate: plan.audioBitrateBps || 128000 })
-        : new WebmMuxer({ width: plan.width, height: plan.height, videoCodec: wc.effectiveCodec });
+        ? new FastStartMp4Muxer({
+            width: plan.width,
+            height: plan.height,
+            fps: plan.fps,
+            audioBitrate: plan.audioBitrateBps || 128000,
+            audioChannels: options.audioChannels === "mono" ? 1 : 2,
+          })
+        : new WebmMuxer({
+            width: plan.width,
+            height: plan.height,
+            videoCodec: wc.effectiveCodec,
+            audioChannels: options.audioChannels === "mono" ? 1 : 2,
+          });
 
     let fatalError: unknown = null;
     const videoEncoder = new VideoEncoder({
@@ -730,11 +967,13 @@ export class VideoTranscoderEngine {
 
     const frameDurUs = Math.max(1000, Math.round(1_000_000 / plan.fps));
     const keyInterval = Math.max(1, Math.round(plan.fps * 2));
-    const minStepSec = 0.8 / plan.fps;
+    const minStepSec = 0.85 / plan.fps;
+    // Tighter backpressure for 4K/8K to protect GPU memory
+    const maxQueueDepth = plan.width >= 3840 ? 4 : 10;
     const totalFrames = Math.max(1, Math.round(clipDuration * plan.fps));
     const startWall = performance.now();
 
-    drawFrame(ctx, video, meta.width, meta.height, plan.width, plan.height);
+    drawTransformedFrame(ctx, video, meta.width, meta.height, plan.width, plan.height, options);
     const vf0 = new VideoFrame(canvas, { timestamp: 0, duration: frameDurUs });
     videoEncoder.encode(vf0, { keyFrame: true });
     vf0.close();
@@ -772,8 +1011,10 @@ export class VideoTranscoderEngine {
               meta,
               format: wc.effectiveFormat,
               codec: wc.effectiveCodec,
+              level: wc.level,
               width: plan.width,
               height: plan.height,
+              fps: plan.fps,
               duration: clipDuration,
               engineUsed: "webcodecs",
               fallbackNote: wc.fallbackNote,
@@ -785,14 +1026,15 @@ export class VideoTranscoderEngine {
       };
 
       video.onended = () => void finish();
+      const pollMs = Math.max(8, Math.round(1000 / Math.min(plan.fps, 120)));
       ticker = window.setInterval(() => {
         if (finished) return;
         if (this.aborted || fatalError || video.currentTime >= endTime - 0.015 || video.ended) {
           void finish();
           return;
         }
-        if (video.currentTime - lastMediaTime >= minStepSec && videoEncoder.encodeQueueSize < 14) {
-          drawFrame(ctx, video, meta.width, meta.height, plan.width, plan.height);
+        if (video.currentTime - lastMediaTime >= minStepSec && videoEncoder.encodeQueueSize < maxQueueDepth) {
+          drawTransformedFrame(ctx, video, meta.width, meta.height, plan.width, plan.height, options);
           const tsUs = Math.max(lastTsUs + 1000, Math.round((video.currentTime - startTime) * 1_000_000));
           const vf = new VideoFrame(canvas, { timestamp: tsUs, duration: frameDurUs });
           videoEncoder.encode(vf, { keyFrame: encodedFrames % keyInterval === 0 });
@@ -809,12 +1051,12 @@ export class VideoTranscoderEngine {
           currentFrame: encodedFrames,
           totalFrames,
           fps: elapsed > 0 ? (encodedFrames / elapsed).toFixed(1) : String(plan.fps),
-          speed: elapsed > 0 ? `${((video.currentTime - startTime) / elapsed).toFixed(1)}x` : "1.0x",
+          speed: elapsed > 0 ? `${((video.currentTime - startTime) / elapsed).toFixed(2)}x` : "1.0x",
           elapsedSeconds: elapsed,
           remainingSeconds: pct > 5 ? Math.max(0, (elapsed / pct) * (100 - pct)) : clipDuration,
-          stage: `Encoding ${wc.effectiveFormat.toUpperCase()} (${wc.effectiveCodec.toUpperCase()}) via WebCodecs…`,
+          stage: `${wc.effectiveFormat.toUpperCase()} ${wc.effectiveCodec.toUpperCase()} L${wc.level} (WebCodecs GPU)…`,
         });
-      }, Math.max(25, Math.round(1000 / plan.fps)));
+      }, pollMs);
 
       video.play().catch((err) => {
         clearInterval(ticker);
@@ -837,13 +1079,14 @@ export class VideoTranscoderEngine {
     const mime = getBestMediaRecorderMime(options.format, options.codec);
     const effectiveFormat: "webm" | "mp4" = mime.includes("mp4") ? "mp4" : "webm";
     const effectiveCodec = effectiveFormat === "mp4" ? "h264" : "vp9";
+    const level = effectiveFormat === "mp4" ? plan.levels.h264 : plan.levels.vp9;
 
     const canvas = document.createElement("canvas");
     canvas.width = plan.width;
     canvas.height = plan.height;
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) throw new Error("Canvas context unavailable.");
-    const stream = canvas.captureStream(plan.fps);
+    const stream = canvas.captureStream(Math.min(120, plan.fps));
     video.muted = !wantAudio;
 
     const recorder = new MediaRecorder(stream, {
@@ -887,17 +1130,19 @@ export class VideoTranscoderEngine {
             meta,
             format: effectiveFormat,
             codec: effectiveCodec,
+            level,
             width: plan.width,
             height: plan.height,
+            fps: plan.fps,
             duration: clipDuration,
             engineUsed: "mediarecorder",
-            fallbackNote: `Encoded using ${effectiveFormat.toUpperCase()} (${effectiveCodec.toUpperCase()}) browser fallback.`,
+            fallbackNote: `Encoded using ${effectiveFormat.toUpperCase()} (${effectiveCodec.toUpperCase()} L${level}) browser fallback.`,
           })
         );
       };
       recorder.onerror = () => reject(new Error("MediaRecorder encoding error."));
 
-      drawFrame(ctx, video, meta.width, meta.height, plan.width, plan.height);
+      drawTransformedFrame(ctx, video, meta.width, meta.height, plan.width, plan.height, options);
       recorder.start(250);
       video.onended = stop;
 
@@ -907,7 +1152,7 @@ export class VideoTranscoderEngine {
           stop();
           return;
         }
-        drawFrame(ctx, video, meta.width, meta.height, plan.width, plan.height);
+        drawTransformedFrame(ctx, video, meta.width, meta.height, plan.width, plan.height, options);
         encodedFrames++;
         const elapsed = (performance.now() - startWall) / 1000;
         const pct = Math.min(99, Math.max(2, Math.round(((video.currentTime - startTime) / clipDuration) * 100)));
@@ -917,12 +1162,12 @@ export class VideoTranscoderEngine {
           currentFrame: encodedFrames,
           totalFrames,
           fps: elapsed > 0 ? (encodedFrames / elapsed).toFixed(1) : String(plan.fps),
-          speed: elapsed > 0 ? `${((video.currentTime - startTime) / elapsed).toFixed(1)}x` : "1.0x",
+          speed: elapsed > 0 ? `${((video.currentTime - startTime) / elapsed).toFixed(2)}x` : "1.0x",
           elapsedSeconds: elapsed,
           remainingSeconds: pct > 5 ? Math.max(0, (elapsed / pct) * (100 - pct)) : clipDuration,
           stage: `Encoding ${effectiveFormat.toUpperCase()} (${effectiveCodec.toUpperCase()}) in browser…`,
         });
-      }, Math.max(25, Math.round(1000 / plan.fps)));
+      }, Math.max(8, Math.round(1000 / Math.min(plan.fps, 120))));
 
       video.play().catch((err) => {
         stop();
@@ -936,8 +1181,10 @@ export class VideoTranscoderEngine {
     meta: VideoMetadata;
     format: "webm" | "mp4";
     codec: string;
+    level: string;
     width: number;
     height: number;
+    fps: number;
     duration: number;
     engineUsed: VideoTranscodeResult["engineUsed"];
     fallbackNote?: string;
@@ -951,12 +1198,14 @@ export class VideoTranscoderEngine {
     return {
       blob: params.blob,
       url: URL.createObjectURL(params.blob),
-      fileName: `${base}_handbrake_${params.codec}.${params.format}`,
+      fileName: `${base}_${params.width}x${params.height}_${Math.round(params.fps)}fps_${params.codec}.${params.format}`,
       format: params.format,
       codec: params.codec,
+      level: params.level,
       mimeType: params.blob.type,
       width: params.width,
       height: params.height,
+      fps: params.fps,
       originalSize: params.meta.size,
       outputSize: params.blob.size,
       savedBytes,
@@ -971,8 +1220,8 @@ export class VideoTranscoderEngine {
 export async function generateSampleVideoFile(): Promise<File> {
   const width = 1280;
   const height = 720;
-  const fps = 30;
-  const durationSeconds = 4;
+  const fps = 60;
+  const durationSeconds = 3;
   const totalFrames = fps * durationSeconds;
 
   const canvas = document.createElement("canvas");
@@ -985,7 +1234,7 @@ export async function generateSampleVideoFile(): Promise<File> {
   const mime = getBestMediaRecorderMime("webm", "vp9");
   const recorder = new MediaRecorder(stream, {
     mimeType: mime,
-    videoBitsPerSecond: 3_500_000,
+    videoBitsPerSecond: 6_000_000,
   });
 
   const chunks: Blob[] = [];
@@ -1001,7 +1250,7 @@ export async function generateSampleVideoFile(): Promise<File> {
       const raw = new Blob(chunks, { type: "video/webm" });
       const patched = await fixWebmDuration(raw, durationSeconds);
       resolve(
-        new File([patched], "studio-4k-demo-clip.webm", {
+        new File([patched], "studio-demo-60fps.webm", {
           type: "video/webm",
           lastModified: Date.now(),
         })
@@ -1036,8 +1285,8 @@ export async function generateSampleVideoFile(): Promise<File> {
         ctx.stroke();
       }
 
-      const cx = width * (0.2 + 0.6 * t);
-      const cy = height * 0.5 + Math.sin(t * Math.PI * 4) * 110;
+      const cx = width * (0.18 + 0.64 * t);
+      const cy = height * 0.5 + Math.sin(t * Math.PI * 4) * 115;
       const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, 150);
       orb.addColorStop(0, "rgba(6, 182, 212, 0.95)");
       orb.addColorStop(0.35, "rgba(99, 102, 241, 0.55)");
@@ -1049,10 +1298,10 @@ export async function generateSampleVideoFile(): Promise<File> {
 
       ctx.fillStyle = "#F8FAFC";
       ctx.font = "600 40px system-ui, sans-serif";
-      ctx.fillText("FluxWebP Pro • HandBrake WASM", 72, 112);
+      ctx.fillText("FluxWebP Pro • HandBrake Engine", 72, 112);
       ctx.fillStyle = "#94A3B8";
       ctx.font = "400 22px monospace";
-      ctx.fillText(`FRAME ${String(frame).padStart(3, "0")} / ${totalFrames}  •  ${(frame / fps).toFixed(2)}s  •  1280×720`, 72, 156);
+      ctx.fillText(`FRAME ${String(frame).padStart(3, "0")} / ${totalFrames}  •  ${(frame / fps).toFixed(2)}s  •  1280×720 60FPS`, 72, 156);
 
       if (frame >= totalFrames) {
         clearInterval(timer);
