@@ -17,9 +17,9 @@
 - **Multi-Format Output Engine**: Encode to **WebP**, **PNG (Lossless)**, **JPEG**, or **AVIF (Next-Gen)** with configurable compression quality and lossless presets.
 - **HandBrake Web Video Transcoder & MP4 / WebM Compressor**:
   - Full client-side video transcoding and compression inspired by HandBrake.
-  - **MP4 to MP4 Compressor (1–2GB → Under 100MB Without Visual Quality Loss)**:
+  - **MP4 to MP4 Compressor (target file size)**:
     - Smart Bitrate Allocation: automatically calculates exact target bitrates based on duration with safety headroom (e.g. 95MB ceiling for 100MB targets).
-    - Perceptual Quality Preservation: maintains crisp 1080p/720p visuals using H.264 video with AAC 128 kbps audio; activates adaptive resolution scaling for longer clips to eliminate macroblocking and double bits-per-pixel fidelity.
+    - Adaptive resolution scaling can reduce output dimensions when the target leaves too little bitrate for the selected resolution.
     - Quick size target presets: **Under 100MB** (1–2GB reducer), **Under 50MB** (Social/Telegram), **Under 25MB** (Discord Free upload ceiling), **Under 10MB** (Email attachments), or custom target MB.
     - Auto-detection: automatically applies the 1–2GB compressor preset when uploading source video files >= 100MB.
   - **Universal Format Transcoding**: Convert any video (**MP4**, **MOV**, **MKV**, **AVI**, **WebM**, **FLV**, **WMV**, **M4V**) into optimized **MP4** (`.mp4`, H.264/AAC) or **WebM** (`.webm`, VP9/VP8/Opus).
@@ -68,24 +68,32 @@
 
 ### Running Locally
 
-FluxWebP Pro has **zero runtime dependencies** and requires **no build step**.
+FluxWebP Pro requires **no build step**. The video engines are bundled locally and load on demand.
 
 1. Clone the repository:
    ```bash
    git clone https://github.com/Jingg04/AppWebpConverter.git
    cd AppWebpConverter
    ```
-2. Open `index.html` in any modern desktop or mobile browser (Chrome, Edge, Firefox, Safari, Arc, Brave):
+2. Serve the project over HTTP. Video processing uses Web Workers, which need an HTTP origin.
    ```bash
-   # Windows PowerShell
-   Start-Process index.html
-
-   # macOS
-   open index.html
-
-   # Linux
-   xdg-open index.html
+   python -m http.server 8080
    ```
+3. Open [http://localhost:8080](http://localhost:8080).
+
+### Video conversion
+
+The video workspace probes files locally and encodes from their timestamps.
+MP4 uses FFmpeg with H.264/AAC. WebM uses Muxen with VP9 or VP8 and Opus.
+AV1 uses WebCodecs when the browser supports the selected configuration.
+The default keeps the source dimensions and frame timing. Choose a preset or
+change the controls to override them.
+
+Target-size exports are checked after encoding and retried with a lower bitrate
+if needed. A very small target can reduce quality or resolution. Large exports
+can require substantial browser memory. Processing speed depends on the device.
+The bundled engine licenses and source links are in `vendor/ffmpeg-core` and
+`vendor/muxen`.
 
 ### Deploying to Vercel
 

@@ -373,6 +373,7 @@
                 <div class="hb-control-group">
                   <label class="hb-control-label" for="hbFpsSelect">Framerate (FPS)</label>
                   <select id="hbFpsSelect" class="form-select">
+                    <option value="source">Match Source (Original Timing)</option>
                     <optgroup label="Standard">
                       <option value="24">24 FPS (Cinematic)</option>
                       <option value="30" selected>30 FPS (Standard Web)</option>
@@ -392,10 +393,10 @@
                   <label class="hb-control-label" for="hbEncodingModeSelect">Conversion Mode</label>
                   <select id="hbEncodingModeSelect" class="form-select">
                     <option value="auto" selected>Auto (recommended)</option>
-                    <option value="quality">Fast &amp; high quality (short clips)</option>
-                    <option value="memory-saver">Memory Saver (long videos)</option>
+                    <option value="quality">Higher compression quality (slower)</option>
+                    <option value="memory-saver">Faster encoding</option>
                   </select>
-                  <span class="hb-control-hint" id="hbEncodingModeHint">Auto uses the fast encoder for short clips and memory-saving chunks for long videos.</span>
+                  <span class="hb-control-hint" id="hbEncodingModeHint">FFmpeg processes files locally. Large videos can take time and need substantial memory.</span>
                 </div>
 
                 <!-- Bitrate Input Wrap -->
@@ -833,6 +834,7 @@
   <!-- Scripts -->
   <script src="../shell.js" defer></script>
   <script src="../queue-db.js" defer></script>
+  <script src="../video-ffmpeg.js" defer></script>
   <script src="../video-transcoder.js" defer></script>
 </body>
 

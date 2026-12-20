@@ -3,7 +3,7 @@
  * Strategy: Network-First with Offline Cache Fallback for dynamic updates.
  * Bypasses in-memory Blobs, API requests, and user conversion files.
  */
-const CACHE_NAME = "fluxwebp-shell-v19";
+const CACHE_NAME = "fluxwebp-shell-v20";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -11,6 +11,8 @@ const CORE_ASSETS = [
   "/shell.js",
   "/queue-db.js",
   "/video-transcoder.js",
+  "/video-ffmpeg.js",
+  "/video-ffmpeg-worker.js",
   "/app.js",
   "/manifest.json",
   "/robots.txt",
@@ -66,6 +68,19 @@ self.addEventListener("fetch", (evt) => {
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (url.pathname.startsWith("/api/")) return;
   if (url.pathname.includes("samnang.com.com.omg")) return;
+
+  // Download the large video engine only when it is first used.
+  if (url.origin === self.location.origin &&
+      (url.pathname.startsWith("/vendor/ffmpeg-core/") || url.pathname.startsWith("/vendor/muxen/"))) {
+    evt.respondWith(caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(evt.request);
+      if (cached) return cached;
+      const response = await fetch(evt.request);
+      if (response.ok) await cache.put(evt.request, response.clone());
+      return response;
+    }));
+    return;
+  }
 
   // Network-First Strategy for HTML, JS, CSS: Always fetch fresh, fallback to cache if offline
   evt.respondWith(
