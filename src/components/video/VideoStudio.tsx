@@ -20,6 +20,7 @@ import {
   Square,
   Terminal,
   UploadCloud,
+  Upload,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -32,6 +33,7 @@ import {
   buildHandBrakeCliCommand,
   buildHandBrakePresetJson,
   calculateCompressionPlan,
+  parseHandBrakePresetJson,
 } from "@/lib/video/presets";
 import {
   VideoTranscoderEngine,
@@ -86,6 +88,7 @@ export function VideoStudio() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const presetInputRef = useRef<HTMLInputElement | null>(null);
 
   const [metadata, setMetadata] = useState<VideoMetadata | null>(null);
   const [sourcePreviewUrl, setSourcePreviewUrl] = useState<string>("");
@@ -367,6 +370,26 @@ export function VideoStudio() {
     notify("Downloaded HandBrake 1.11 JSON preset.", "success");
   };
 
+  const handleImportPresetJson = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = parseHandBrakePresetJson(text);
+      setFormatTab(parsed.formatTab);
+      setResolution(parsed.resolution);
+      setFpsOption(parsed.fpsOption);
+      setFpsMode(parsed.fpsMode);
+      setQualityMode(parsed.qualityMode);
+      setCrf(parsed.crf);
+      setBitrateMbps(parsed.bitrateMbps);
+      setEncoderPreset(parsed.encoderPreset);
+      setAudioBitrate(parsed.audioBitrateOption);
+      setAudioChannels(parsed.audioChannels);
+      notify(`Imported HandBrake preset "${parsed.name}".`, "success");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not parse HandBrake JSON preset.", "error");
+    }
+  };
+
   const handleLoadSampleVideo = async () => {
     setIsGeneratingSample(true);
     try {
@@ -488,7 +511,7 @@ export function VideoStudio() {
 
           <span className="emerald-badge inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-1.5 text-xs font-medium md:self-auto">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            100% Client-Side WebAssembly
+            100% Native WebCodecs • Zero FFmpeg
           </span>
         </div>
       </section>
@@ -759,6 +782,25 @@ export function VideoStudio() {
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
+                <input
+                  ref={presetInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleImportPresetJson(f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => presetInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#263248] bg-[#111827] px-2.5 py-1.5 text-[11px] font-medium text-[#F8FAFC] transition hover:border-[#06B6D4]/50"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Import Preset JSON
+                </button>
                 <button
                   type="button"
                   onClick={handleCopyCli}
@@ -787,12 +829,10 @@ export function VideoStudio() {
                 <div>
                   <div className="text-sm font-semibold text-[#F8FAFC]">
                     Encoded {result.width}×{result.height} @ {result.fps}fps (
-                    {result.engineUsed === "ffmpeg-wasm"
-                      ? "FFmpeg WASM"
-                      : result.engineUsed === "muxen-wasm"
-                      ? "Muxen VP9 WASM"
-                      : result.engineUsed === "webcodecs"
+                    {result.engineUsed === "webcodecs-gpu"
                       ? "WebCodecs GPU"
+                      : result.engineUsed === "webcodecs-sw"
+                      ? "WebCodecs Software"
                       : "MediaRecorder"}{" "}
                     • L{result.level})
                   </div>
@@ -1072,9 +1112,9 @@ export function VideoStudio() {
                 onChange={(e) => setEnginePreference(e.target.value as VideoEnginePreference)}
                 className="w-full rounded-lg border border-[#1F2937] bg-[#0F1624] px-3 py-2 text-xs text-[#F8FAFC] hover:border-[#263248]"
               >
-                <option value="auto">Auto (Best Quality)</option>
-                <option value="wasm">WASM Frame-Exact (CFR)</option>
-                <option value="webcodecs">WebCodecs GPU Fast</option>
+                <option value="auto">Auto (GPU Preferred)</option>
+                <option value="webcodecs-hw">WebCodecs GPU Hardware</option>
+                <option value="webcodecs-sw">WebCodecs Software</option>
               </select>
             </label>
           </div>
@@ -1296,7 +1336,7 @@ export function VideoStudio() {
             <p className="text-center font-mono text-[11px] text-[#64748B]">
               {isEncoding
                 ? `Frame ${progress?.currentFrame || 0}/${progress?.totalFrames || 0} • ${progress?.fps || "0"} fps • Speed ${progress?.speed || "—"}`
-                : "Ready to Compress • 100% Client-Side WebAssembly • No server uploads"}
+                : "Ready to Compress • Pure Native WebCodecs • Zero FFmpeg • No server uploads"}
             </p>
           </div>
         </aside>

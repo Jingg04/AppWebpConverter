@@ -189,10 +189,11 @@ export class FastStartMp4Muxer {
   width: number;
   height: number;
   fps: number;
+  videoCodec: "h264" | "h265";
   audioSampleRate: number;
   audioChannels: number;
   audioBitrate: number;
-  avcDescription: Uint8Array | null = null;
+  videoDescription: Uint8Array | null = null;
   audioDescription: Uint8Array | null = null;
   videoSamples: Array<{ data: Uint8Array; tsUs: number; durUs: number; key: boolean }> = [];
   audioSamples: Array<{ data: Uint8Array; tsUs: number; durUs: number }> = [];
@@ -201,6 +202,7 @@ export class FastStartMp4Muxer {
     width: number;
     height: number;
     fps: number;
+    videoCodec?: "h264" | "h265";
     audioSampleRate?: number;
     audioChannels?: number;
     audioBitrate?: number;
@@ -208,15 +210,16 @@ export class FastStartMp4Muxer {
     this.width = opts.width;
     this.height = opts.height;
     this.fps = opts.fps || 30;
+    this.videoCodec = opts.videoCodec || "h264";
     this.audioSampleRate = opts.audioSampleRate || 48000;
     this.audioChannels = opts.audioChannels || 2;
     this.audioBitrate = opts.audioBitrate || 128000;
   }
 
   addVideoChunk(chunk: EncodedVideoChunk, meta?: EncodedVideoChunkMetadata) {
-    if (meta?.decoderConfig?.description && !this.avcDescription) {
+    if (meta?.decoderConfig?.description && !this.videoDescription) {
       const desc = meta.decoderConfig.description;
-      this.avcDescription = desc instanceof Uint8Array ? new Uint8Array(desc) : new Uint8Array(desc as ArrayBuffer);
+      this.videoDescription = desc instanceof Uint8Array ? new Uint8Array(desc) : new Uint8Array(desc as ArrayBuffer);
     }
     const data = new Uint8Array(chunk.byteLength);
     chunk.copyTo(data);
@@ -284,7 +287,7 @@ export class FastStartMp4Muxer {
 
   finalize(): Blob {
     const { u32, u16, str, concat, box, fullBox } = FastStartMp4Muxer;
-    const hasVideo = this.videoSamples.length > 0 && Boolean(this.avcDescription);
+    const hasVideo = this.videoSamples.length > 0 && Boolean(this.videoDescription);
     const hasAudio = this.audioSamples.length > 0 && Boolean(this.audioDescription);
 
     if (!hasVideo && !hasAudio) {
@@ -434,7 +437,7 @@ export class FastStartMp4Muxer {
       const tracks: Uint8Array[] = [];
       let tid = 1;
 
-      if (hasVideo && this.avcDescription) {
+      if (hasVideo && this.videoDescription) {
         const myId = tid++;
         const tkhd = fullBox(
           "tkhd", 0, 3,
@@ -445,12 +448,15 @@ export class FastStartMp4Muxer {
         const hdlr = fullBox("hdlr", 0, 0, u32(0), str("vide"), u32(0), u32(0), u32(0), str("VideoHandler\0"));
         const vmhd = fullBox("vmhd", 0, 1, u16(0), u16(0), u16(0), u16(0));
         const dinf = box("dinf", fullBox("dref", 0, 0, u32(1), fullBox("url ", 0, 1)));
-        const avc1 = box(
-          "avc1", new Uint8Array(6), u16(1), u16(0), u16(0), u32(0), u32(0), u32(0),
+        const isHevc = this.videoCodec === "h265";
+        const sampleEntryType = isHevc ? "hvc1" : "avc1";
+        const configBox = box(isHevc ? "hvcC" : "avcC", this.videoDescription);
+        const sampleEntry = box(
+          sampleEntryType, new Uint8Array(6), u16(1), u16(0), u16(0), u32(0), u32(0), u32(0),
           u16(this.width), u16(this.height), u32(0x00480000), u32(0x00480000), u32(0), u16(1),
-          new Uint8Array(32), u16(0x0018), u16(0xffff), box("avcC", this.avcDescription), box("pasp", u32(1), u32(1))
+          new Uint8Array(32), u16(0x0018), u16(0xffff), configBox, box("pasp", u32(1), u32(1))
         );
-        const stblChildren = [fullBox("stsd", 0, 0, u32(1), avc1), buildStts(vDeltas)];
+        const stblChildren = [fullBox("stsd", 0, 0, u32(1), sampleEntry), buildStts(vDeltas)];
         if (cttsOffsets) stblChildren.push(buildCtts(cttsOffsets));
         stblChildren.push(
           buildStss(this.videoSamples),
@@ -504,7 +510,10 @@ export class FastStartMp4Muxer {
       return box("moov", mvhd, ...tracks);
     };
 
-    const ftyp = box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
+    const ftyp =
+      this.videoCodec === "h265"
+        ? box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("hvc1"), str("mp41"))
+        : box("ftyp", str("isom"), u32(512), str("isom"), str("iso2"), str("avc1"), str("mp41"));
     const dummyMoov = buildMoov(0);
     const mdatHdrSize = relOffset + 8 > 0xffffffff ? 16 : 8;
     const moov = buildMoov(ftyp.byteLength + dummyMoov.byteLength + mdatHdrSize);

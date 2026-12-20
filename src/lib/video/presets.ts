@@ -663,3 +663,98 @@ export function buildHandBrakePresetJson(params: {
   };
   return JSON.stringify(payload, null, 2);
 }
+
+export interface ImportedHandBrakePreset {
+  name: string;
+  formatTab: VideoFormatTab;
+  resolution: VideoResolutionOption;
+  fpsOption: VideoFpsOption;
+  fpsMode: VideoFpsMode;
+  qualityMode: VideoRateMode;
+  crf: number;
+  bitrateMbps: number;
+  encoderPreset: VideoEncoderPreset;
+  audioBitrateOption: VideoAudioBitrateOption;
+  audioChannels: VideoAudioChannels;
+}
+
+/**
+ * Parses a HandBrake 1.x exported JSON preset file and maps its encoding settings
+ * directly into FluxWebP Pro's live Video Studio controls.
+ */
+export function parseHandBrakePresetJson(rawJson: string): ImportedHandBrakePreset {
+  const data = JSON.parse(rawJson) as {
+    PresetList?: Array<Record<string, unknown>>;
+  };
+  const preset = Array.isArray(data?.PresetList) && data.PresetList.length > 0
+    ? data.PresetList[0]
+    : (data as Record<string, unknown>);
+
+  if (!preset || typeof preset !== "object") {
+    throw new Error("Invalid HandBrake preset JSON (missing PresetList).");
+  }
+
+  const encoder = String(preset.VideoEncoder || "x264").toLowerCase();
+  const fileFormat = String(preset.FileFormat || "av_mp4").toLowerCase();
+  let formatTab: VideoFormatTab = "mp4-h264";
+  if (encoder.includes("av1")) formatTab = "webm-av1";
+  else if (encoder.includes("vp9") || fileFormat.includes("webm")) formatTab = "webm-vp9";
+  else if (encoder.includes("265") || encoder.includes("hevc")) formatTab = "mp4-h265";
+
+  const w = Number(preset.PictureWidth) || 0;
+  const h = Number(preset.PictureHeight) || 0;
+  const longEdge = Math.max(w, h);
+  let resolution: VideoResolutionOption = "original";
+  if (longEdge >= 7000) resolution = "8k";
+  else if (longEdge >= 3200) resolution = "4k";
+  else if (longEdge >= 2200) resolution = "1440p";
+  else if (longEdge >= 1600) resolution = "1080p";
+  else if (longEdge >= 1000) resolution = "720p";
+  else if (longEdge > 0) resolution = "480p";
+
+  const rawFps = String(preset.VideoFramerate || "auto").toLowerCase();
+  const validFps: VideoFpsOption[] = ["23.976", "24", "25", "29.97", "30", "48", "50", "59.94", "60", "120"];
+  const fpsOption: VideoFpsOption = validFps.includes(rawFps as VideoFpsOption)
+    ? (rawFps as VideoFpsOption)
+    : "source";
+
+  const fpsMode: VideoFpsMode = String(preset.VideoFramerateMode || "cfr").toLowerCase() === "vfr" ? "vfr" : "cfr";
+  const qualityType = Number(preset.VideoQualityType);
+  const qualityMode: VideoRateMode = qualityType === 1 ? "bitrate" : "crf";
+  const crf = Math.max(14, Math.min(38, Math.round(Number(preset.VideoQualitySlider) || 22)));
+  const bitrateMbps = Math.max(1, Math.min(320, Math.round((Number(preset.VideoAvgBitrate) || 6000) / 1000)));
+
+  const rawSpeed = String(preset.VideoPreset || "veryfast").toLowerCase();
+  const allowedSpeeds: VideoEncoderPreset[] = ["ultrafast", "superfast", "veryfast", "fast", "medium", "slow"];
+  const encoderPreset: VideoEncoderPreset = allowedSpeeds.includes(rawSpeed as VideoEncoderPreset)
+    ? (rawSpeed as VideoEncoderPreset)
+    : "veryfast";
+
+  const audioList = Array.isArray(preset.AudioList) ? (preset.AudioList as Array<Record<string, unknown>>) : [];
+  let audioBitrateOption: VideoAudioBitrateOption = "mute";
+  let audioChannels: VideoAudioChannels = "stereo";
+  if (audioList.length > 0) {
+    const ab = Number(audioList[0].AudioBitrate) || 128;
+    if (ab >= 288) audioBitrateOption = "320";
+    else if (ab >= 224) audioBitrateOption = "256";
+    else if (ab >= 160) audioBitrateOption = "192";
+    else if (ab >= 112) audioBitrateOption = "128";
+    else audioBitrateOption = "96";
+    audioChannels = String(audioList[0].AudioMixdown || "").toLowerCase().includes("mono") ? "mono" : "stereo";
+  }
+
+  return {
+    name: String(preset.PresetName || "Imported HandBrake Preset"),
+    formatTab,
+    resolution,
+    fpsOption,
+    fpsMode,
+    qualityMode,
+    crf,
+    bitrateMbps,
+    encoderPreset,
+    audioBitrateOption,
+    audioChannels,
+  };
+}
+

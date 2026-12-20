@@ -113,7 +113,7 @@ export type VideoAudioBitrateOption = "320" | "256" | "192" | "128" | "96" | "mu
 
 export type VideoAudioChannels = "stereo" | "mono";
 
-export type VideoEnginePreference = "auto" | "wasm" | "webcodecs";
+export type VideoEnginePreference = "auto" | "webcodecs-hw" | "webcodecs-sw";
 
 export interface VideoMetadata {
   name: string;
@@ -141,7 +141,7 @@ export interface VideoCapabilityReport {
   av1Level: string;
   webCodecsHardware: boolean;
   webCodecsSoftware: boolean;
-  wasmCapable: boolean;
+  mediaRecorderSupported: boolean;
   summary: string;
   warning?: string;
 }
@@ -200,6 +200,6 @@ export interface VideoTranscodeResult {
   savedBytes: number;
   savedPercent: number;
   duration: number;
-  engineUsed: "ffmpeg-wasm" | "muxen-wasm" | "webcodecs" | "mediarecorder";
+  engineUsed: "webcodecs-gpu" | "webcodecs-sw" | "mediarecorder";
   fallbackNote?: string;
 }
