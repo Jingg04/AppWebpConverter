@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Host: https://app-webp-converter.vercel.app
+Sitemap: https://app-webp-converter.vercel.app/sitemap.xml

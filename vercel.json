@@ -1,157 +1,18 @@
 {
-  "version": 2,
-  "cleanUrls": true,
-  "trailingSlash": true,
-  "headers": [
-    {
-      "source": "/samnang.com.com.omg/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive, nosnippet"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
-        }
-      ]
-    },
-    {
-      "source": "/samnang.com.com.omg",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive, nosnippet"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains; preload"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=()"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https:; img-src 'self' data: blob: https:; connect-src 'self' https: blob: data:; font-src 'self' https: data:; frame-ancestors 'self';"
-        }
-      ]
-    },
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        },
-        {
-          "key": "Access-Control-Allow-Methods",
-          "value": "GET, POST, OPTIONS"
-        },
-        {
-          "key": "Access-Control-Allow-Headers",
-          "value": "Content-Type, Authorization, x-custom-api-key, x-provider"
-        }
-      ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/admin/:path*",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/dashboard/admin/:path*",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/samnang.com.com.omg/:path*",
-      "destination": "/samnang.com.com.omg/index.html"
-    },
-    {
-      "source": "/public/blog-assets/:path*",
-      "destination": "/blog-assets/:path*"
-    },
-    {
-      "source": "/content/blog/manifest.json",
-      "destination": "/content/blog/manifest.json"
-    },
-    {
-      "source": "/admin/:path*",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/dashboard/admin/:path*",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/samnang.com.com.omg/:path*",
-      "destination": "/samnang.com.com.omg/index.html"
-    },
-    {
-      "source": "/public/blog-assets/:path*",
-      "destination": "/blog-assets/:path*"
-    },
-    {
-      "source": "/content/blog/manifest.json",
-      "destination": "/content/blog/manifest.json"
-    },
-    {
-      "source": "/converter/",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/compressor/",
-      "destination": "/image-compressor/index.html"
-    },
-    {
-      "source": "/batch-tools/",
-      "destination": "/batch-image-converter/index.html"
-    },
-    {
-      "source": "/docs/",
-      "destination": "/help/index.html"
-    },
-    {
-      "source": "/video-transcoder/",
-      "destination": "/video-transcoder/index.html"
-    },
-    {
-      "source": "/video-to-webm/",
-      "destination": "/video-transcoder/index.html"
-    },
-    {
-      "source": "/handbrake/",
-      "destination": "/video-transcoder/index.html"
-    },
-    {
-      "source": "/mp4-compressor/",
-      "destination": "/video-transcoder/index.html"
-    }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "redirects": [
+    { "source": "/converter", "destination": "/", "permanent": true },
+    { "source": "/converter/", "destination": "/", "permanent": true },
+    { "source": "/video-transcoder", "destination": "/video", "permanent": true },
+    { "source": "/video-transcoder/", "destination": "/video", "permanent": true },
+    { "source": "/video-to-webm", "destination": "/video", "permanent": true },
+    { "source": "/video-to-webm/", "destination": "/video", "permanent": true },
+    { "source": "/handbrake", "destination": "/video", "permanent": true },
+    { "source": "/handbrake/", "destination": "/video", "permanent": true },
+    { "source": "/mp4-compressor", "destination": "/video", "permanent": true },
+    { "source": "/mp4-compressor/", "destination": "/video", "permanent": true },
+    { "source": "/help", "destination": "/docs", "permanent": true },
+    { "source": "/help/", "destination": "/docs", "permanent": true }
   ]
 }
