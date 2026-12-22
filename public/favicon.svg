@@ -10,8 +10,8 @@
       <stop offset="1" stop-color="#0E7490"/>
     </linearGradient>
   </defs>
-  <rect width="36" height="36" rx="9" fill="url(#luckyBg)"/>
-  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="8.25" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <rect width="36" height="36" rx="0" fill="url(#luckyBg)"/>
+  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="0" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="1.5"/>
   <!-- Lucky four-leaf clover petals -->
   <circle cx="13.8" cy="13.8" r="5.3" fill="#FFFFFF"/>
   <circle cx="22.2" cy="13.8" r="5.3" fill="#FFFFFF"/>

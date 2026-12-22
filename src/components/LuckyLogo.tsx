@@ -32,15 +32,15 @@ export function LuckyLogo({ className = "h-8 w-8" }: LuckyLogoProps) {
           <stop offset="1" stopColor="#0E7490" />
         </linearGradient>
       </defs>
-      <rect width="36" height="36" rx="9" fill={`url(#${bgId})`} />
+      <rect width="36" height="36" rx="0" fill={`url(#${bgId})`} />
       <rect
         x="0.75"
         y="0.75"
         width="34.5"
         height="34.5"
-        rx="8.25"
+        rx="0"
         stroke="#FFFFFF"
-        strokeOpacity="0.22"
+        strokeOpacity="0.4"
         strokeWidth="1.5"
       />
       <circle cx="13.8" cy="13.8" r="5.3" fill="#FFFFFF" />
