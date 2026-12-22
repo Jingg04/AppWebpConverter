@@ -41,7 +41,7 @@ export const LEARNING_GUIDES: GuideArticle[] = [
         heading: "When to Choose PNG, JPEG, or AVIF",
         paragraphs: [
           "Choose PNG when strict pixel accuracy matters for archival masters, thin vector-style diagrams, or pipelines that specifically require PNG input.",
-          "Choose JPEG for legacy email clients, print portals, or CMS plugins that reject newer MIME types. Choose AVIF when targeting maximum savings on modern browsers — FluxWebP Pro automatically falls back to WebP if your browser lacks AVIF encoding.",
+          "Choose JPEG for legacy email clients, print portals, or CMS plugins that reject newer MIME types. Choose AVIF when targeting maximum savings on modern browsers — Lucky Convertor automatically falls back to WebP if your browser lacks AVIF encoding.",
         ],
       },
     ],
@@ -52,13 +52,13 @@ export const LEARNING_GUIDES: GuideArticle[] = [
     title: "How to Convert Camera RAW (ARW, CR2, NEF, DNG) in Browser",
     readTime: "5 min read",
     summary:
-      "Learn how FluxWebP Pro extracts camera-calibrated full-resolution ISP previews locally in milliseconds without uploading multi-gigabyte shoots.",
+      "Learn how Lucky Convertor extracts camera-calibrated full-resolution ISP previews locally in milliseconds without uploading multi-gigabyte shoots.",
     sections: [
       {
         heading: "Why Local RAW Extraction Is Instant",
         paragraphs: [
           "Every modern Camera RAW container (Sony ARW, Canon CR2/CR3, Nikon NEF, Adobe DNG, Fujifilm RAF, Olympus ORF, Panasonic RW2, and Pentax PEF) embeds a camera-calibrated JPEG preview rendered by the body's internal image signal processor (ISP).",
-          "Instead of waiting minutes to upload a 40 MB RAW file to a remote cloud server, FluxWebP Pro reads TIFF/IFD tags and ISOBMFF boxes directly in an ArrayBuffer, selects the largest verified JPEG preview, preserves optional exposure EXIF, and encodes straight to WebP, PNG, JPEG, or AVIF.",
+          "Instead of waiting minutes to upload a 40 MB RAW file to a remote cloud server, Lucky Convertor reads TIFF/IFD tags and ISOBMFF boxes directly in an ArrayBuffer, selects the largest verified JPEG preview, preserves optional exposure EXIF, and encodes straight to WebP, PNG, JPEG, or AVIF.",
         ],
       },
       {
@@ -92,7 +92,7 @@ export const LEARNING_GUIDES: GuideArticle[] = [
       {
         heading: "Preventing Cumulative Layout Shift (CLS)",
         paragraphs: [
-          "Always pair your converted files with explicit width and height attributes — or CSS aspect-ratio — matching the pixel dimensions displayed in FluxWebP Pro's Compare Metrics Bar so the browser reserves exact layout space before decoding finishes.",
+          "Always pair your converted files with explicit width and height attributes — or CSS aspect-ratio — matching the pixel dimensions displayed in Lucky Convertor's Compare Metrics Bar so the browser reserves exact layout space before decoding finishes.",
         ],
         bullets: [
           "Export exact intrinsic dimensions from the Compare Metrics Bar.",
@@ -108,7 +108,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
   {
     question: "Is this image converter completely free and private?",
     answer:
-      "Yes. FluxWebP Pro runs 100% client-side using Web Workers, HTML5 Canvas/OffscreenCanvas, and WebAssembly. Your images and videos never leave your device, there are no server uploads, no cloud queues, and no daily quotas.",
+      "Yes. Lucky Convertor runs 100% client-side using Web Workers, HTML5 Canvas/OffscreenCanvas, and WebAssembly. Your images and videos never leave your device, there are no server uploads, no cloud queues, and no daily quotas.",
   },
   {
     question: "How does converting JPG to WebP improve website speed?",
@@ -118,7 +118,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
   {
     question: "Can I convert Camera RAW files like Sony ARW, Canon CR2, or Nikon NEF?",
     answer:
-      "Yes. FluxWebP Pro includes a local binary TIFF/IFD, RAF, and ISOBMFF parser covering 15 Camera RAW formats including ARW, CR2, CR3, NEF, DNG, RAF, ORF, RW2, PEF, 3FR, FFF, SRF, SR2, NRW, and SRW. Full-resolution ISP previews are extracted in milliseconds right inside your browser.",
+      "Yes. Lucky Convertor includes a local binary TIFF/IFD, RAF, and ISOBMFF parser covering 15 Camera RAW formats including ARW, CR2, CR3, NEF, DNG, RAF, ORF, RW2, PEF, 3FR, FFF, SRF, SR2, NRW, and SRW. Full-resolution ISP previews are extracted in milliseconds right inside your browser.",
   },
   {
     question: "Will converting PNG to WebP preserve transparency?",
@@ -133,6 +133,6 @@ export const FAQ_ITEMS: FaqEntry[] = [
   {
     question: "Are all modern web browsers compatible with WebP?",
     answer:
-      "Yes. WebP is supported natively across Chrome, Edge, Firefox, Safari (macOS & iOS), Opera, Brave, and Arc, covering over 97% of global web traffic. FluxWebP Pro also supports PNG, JPEG, and AVIF (with automatic WebP fallback where AVIF encoding isn't available).",
+      "Yes. WebP is supported natively across Chrome, Edge, Firefox, Safari (macOS & iOS), Opera, Brave, and Arc, covering over 97% of global web traffic. Lucky Convertor also supports PNG, JPEG, and AVIF (with automatic WebP fallback where AVIF encoding isn't available).",
   },
 ];

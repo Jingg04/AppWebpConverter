@@ -97,6 +97,8 @@ export type VideoFpsOption = "source" | "23.976" | "24" | "25" | "29.97" | "30" 
 
 export type VideoFpsMode = "cfr" | "vfr";
 
+export type VideoMotionMode = "cadence" | "blend";
+
 export type VideoRateMode = "target-size" | "crf" | "bitrate";
 
 export type VideoEncoderPreset = "ultrafast" | "superfast" | "veryfast" | "fast" | "medium" | "slow";
@@ -132,6 +134,16 @@ export interface VideoMetadata {
   audioStartTime?: number;
   sampleAspectRatio?: number;
   previewAvailable?: boolean;
+  videoCodecString?: string;
+  audioCodecLabel?: string;
+  audioSampleRate?: number;
+  audioChannels?: number;
+  hasAudio?: boolean;
+  rotation?: VideoRotation;
+  frameCount?: number;
+  isVfr?: boolean;
+  container?: "mp4" | "webm" | "other";
+  demuxable?: boolean;
 }
 
 export interface VideoCapabilityReport {
@@ -144,6 +156,11 @@ export interface VideoCapabilityReport {
   mediaRecorderSupported: boolean;
   summary: string;
   warning?: string;
+  resolvedCodec?: string;
+  resolvedFormat?: "webm" | "mp4";
+  resolvedEngine?: "webcodecs-gpu" | "webcodecs-sw" | "mediarecorder";
+  willFallback?: boolean;
+  fallbackReason?: string;
 }
 
 export interface VideoTranscodeOptions {
@@ -152,6 +169,7 @@ export interface VideoTranscodeOptions {
   resolution: VideoResolutionOption;
   fpsOption: VideoFpsOption;
   fpsMode: VideoFpsMode;
+  motionMode?: VideoMotionMode;
   qualityMode: VideoRateMode;
   targetSizeMB: number;
   crf: number;
@@ -201,5 +219,9 @@ export interface VideoTranscodeResult {
   savedPercent: number;
   duration: number;
   engineUsed: "webcodecs-gpu" | "webcodecs-sw" | "mediarecorder";
+  pipeline?: "webcodecs-demux" | "webcodecs-seek" | "mediarecorder";
+  frameCount?: number;
+  droppedFrames?: number;
+  fpsMode?: VideoFpsMode;
   fallbackNote?: string;
 }

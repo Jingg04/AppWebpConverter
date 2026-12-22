@@ -37,17 +37,17 @@ export function FormatCatalog() {
       {/* Top Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 id="formats-heading" className="text-xl font-bold tracking-tight text-[#F8FAFC]">
+          <h1 id="formats-heading" className="text-xl font-bold tracking-tight text-text-primary">
             Supported Image Formats
           </h1>
-          <span className="rounded-full border border-[#06B6D4]/35 bg-[#06B6D4]/12 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#06B6D4]">
+          <span className="rounded-full border border-cyan-accent/35 bg-cyan-accent/12 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-accent">
             32 Formats Cataloged
           </span>
         </div>
 
         <label className="relative w-full sm:w-80">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
             aria-hidden="true"
           />
           <input
@@ -55,7 +55,7 @@ export function FormatCatalog() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search formats, extensions, or engines..."
-            className="w-full rounded-xl border border-[#1F2937] bg-[#0F1624] py-2 pl-9 pr-3 text-xs text-[#F8FAFC] placeholder-[#64748B] transition hover:border-[#263248] focus:border-[#06B6D4]"
+            className="min-h-11 w-full rounded-2xl border border-border-subtle bg-surface-2 py-2.5 pl-10 pr-3 text-sm text-text-primary placeholder-text-muted transition hover:border-border-hover focus:border-cyan-accent sm:min-h-10 sm:text-xs"
           />
         </label>
       </div>
@@ -75,10 +75,10 @@ export function FormatCatalog() {
               role="tab"
               aria-selected={active}
               onClick={() => setCategory(tab.id)}
-              className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+              className={`min-h-10 shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition ${
                 active
-                  ? "border-[#6366F1]/50 bg-[#6366F1]/18 text-[#F8FAFC]"
-                  : "border-[#1F2937] bg-[#111827] text-[#94A3B8] hover:border-[#263248] hover:text-[#F8FAFC]"
+                  ? "border-indigo-accent/50 bg-indigo-accent/18 text-text-primary"
+                  : "border-border-subtle bg-surface text-text-secondary hover:border-border-hover hover:text-text-primary"
               }`}
             >
               {tab.label}
@@ -89,7 +89,7 @@ export function FormatCatalog() {
 
       {/* 4-Column Codec Card Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#1F2937] bg-[#111827] px-6 py-10 text-center text-xs text-[#64748B]">
+        <div className="rounded-2xl border border-dashed border-border-subtle bg-surface px-6 py-10 text-center text-xs text-text-muted">
           No formats match &ldquo;{query}&rdquo;. Try searching for ARW, PSD, SVG, or WebP.
         </div>
       ) : (
@@ -105,17 +105,17 @@ export function FormatCatalog() {
                 : FileImage;
             const iconTint =
               entry.category === "raw"
-                ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
+                ? "text-amber-text border-amber-500/30 bg-amber-500/10"
                 : entry.category === "design"
                 ? "text-violet-400 border-violet-500/30 bg-violet-500/10"
                 : entry.category === "modern"
-                ? "text-[#06B6D4] border-[#06B6D4]/30 bg-[#06B6D4]/10"
-                : "text-[#6366F1] border-[#6366F1]/30 bg-[#6366F1]/10";
+                ? "text-cyan-accent border-cyan-accent/30 bg-cyan-accent/10"
+                : "text-indigo-accent border-indigo-accent/30 bg-indigo-accent/10";
 
             return (
               <article
                 key={entry.ext}
-                className="flex flex-col justify-between rounded-2xl border border-[#1F2937] bg-[#111827] p-4 transition hover:border-[#263248] hover:bg-[#131C2E]"
+                className="flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-4 transition hover:border-border-hover hover:bg-surface-2"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -124,23 +124,23 @@ export function FormatCatalog() {
                     >
                       <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                     </span>
-                    <span className="rounded-md border border-[#1F2937] bg-[#0F1624] px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-[#F8FAFC]">
+                    <span className="rounded-md border border-border-subtle bg-surface-2 px-2 py-0.5 font-mono text-xs font-bold tracking-wider text-text-primary">
                       .{entry.ext}
                     </span>
                   </div>
 
-                  <h2 className="mt-3 text-sm font-semibold text-[#F8FAFC]">
+                  <h2 className="mt-3 text-sm font-semibold text-text-primary">
                     {entry.name}
                   </h2>
-                  <p className="mt-1 font-mono text-[11px] text-[#06B6D4]">
+                  <p className="mt-1 font-mono text-[11px] text-cyan-accent">
                     {entry.engine}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">
+                  <p className="mt-2 text-xs leading-relaxed text-text-secondary">
                     {entry.description}
                   </p>
                 </div>
 
-                <div className="mt-3.5 pt-3 border-t border-[#1F2937]">
+                <div className="mt-3.5 pt-3 border-t border-border-subtle">
                   <span className="emerald-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium">
                     <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                     100% Client-Side • Zero Upload

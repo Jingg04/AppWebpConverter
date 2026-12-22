@@ -599,7 +599,7 @@ export function FluxProvider({ children }: { children: React.ReactNode }) {
       }
 
       const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
-      triggerBlobDownload(blob, `fluxwebp-batch-${completed.length}-files.zip`);
+      triggerBlobDownload(blob, `lucky-convertor-batch-${completed.length}-files.zip`);
       notify(`Downloaded ZIP archive with ${completed.length} optimized files.`, "success");
     } catch {
       notify("Failed to generate ZIP archive.", "error");

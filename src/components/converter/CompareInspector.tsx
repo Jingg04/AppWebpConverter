@@ -96,20 +96,22 @@ export function CompareInspector() {
       ? `${selectedItem.outputWidth} × ${selectedItem.outputHeight}`
       : origDims;
 
+  if (!selectedItem) return null;
+
   return (
     <section
       aria-label="Interactive image comparison inspector"
-      className="rounded-2xl border border-[#1F2937] bg-[#111827] overflow-hidden"
+      className="surface-card overflow-hidden rounded-3xl"
     >
       {/* Card Header — strictly ONLY the 4 specified buttons */}
-      <div className="flex flex-col gap-3 border-b border-[#1F2937] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border-subtle px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
-          <SplitSquareHorizontal className="h-4.5 w-4.5 shrink-0 text-[#06B6D4]" aria-hidden="true" />
-          <h2 className="shrink-0 text-sm font-semibold text-[#F8FAFC]">Compare</h2>
+          <SplitSquareHorizontal className="h-4.5 w-4.5 shrink-0 text-cyan-accent" aria-hidden="true" />
+          <h2 className="shrink-0 text-sm font-semibold text-text-primary">Compare</h2>
           {selectedItem && (
             <span
               title={selectedItem.name}
-              className="truncate rounded-md border border-[#1F2937] bg-[#0F1624] px-2 py-0.5 font-mono text-xs text-[#64748B]"
+              className="truncate rounded-md border border-border-subtle bg-surface-2 px-2 py-0.5 font-mono text-xs text-text-muted"
             >
               {selectedItem.name}
             </span>
@@ -123,8 +125,8 @@ export function CompareInspector() {
             onClick={() => setSideBySide((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               sideBySide
-                ? "border-[#06B6D4]/50 bg-[#06B6D4]/15 text-[#F8FAFC]"
-                : "border-[#1F2937] bg-[#0F1624] text-[#94A3B8] hover:border-[#263248] hover:text-[#F8FAFC]"
+                ? "border-cyan-accent/50 bg-cyan-accent/15 text-text-primary"
+                : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-hover hover:text-text-primary"
             }`}
           >
             <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -137,8 +139,8 @@ export function CompareInspector() {
             onClick={() => setTransparency((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               transparency
-                ? "border-[#06B6D4]/50 bg-[#06B6D4]/15 text-[#F8FAFC]"
-                : "border-[#1F2937] bg-[#0F1624] text-[#94A3B8] hover:border-[#263248] hover:text-[#F8FAFC]"
+                ? "border-cyan-accent/50 bg-cyan-accent/15 text-text-primary"
+                : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-hover hover:text-text-primary"
             }`}
           >
             <Grid2x2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -151,8 +153,8 @@ export function CompareInspector() {
             onClick={() => setInspectMode((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               inspectMode
-                ? "border-[#06B6D4]/50 bg-[#06B6D4]/15 text-[#F8FAFC]"
-                : "border-[#1F2937] bg-[#0F1624] text-[#94A3B8] hover:border-[#263248] hover:text-[#F8FAFC]"
+                ? "border-cyan-accent/50 bg-cyan-accent/15 text-text-primary"
+                : "border-border-subtle bg-surface-2 text-text-secondary hover:border-border-hover hover:text-text-primary"
             }`}
           >
             <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
@@ -163,7 +165,7 @@ export function CompareInspector() {
             type="button"
             disabled={!selectedItem || selectedItem.status !== "completed"}
             onClick={() => selectedItem && downloadItem(selectedItem.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#6366F1] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5558E8] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-accent px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5558E8] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Download
@@ -174,12 +176,12 @@ export function CompareInspector() {
       {/* Interactive Preview Canvas */}
       <div className="p-4 sm:p-5">
         {!selectedItem ? (
-          <div className="flex min-h-[290px] flex-col items-center justify-center rounded-xl border border-dashed border-[#1F2937] bg-[#0F1624] px-6 py-12 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#1F2937] bg-[#111827] text-[#64748B]">
+          <div className="flex min-h-[290px] flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle bg-surface-2 px-6 py-12 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border-subtle bg-surface text-text-muted">
               <ImageIcon className="h-6 w-6" aria-hidden="true" />
             </div>
-            <p className="text-sm font-semibold text-[#F8FAFC]">No Image in Preview</p>
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#64748B]">
+            <p className="text-sm font-semibold text-text-primary">No Image in Preview</p>
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-text-muted">
               Upload photos to activate the interactive before-and-after comparison slider,
               side-by-side inspector, and savings breakdown.
             </p>
@@ -187,11 +189,11 @@ export function CompareInspector() {
         ) : sideBySide ? (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div
-              className={`relative aspect-[16/10] overflow-hidden rounded-xl border border-[#1F2937] ${
-                transparency ? "checkerboard" : "bg-[#0B0F19]"
+              className={`relative aspect-[16/10] overflow-hidden rounded-xl border border-border-subtle ${
+                transparency ? "checkerboard" : "bg-canvas"
               }`}
             >
-              <span className="absolute left-3 top-3 z-10 rounded-full border border-[#1F2937] bg-[#0B0F19]/85 px-2.5 py-1 font-mono text-[11px] font-medium text-[#F8FAFC] backdrop-blur-md">
+              <span className="absolute left-3 top-3 z-10 rounded-full border border-border-subtle bg-[#0B0F19]/85 px-2.5 py-1 font-mono text-[11px] font-medium text-[#F8FAFC] backdrop-blur-md">
                 Original ({origExtLabel})
               </span>
               {originalSrc && (
@@ -220,11 +222,11 @@ export function CompareInspector() {
               )}
             </div>
             <div
-              className={`relative aspect-[16/10] overflow-hidden rounded-xl border border-[#06B6D4]/35 ${
-                transparency ? "checkerboard" : "bg-[#0B0F19]"
+              className={`relative aspect-[16/10] overflow-hidden rounded-xl border border-cyan-accent/35 ${
+                transparency ? "checkerboard" : "bg-canvas"
               }`}
             >
-              <span className="absolute right-3 top-3 z-10 rounded-full border border-[#06B6D4]/40 bg-[#0B0F19]/85 px-2.5 py-1 font-mono text-[11px] font-medium text-[#06B6D4] backdrop-blur-md">
+              <span className="absolute right-3 top-3 z-10 rounded-full border border-cyan-accent/40 bg-[#0B0F19]/85 px-2.5 py-1 font-mono text-[11px] font-medium text-[#22D3EE] backdrop-blur-md">
                 Optimized ({optExtLabel})
               </span>
               {optimizedSrc && (
@@ -260,8 +262,8 @@ export function CompareInspector() {
             onPointerMove={handleStagePointerMove}
             onPointerUp={handleStagePointerUp}
             onPointerLeave={() => setLoupe((l) => ({ ...l, active: false }))}
-            className={`relative mx-auto h-[clamp(280px,46vh,520px)] w-full select-none overflow-hidden rounded-xl border border-[#1F2937] ${
-              transparency ? "checkerboard" : "bg-[#0B0F19]"
+            className={`relative mx-auto h-[clamp(280px,46vh,520px)] w-full select-none overflow-hidden rounded-xl border border-border-subtle ${
+              transparency ? "checkerboard" : "bg-canvas"
             } ${inspectMode ? "cursor-crosshair" : "cursor-ew-resize"}`}
             style={{ touchAction: "pan-y" }}
           >
@@ -291,10 +293,10 @@ export function CompareInspector() {
             )}
 
             {/* Badges */}
-            <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-full border border-[#263248] bg-[#0B0F19]/85 px-3 py-1 font-mono text-[11px] font-medium text-[#F8FAFC] backdrop-blur-md">
+            <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-full border border-border-hover bg-[#0B0F19]/85 px-3 py-1 font-mono text-[11px] font-medium text-[#F8FAFC] backdrop-blur-md">
               Original ({origExtLabel})
             </span>
-            <span className="pointer-events-none absolute right-3 top-3 z-20 rounded-full border border-[#06B6D4]/45 bg-[#0B0F19]/85 px-3 py-1 font-mono text-[11px] font-medium text-[#06B6D4] backdrop-blur-md">
+            <span className="pointer-events-none absolute right-3 top-3 z-20 rounded-full border border-cyan-accent/45 bg-[#0B0F19]/85 px-3 py-1 font-mono text-[11px] font-medium text-[#22D3EE] backdrop-blur-md">
               Optimized ({optExtLabel})
             </span>
 
@@ -310,8 +312,8 @@ export function CompareInspector() {
               style={{ left: `${splitPct}%` }}
               className="absolute inset-y-0 z-30 -translate-x-1/2 cursor-ew-resize focus-visible:outline-none"
             >
-              <div className="h-full w-[2px] bg-gradient-to-b from-[#6366F1] via-[#06B6D4] to-[#6366F1] shadow-[0_0_16px_rgba(6,182,212,0.85)]" />
-              <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#06B6D4] bg-[#0B0F19]/90 text-[#06B6D4] shadow-[0_0_24px_rgba(6,182,212,0.65)] ring-2 ring-[#6366F1]/40">
+              <div className="h-full w-[2px] bg-gradient-to-b from-indigo-accent via-[#06B6D4] to-[#6366F1] shadow-[0_0_16px_rgba(6,182,212,0.85)]" />
+              <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-cyan-accent bg-[var(--bg-header)] text-cyan-accent shadow-[0_0_24px_rgba(6,182,212,0.65)] ring-2 ring-indigo-accent/40">
                 <MoveHorizontal className="h-4.5 w-4.5" aria-hidden="true" />
               </div>
             </div>
@@ -320,7 +322,7 @@ export function CompareInspector() {
             {inspectMode && loupe.active && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute z-40 h-40 w-40 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-2 border-[#06B6D4] bg-[#0B0F19] shadow-[0_0_32px_rgba(6,182,212,0.55)]"
+                className="pointer-events-none absolute z-40 h-40 w-40 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-2 border-cyan-accent bg-canvas shadow-[0_0_32px_rgba(6,182,212,0.55)]"
                 style={{
                   left: `${loupe.x}%`,
                   top: `${loupe.y}%`,
@@ -330,7 +332,7 @@ export function CompareInspector() {
                   backgroundPosition: `${loupe.x}% ${loupe.y}%`,
                 }}
               >
-                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#0B0F19]/85 px-2 py-0.5 font-mono text-[10px] text-[#06B6D4]">
+                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#0B0F19]/85 px-2 py-0.5 font-mono text-[10px] text-[#22D3EE]">
                   {loupe.x < splitPct ? "ORIG" : optExtLabel} 3×
                 </span>
               </div>
@@ -341,24 +343,24 @@ export function CompareInspector() {
         {/* Metrics Bar — 3 Centered Pill Badges */}
         {selectedItem && (
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#1F2937] bg-[#0F1624] px-3.5 py-1.5 font-mono text-xs text-[#CBD5E1]">
-              <span className="text-[#64748B]">Original:</span>
-              <span className="font-semibold text-[#F8FAFC]">{formatBytes(selectedItem.originalSize)}</span>
-              <span className="text-[#64748B]">•</span>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-2 px-3.5 py-1.5 font-mono text-xs text-text-strong">
+              <span className="text-text-muted">Original:</span>
+              <span className="font-semibold text-text-primary">{formatBytes(selectedItem.originalSize)}</span>
+              <span className="text-text-muted">•</span>
               <span>{origDims}</span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#06B6D4]/40 bg-[#06B6D4]/10 px-3.5 py-1.5 font-mono text-xs text-[#E2E8F0]">
-              <span className="text-[#06B6D4]">Optimized {optExtLabel}:</span>
-              <span className="font-semibold text-[#F8FAFC]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-accent/40 bg-cyan-accent/10 px-3.5 py-1.5 font-mono text-xs text-text-strong">
+              <span className="text-cyan-accent">Optimized {optExtLabel}:</span>
+              <span className="font-semibold text-text-primary">
                 {selectedItem.status === "completed" ? formatBytes(selectedItem.outputSize) : "Processing..."}
               </span>
-              <span className="text-[#06B6D4]/60">•</span>
+              <span className="text-cyan-accent/60">•</span>
               <span>{optDims}</span>
             </div>
 
             {selectedItem.status === "completed" && selectedItem.keptOriginal ? (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-300">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3.5 py-1.5 font-mono text-xs font-medium text-amber-text">
                 Kept original (output was larger)
               </div>
             ) : (

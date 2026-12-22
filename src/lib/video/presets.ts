@@ -217,18 +217,87 @@ export interface CodecLevelInfo {
   av1Codec: string;
 }
 
+export interface FpsRational {
+  num: number;
+  den: number;
+  fps: number;
+}
+
+/**
+ * Returns an exact rational frame rate (e.g. 24000/1001 for 23.976, 60000/1001 for 59.94)
+ * so CFR frame timestamps never drift over long clips.
+ */
+export function resolveFpsRational(fpsOption: VideoFpsOption, sourceFps: number): FpsRational {
+  switch (fpsOption) {
+    case "23.976":
+      return { num: 24000, den: 1001, fps: 24000 / 1001 };
+    case "29.97":
+      return { num: 30000, den: 1001, fps: 30000 / 1001 };
+    case "59.94":
+      return { num: 60000, den: 1001, fps: 60000 / 1001 };
+    case "24":
+    case "25":
+    case "30":
+    case "48":
+    case "50":
+    case "60":
+    case "120": {
+      const n = Number(fpsOption);
+      return { num: n, den: 1, fps: n };
+    }
+    case "source":
+    default: {
+      const s = Math.max(1, Number(sourceFps) || 30);
+      const ntscCandidates: Array<{ num: number; den: number; fps: number }> = [
+        { num: 24000, den: 1001, fps: 24000 / 1001 },
+        { num: 24, den: 1, fps: 24 },
+        { num: 25, den: 1, fps: 25 },
+        { num: 30000, den: 1001, fps: 30000 / 1001 },
+        { num: 30, den: 1, fps: 30 },
+        { num: 48, den: 1, fps: 48 },
+        { num: 50, den: 1, fps: 50 },
+        { num: 60000, den: 1001, fps: 60000 / 1001 },
+        { num: 60, den: 1, fps: 60 },
+        { num: 120000, den: 1001, fps: 120000 / 1001 },
+        { num: 120, den: 1, fps: 120 },
+      ];
+      let best: FpsRational | null = null;
+      let bestErr = 0.015;
+      for (const c of ntscCandidates) {
+        const err = Math.abs(s - c.fps) / c.fps;
+        if (err < bestErr) {
+          bestErr = err;
+          best = c;
+        }
+      }
+      if (best) return best;
+      const rounded = Math.round(s);
+      if (Math.abs(s - rounded) < 0.15) return { num: Math.max(1, rounded), den: 1, fps: Math.max(1, rounded) };
+      const num = Math.max(1, Math.round(s * 1000));
+      return { num, den: 1000, fps: num / 1000 };
+    }
+  }
+}
+
 /**
  * Computes standards-compliant codec level identifiers covering 480p through 8K 120 FPS.
  * Macroblock rate (MB/s) = ceil(w/16) * ceil(h/16) * fps.
+ * Luma sample rate (samples/s) = w * h * fps (used by VP9, HEVC, and AV1 tables).
  */
 export function resolveCodecLevels(width: number, height: number, fps: number): CodecLevelInfo {
-  const pixels = Math.max(1, width * height);
-  const mbPerSec = Math.ceil(width / 16) * Math.ceil(height / 16) * Math.max(1, fps);
+  const safeW = Math.max(2, width);
+  const safeH = Math.max(2, height);
+  const safeFps = Math.max(1, fps);
+  const pixels = Math.max(1, safeW * safeH);
+  const maxDim = Math.max(safeW, safeH);
+  const mbPerSec = Math.ceil(safeW / 16) * Math.ceil(safeH / 16) * safeFps;
+  const sampleRate = pixels * safeFps;
 
-  // H.264 / AVC levels (ITU-T H.264 Table A-1 exact MB/s ceilings)
+  // H.264 / AVC levels (ITU-T H.264 Table A-1 exact MaxMBPS & MaxFS ceilings)
+  // 4.0: 245760, 4.2: 522240, 5.1: 983040, 5.2: 2073600, 6.0: 4177920, 6.1: 8355840, 6.2: 16711680
   let h264 = "4.0";
   let h264Codec = "avc1.640028";
-  if (pixels > 3840 * 2176 || mbPerSec > 2_073_600) {
+  if (pixels > 3840 * 2176 || mbPerSec > 2_073_600 || maxDim > 4096) {
     if (mbPerSec > 8_355_840) {
       h264 = "6.2";
       h264Codec = "avc1.64003E"; // Up to 8K 120fps (16,711,680 MB/s)
@@ -239,116 +308,119 @@ export function resolveCodecLevels(width: number, height: number, fps: number): 
       h264 = "6.0";
       h264Codec = "avc1.64003C"; // Up to 8K 30fps / 4K 120fps (4,177,920 MB/s)
     }
-  } else if (pixels > 1920 * 1088) {
-    if (mbPerSec > 2_073_600) {
-      h264 = "6.0";
-      h264Codec = "avc1.64003C";
-    } else if (mbPerSec > 983_040) {
+  } else if (pixels > 1920 * 1088 || mbPerSec > 522_240) {
+    if (mbPerSec > 983_040) {
       h264 = "5.2";
-      h264Codec = "avc1.640034"; // 4K 60fps
+      h264Codec = "avc1.640034"; // 4K 60fps / 1440p 120fps
     } else {
       h264 = "5.1";
-      h264Codec = "avc1.640033"; // 4K 30fps
+      h264Codec = "avc1.640033"; // 4K 30fps / 1440p 60fps / 1080p 120fps
     }
-  } else if (pixels > 1280 * 720) {
-    if (fps > 60) {
-      h264 = "5.1";
-      h264Codec = "avc1.640033"; // 1080p 120fps
-    } else if (fps > 30) {
+  } else if (pixels > 1280 * 720 || mbPerSec > 245_760) {
+    if (mbPerSec > 245_760) {
       h264 = "4.2";
-      h264Codec = "avc1.64002A"; // 1080p 60fps
+      h264Codec = "avc1.64002A"; // 1080p 60fps / 720p 120fps
     }
-  } else {
-    h264 = fps > 60 ? "4.2" : "3.1";
-    h264Codec = fps > 60 ? "avc1.64002A" : "avc1.4D401F";
+  } else if (mbPerSec <= 108_000) {
+    h264 = "3.1";
+    h264Codec = "avc1.4D401F"; // Up to 720p 30fps
+  } else if (mbPerSec <= 216_000) {
+    h264 = "3.2";
+    h264Codec = "avc1.640020"; // Up to 720p 60fps
   }
 
-  // VP9 levels
+  // VP9 levels (exact MaxLumaSR: 3.1=108M, 4.0=125M, 4.1=133M, 5.0=267M, 5.1=534M, 5.2=1069M, 6.0=1069M, 6.1=2139M, 6.2=4278M)
   let vp9 = "4.1";
   let vp9Codec = "vp09.00.41.08";
-  if (pixels > 3840 * 2176) {
-    if (fps > 60) {
+  if (pixels > 3840 * 2176 || sampleRate > 1_069_547_520) {
+    if (sampleRate > 2_139_095_040) {
       vp9 = "6.2";
       vp9Codec = "vp09.00.62.08";
-    } else if (fps > 30) {
+    } else if (sampleRate > 1_069_547_520) {
       vp9 = "6.1";
       vp9Codec = "vp09.00.61.08";
     } else {
       vp9 = "6.0";
       vp9Codec = "vp09.00.60.08";
     }
-  } else if (pixels > 1920 * 1088) {
-    if (fps > 60) {
+  } else if (pixels > 1920 * 1088 || sampleRate > 133_693_440) {
+    if (sampleRate > 534_773_760) {
       vp9 = "5.2";
-      vp9Codec = "vp09.00.52.08";
-    } else if (fps > 30) {
+      vp9Codec = "vp09.00.52.08"; // 4K 120fps
+    } else if (sampleRate > 267_386_880) {
       vp9 = "5.1";
-      vp9Codec = "vp09.00.51.08";
+      vp9Codec = "vp09.00.51.08"; // 4K 60fps / 1440p 120fps
     } else {
       vp9 = "5.0";
-      vp9Codec = "vp09.00.50.08";
+      vp9Codec = "vp09.00.50.08"; // 4K 30fps / 1080p 120fps
     }
-  } else if (pixels <= 1280 * 720 && fps <= 30) {
+  } else if (pixels <= 1280 * 720 && sampleRate <= 33_423_360) {
     vp9 = "3.1";
     vp9Codec = "vp09.00.31.08";
+  } else if (pixels <= 1280 * 720 && sampleRate <= 66_846_720) {
+    vp9 = "4.0";
+    vp9Codec = "vp09.00.40.08";
   }
 
-  // HEVC / H.265 levels (general_level_idc = level * 30)
+  // HEVC / H.265 levels (general_level_idc = level * 30; MaxLumaSR matches VP9)
   let hevc = "4.1";
   let hevcCodec = "hvc1.1.6.L123.B0";
-  if (pixels > 3840 * 2176) {
-    if (fps > 60) {
+  if (pixels > 3840 * 2176 || sampleRate > 1_069_547_520) {
+    if (sampleRate > 2_139_095_040) {
       hevc = "6.2";
       hevcCodec = "hvc1.1.6.L186.B0";
-    } else if (fps > 30) {
+    } else if (sampleRate > 1_069_547_520) {
       hevc = "6.1";
       hevcCodec = "hvc1.1.6.L183.B0";
     } else {
       hevc = "6.0";
       hevcCodec = "hvc1.1.6.L180.B0";
     }
-  } else if (pixels > 1920 * 1088) {
-    if (fps > 60) {
+  } else if (pixels > 1920 * 1088 || sampleRate > 133_693_440) {
+    if (sampleRate > 534_773_760) {
       hevc = "5.2";
-      hevcCodec = "hvc1.1.6.L156.B0";
-    } else if (fps > 30) {
+      hevcCodec = "hvc1.1.6.L156.B0"; // 4K 120fps
+    } else if (sampleRate > 267_386_880) {
       hevc = "5.1";
-      hevcCodec = "hvc1.1.6.L153.B0";
+      hevcCodec = "hvc1.1.6.L153.B0"; // 4K 60fps / 1440p 120fps
     } else {
       hevc = "5.0";
-      hevcCodec = "hvc1.1.6.L150.B0";
+      hevcCodec = "hvc1.1.6.L150.B0"; // 4K 30fps / 1080p 120fps
     }
-  } else if (pixels <= 1280 * 720 && fps <= 30) {
+  } else if (pixels <= 1280 * 720 && sampleRate <= 33_423_360) {
     hevc = "3.1";
     hevcCodec = "hvc1.1.6.L93.B0";
+  } else if (pixels <= 1280 * 720 && sampleRate <= 66_846_720) {
+    hevc = "4.0";
+    hevcCodec = "hvc1.1.6.L120.B0";
   }
 
-  // AV1 levels (seq_level_idx: 0x08=4.0, 0x0C=5.0, 0x0D=5.1, 0x0E=5.2, 0x10=6.0, 0x11=6.1, 0x12=6.2)
+  // AV1 levels (seq_level_idx DECIMAL in codec string: 08=4.0, 11=4.3, 12=5.0, 13=5.1, 14=5.2, 16=6.0, 17=6.1, 18=6.2)
   let av1 = "4.0";
   let av1Codec = "av01.0.08M.08";
-  if (pixels > 3840 * 2176) {
-    if (fps > 60) {
+  if (pixels > 3840 * 2176 || sampleRate > 1_069_547_520) {
+    if (sampleRate > 2_139_095_040) {
       av1 = "6.2";
       av1Codec = "av01.0.18M.08";
-    } else if (fps > 30) {
+    } else if (sampleRate > 1_069_547_520) {
       av1 = "6.1";
       av1Codec = "av01.0.17M.08";
     } else {
       av1 = "6.0";
       av1Codec = "av01.0.16M.08";
     }
-  } else if (pixels > 1920 * 1088) {
-    if (fps > 60) {
+  } else if (pixels > 1920 * 1088 || sampleRate > 133_693_440) {
+    if (sampleRate > 534_773_760) {
       av1 = "5.2";
-      av1Codec = "av01.0.14M.08";
-    } else if (fps > 30) {
+      av1Codec = "av01.0.14M.08"; // 4K 120fps
+    } else if (sampleRate > 267_386_880) {
       av1 = "5.1";
-      av1Codec = "av01.0.13M.08";
+      av1Codec = "av01.0.13M.08"; // 4K 60fps / 1440p 120fps
     } else {
       av1 = "5.0";
-      av1Codec = "av01.0.12M.08";
+      av1Codec = "av01.0.12M.08"; // 4K 30fps / 1080p 120fps
     }
-  } else if (fps > 60) {
+  } else if (sampleRate > 133_693_440) {
     av1 = "4.3";
     av1Codec = "av01.0.11M.08";
   }
@@ -360,6 +432,8 @@ export interface CompressionPlan {
   width: number;
   height: number;
   fps: number;
+  fpsNum: number;
+  fpsDen: number;
   videoBitrateBps: number;
   audioBitrateBps: number;
   muteAudio: boolean;
@@ -368,8 +442,7 @@ export interface CompressionPlan {
 }
 
 export function resolveNumericFps(fpsOption: VideoFpsOption, sourceFps: number): number {
-  if (fpsOption === "source") return Math.max(1, Number(sourceFps) || 30);
-  return Math.max(1, Number(fpsOption) || 30);
+  return resolveFpsRational(fpsOption, sourceFps).fps;
 }
 
 export function resolveVideoDimensions(
@@ -431,7 +504,10 @@ export function calculateCompressionPlan(params: {
     params.resolution,
     params.rotation || 0
   );
-  let fps = resolveNumericFps(params.fpsOption, params.sourceFps || 30);
+  const fpsRat = resolveFpsRational(params.fpsOption, params.sourceFps || 30);
+  let fps = fpsRat.fps;
+  let fpsNum = fpsRat.num;
+  let fpsDen = fpsRat.den;
   let videoBitrateBps = 4_000_000;
 
   // Resolution-scaled ceiling up to 320 Mbps for 8K 120fps
@@ -442,12 +518,12 @@ export function calculateCompressionPlan(params: {
         ? 320_000_000
         : 220_000_000
       : pixels > 1920 * 1088
-      ? fps > 60
-        ? 160_000_000
-        : 100_000_000
-      : pixels > 1280 * 720
-      ? 60_000_000
-      : 25_000_000;
+        ? fps > 60
+          ? 160_000_000
+          : 100_000_000
+        : pixels > 1280 * 720
+          ? 60_000_000
+          : 25_000_000;
 
   if (params.qualityMode === "target-size" && params.targetSizeMB > 0) {
     const safetyMargin = 0.94;
@@ -468,8 +544,14 @@ export function calculateCompressionPlan(params: {
     const pixelFactor = Math.max(0.25, pixels / (1920 * 1080));
     const fpsFactor = Math.max(0.6, Math.pow(fps / 30, 0.72));
     const perceptualMaxBps = Math.round(6_500_000 * pixelFactor * fpsFactor);
+    const srcPixels = Math.max(1, (params.srcWidth || width) * (params.srcHeight || height));
+    const srcFpsVal = Math.max(1, params.sourceFps || fps);
+    const isUpscaling = pixels * fps > srcPixels * srcFpsVal * 1.1;
+    // Never throttle bitrate down to source bitrate when the user is upscaling resolution or FPS!
     const sourceCapBps =
-      params.sourceBitrateBps > 0 ? Math.max(600_000, Math.round(params.sourceBitrateBps * 0.95)) : perceptualMaxBps;
+      !isUpscaling && params.sourceBitrateBps > 0
+        ? Math.max(600_000, Math.round(params.sourceBitrateBps * 0.95))
+        : perceptualMaxBps;
     const ceilingBps = Math.min(maxAllowedBps, perceptualMaxBps, sourceCapBps);
     videoBitrateBps = Math.min(Math.max(remainingBps, 45_000), ceilingBps);
 
@@ -488,8 +570,15 @@ export function calculateCompressionPlan(params: {
         width = Math.max(2, Math.round((width * scale) / 2) * 2);
         height = Math.max(2, Math.round((height * scale) / 2) * 2);
       }
-      if (videoBitrateBps < 140_000 && fps > 15) fps = 15;
-      else if (videoBitrateBps < 320_000 && fps > 24) fps = 24;
+      if (videoBitrateBps < 140_000 && fps > 15) {
+        fps = 15;
+        fpsNum = 15;
+        fpsDen = 1;
+      } else if (videoBitrateBps < 320_000 && fps > 24) {
+        fps = 24;
+        fpsNum = 24;
+        fpsDen = 1;
+      }
     }
   } else if (params.qualityMode === "bitrate") {
     videoBitrateBps = Math.min(maxAllowedBps, Math.max(200_000, Math.round(params.bitrateMbps * 1_000_000)));
@@ -510,6 +599,8 @@ export function calculateCompressionPlan(params: {
     width,
     height,
     fps,
+    fpsNum,
+    fpsDen,
     videoBitrateBps,
     audioBitrateBps,
     muteAudio,
@@ -628,7 +719,7 @@ export function buildHandBrakePresetJson(params: {
     PresetList: [
       {
         PresetName: params.presetName,
-        PresetDescription: `Exported from FluxWebP Pro (${params.plan.width}x${params.plan.height} @ ${params.plan.fps}fps ${params.fpsMode.toUpperCase()})`,
+        PresetDescription: `Exported from Lucky Convertor (${params.plan.width}x${params.plan.height} @ ${params.plan.fps}fps ${params.fpsMode.toUpperCase()})`,
         FileFormat: params.format === "mp4" ? "av_mp4" : "av_webm",
         Mp4HttpOptimize: params.format === "mp4",
         PictureWidth: params.plan.width,
@@ -648,13 +739,13 @@ export function buildHandBrakePresetJson(params: {
           params.audioBitrateOption === "mute"
             ? []
             : [
-                {
-                  AudioEncoder: params.format === "mp4" ? "av_aac" : "opus",
-                  AudioBitrate: Math.round(params.plan.audioBitrateBps / 1000),
-                  AudioMixdown: params.audioChannels === "mono" ? "mono" : "stereo",
-                  AudioSamplerate: "48",
-                },
-              ],
+              {
+                AudioEncoder: params.format === "mp4" ? "av_aac" : "opus",
+                AudioBitrate: Math.round(params.plan.audioBitrateBps / 1000),
+                AudioMixdown: params.audioChannels === "mono" ? "mono" : "stereo",
+                AudioSamplerate: "48",
+              },
+            ],
       },
     ],
     VersionMajor: 55,
@@ -680,7 +771,7 @@ export interface ImportedHandBrakePreset {
 
 /**
  * Parses a HandBrake 1.x exported JSON preset file and maps its encoding settings
- * directly into FluxWebP Pro's live Video Studio controls.
+ * directly into Lucky Convertor's live Video Studio controls.
  */
 export function parseHandBrakePresetJson(rawJson: string): ImportedHandBrakePreset {
   const data = JSON.parse(rawJson) as {

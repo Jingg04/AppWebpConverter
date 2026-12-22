@@ -1,10 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6366F1"/>
-      <stop offset="1" stop-color="#06B6D4"/>
+    <linearGradient id="luckyBg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10B981"/>
+      <stop offset="0.52" stop-color="#06B6D4"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="luckyCore" x1="12" y1="12" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#059669"/>
+      <stop offset="1" stop-color="#0E7490"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="8" fill="url(#g)"/>
-  <path d="M9 17.5L14.5 9L16 14.5H23L17.5 23L16 17.5H9Z" fill="#FFFFFF"/>
+  <rect width="36" height="36" rx="9" fill="url(#luckyBg)"/>
+  <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="8.25" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Lucky four-leaf clover petals -->
+  <circle cx="13.8" cy="13.8" r="5.3" fill="#FFFFFF"/>
+  <circle cx="22.2" cy="13.8" r="5.3" fill="#FFFFFF"/>
+  <circle cx="13.8" cy="22.2" r="5.3" fill="#FFFFFF"/>
+  <circle cx="22.2" cy="22.2" r="5.3" fill="#FFFFFF"/>
+  <!-- Subtle clover stem -->
+  <path d="M18 25.2C18.2 27.6 19.3 29.4 21.1 30.6" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+  <!-- Center convertor badge with bidirectional swap arrows -->
+  <circle cx="18" cy="18" r="5.4" fill="url(#luckyCore)"/>
+  <path d="M14.7 16.7H21.1M19.3 14.9L21.1 16.7L19.3 18.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.3 19.3H14.9M16.7 17.5L14.9 19.3L16.7 21.1" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

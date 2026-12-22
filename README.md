@@ -1,10 +1,10 @@
-# FluxWebP Pro — 100% Client-Side Image & Video Optimization Platform
+# Lucky Convertor — 100% Client-Side Image & Video Optimization Platform
 
 [![Vercel Deployment](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://app-webp-converter.vercel.app/)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20On--Device-10B981)](https://app-webp-converter.vercel.app/docs)
 [![Formats](https://img.shields.io/badge/Supported%20Formats-32%20Cataloged-06B6D4)](https://app-webp-converter.vercel.app/formats)
 
-**FluxWebP Pro (`v3.4.0`)** is a privacy-first image and video optimization platform built with **Next.js (App Router), React, TypeScript, Tailwind CSS, HTML5 Canvas/OffscreenCanvas, Web Workers, and WebAssembly / WebCodecs**. Every image decode, resize, metadata scrub, video transcode, and ZIP archive runs entirely inside the browser — zero server uploads.
+**Lucky Convertor (`v3.4.0`)** is a privacy-first image and video optimization platform built with **Next.js (App Router), React, TypeScript, Tailwind CSS, HTML5 Canvas/OffscreenCanvas, Web Workers, and WebAssembly / WebCodecs**. Every image decode, resize, metadata scrub, video transcode, and ZIP archive runs entirely inside the browser — zero server uploads.
 
 ## Screens & Features
 
